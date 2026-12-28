@@ -1,0 +1,12 @@
+flowchart LR
+    A["Employee hub"]
+    B["Intent router"]
+    C["Federated search"]
+    D["Evidence composer"]
+    E["Change feeds"]
+    F["Entity resolver"]
+    G["Knowledge graph"]
+    H["Owner review"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    G -->|relations| C

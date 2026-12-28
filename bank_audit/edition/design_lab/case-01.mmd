@@ -1,0 +1,12 @@
+flowchart LR
+    A["Chat client"]
+    B["Turn service"]
+    C["Context builder"]
+    D["Model router"]
+    E["Stream relay"]
+    F["Event journal"]
+    G["Outbox worker"]
+    H["Usage ledger"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    D -->|deltas| E

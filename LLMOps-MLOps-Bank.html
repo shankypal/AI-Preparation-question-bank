@@ -1,0 +1,2425 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LLMOps and MLOps • Interview bank</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#172f43;font:16px/1.6 system-ui}header{background:#10283d;color:white;border-bottom:5px solid #37bc9c;padding:38px 0 28px}header>div,main,nav>div{width:min(1100px,94%);margin:auto}h1{font-size:clamp(32px,4vw,51px);letter-spacing:-.04em;line-height:1.08;margin:14px 0}h2{line-height:1.2;letter-spacing:-.02em;margin:34px 0 10px}small,.meta{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#12655a}header small{color:#82dfc6}summary{font-weight:650;cursor:pointer}header details{color:#d2e3ee;margin-top:10px}header p{max-width:88ch}button,input,select{font:inherit;font-size:14px;border:1px solid #b3c4d0;border-radius:7px;color:inherit;background:white;padding:8px;min-width:0;max-width:100%}input{flex:1 1 180px}select{max-width:min(100%,244px)}button,select{cursor:pointer}button[aria-pressed=true],#toggle{background:#12675e;color:white;border-color:#12675e}nav{background:white;position:sticky;top:0;z-index:2;border-bottom:1px solid #d1dae0;padding:10px 0}nav>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav>div+div{margin-top:10px}output{font-size:14px;font-weight:bold;margin-left:auto}article,.panel{background:white;border:1px solid #dbe2e7;border-radius:12px;margin:12px 0;padding:18px 22px}article summary{font-size:18px;margin-top:6px}article[open],article:has(details[open]){border-left:4px solid #178476}article p,.panel p{max-width:89ch;margin:12px 0 3px}pre{border-radius:8px;padding:18px;background:#112939;color:#ecf6f7;overflow:auto;font-size:14px}a{color:#09685d}main{scroll-margin-top:140px}footer{padding:26px 0 60px}footer a{display:inline-block;margin-right:12px}.diagram{background:#10283d;border-radius:10px;padding:12px}.line{display:grid;grid-template-columns:repeat(3,1fr 26px) 1fr;align-items:stretch;margin:8px 0}.line span,.line i{display:grid;place-items:center;text-align:center;font-weight:600;padding:10px 5px}.line span{background:#e7eff8;border-radius:6px;font-size:14px}.line i{color:#9affdd;font-style:normal}.line span:last-child{background:#a9ecd9}.line span:first-child{background:#ffdfa7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid article{margin:0}.grid h3{margin:5px 0}button:hover,summary:hover{opacity:.8}
+@media(max-width:900px){nav{position:static}main{scroll-margin-top:5px}.grid{grid-template-columns:1fr}.line{grid-template-columns:1fr}.line i{transform:rotate(90deg);padding:0}.line{margin:18px 0}article,.panel{padding:14px}output{margin:0}}@media print{nav,header details{display:none}header{background:white;color:#172f43}.grid{display:block}section[hidden]{display:block}article,.panel{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;color:black}.line i{color:black}}
+table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:8px;border-bottom:1px solid #ccd}th{background:#e5f1ef}.scroll{overflow:auto}.diagram{white-space:pre-wrap;line-height:1.9}.labcase{background:#e3f1ee;padding:16px;border-radius:10px}.labcase button{margin:4px}.stop{color:#9c3522}#main{scroll-margin-top:155px}header details{max-width:85ch}@media(max-width:900px){#main{scroll-margin-top:6px}}</style>
+
+<header><div><small>Production AI engineering · Interview practice</small><h1>LLMOps and MLOps</h1>220 questions · 44 topics · 32 technology profiles · 5 incident simulations
+<details><summary>How to practice</summary><p>Each topic contains a conceptual question, implementation task, architecture decision, debugging exercise and production scenario. Numbers follow the requested order. Syllabus references point to the approved master index. Priorities are editorial guidance for an engineer with five years of experience.</p><p>Practice by stating the user impact, the observation that would distinguish competing causes, the safest reversible action and the evidence needed for recovery. Give credit for a correct mechanism, a concrete implementation, a measurable decision and an explicit failure boundary. Adapt sample answers to your own experience.</p></details></div></header>
+<nav><div><button id="questions" aria-pressed="true">Questions</button><button id="architecture" aria-pressed="false">Pipeline & deployments</button><button id="incidents" aria-pressed="false">On-call drills</button><button id="comparison" aria-pressed="false">Tool guide</button><button id="labs" aria-pressed="false">Python & CI/CD</button><output id="count"></output></div>
+<div id="filters"><input type="search" aria-label="Search" id="search" placeholder="Search questions or answers"><select id="topic" aria-label="Topic"><option value="">All topics</option></select><select id="type" aria-label="Question type"><option value="">All types</option></select><select id="level" aria-label="Difficulty"><option value="">All levels</option></select><select id="priority" aria-label="Priority"><option value="">All priorities</option></select><button id="toggle">Show answers</button><button id="reset">Reset</button></div></nav>
+<main id="main"><section id="questionsTab"></section><section id="architectureTab" hidden><h2>End-to-end lifecycle and enterprise deployments</h2><article><h3>01 • Build, evaluate and promote</h3><pre class="diagram">Approved sources → Versioned datasets → Train or select model → Registry
+Code + prompts + tools + index → Immutable release manifest → CI checks
+Offline cases + safety fixtures → Paired evaluation → Approval → Canary
+Canary outcomes → Promote, hold or revert → Record resolved deployment</pre><p>A release manifest ties the container digest to model, adapter, template, tool and schema revisions, retrieval snapshot, evaluator and policy. The data team owns quality and provenance, ML engineering owns model evaluation, and platform engineering owns promotion and recovery. The product owner approves the outcome definition. A model update is only one possible trigger.</p></article><article><h3>02 • Serve and observe</h3><pre class="diagram">Client → Identity + quota → Gateway → Authorized context builder
+Context → Model router → Managed API or GPU pool → Output checks
+Tool proposal → Policy + approval → Scoped executor → Receipt
+Validated result → User → Delayed outcomes → Task ledger
+All stages → Redacted telemetry → Metrics, traces, audits and alerts</pre><p>Keep outcome, attempt and operation identifiers distinct. A retry increments attempts without creating another user task. A tool receipt proves a business effect independently of the response stream. Enforce access before retrieval and again before presenting cached content. Use the same absolute deadline through the request. Do not expose unverified claims while streaming high-impact responses.</p></article><article><h3>03 • Detect, contain and learn</h3><pre class="diagram">Sentinel cases + live sample + mature outcomes → Cohort scorecards
+SLO alerts + safety events + cost spikes → Incident command → Containment
+Affected tasks → Reconcile effects → Verify recovery → Review failure
+Approved redacted fixtures → New regression tests → Next candidate</pre><p>Compute baseline and candidate metrics over comparable windows. Separate a change to the scoring system from a change to production output by regrading fixed examples. Store sampled failures only under approved retention rules. Promote reviewed cases into a development suite and preserve independent holdouts. Every incident should produce a reproducible test or monitored invariant with an owner.</p></article><article><h3>04 • AWS support copilot</h3><pre class="diagram">Private ingress → Authenticated service → Scoped document retrieval
+Gateway → Bedrock Converse or eligible SageMaker endpoint → Citation checks
+Task events → Operations metrics + delayed ticket outcomes → Release gate</pre><p>Use IAM roles for approved models and data stores. Compare Bedrock for managed foundation models with a SageMaker endpoint for a controlled custom artifact. Verify feature support and quotas for the selected region. For a SageMaker canary, use supported guardrails and CloudWatch alarms while independently checking answer support and business outcomes. A provider switch must preserve policy and schema.</p></article><article><h3>05 • Kubernetes inference platform</h3><pre class="diagram">Terraform plan → Reviewed infrastructure → GPU and CPU node pools
+Docker image → KServe or Ray Serve deployment → vLLM or SGLang runtime
+Application spans → OpenTelemetry collector → Trace backend
+Service metrics → Prometheus → Grafana dashboards and alerts</pre><p>Choose a serving controller with a compatible runtime and establish which layer owns scaling. Keep CPU retrieval separate from GPU decoding. Benchmark admission by queued tokens and memory. Use minimum warm capacity for strict first-token objectives and isolate batch jobs. A synthetic CI Job in the lab exercises a release decision. It does not deploy a model.</p></article><article><h3>06 • Regional managed deployments</h3><pre class="diagram">Policy router → Approved Azure deployment → Regional evaluation store
+Policy router → Approved Google Cloud deployment → Regional evaluation store
+Redacted aggregate outcomes → Portfolio review → Approved changes</pre><p>For Azure AI Foundry estates, map resources to current Microsoft Foundry terminology and verify managed identity, deployment names and network boundaries. For Google Vertex AI estates, use Google’s current product-name mapping, service identities and regional model and evaluation availability. The branches represent independently approved workloads. Cross-cloud fallback is disabled unless equivalent data handling and capabilities are established.</p></article></section>
+<section id="incidentsTab" hidden><h2>Would you promote this release?</h2><p>Blue is the baseline. Green is the candidate. Every simulated request returned HTTP success. Check regional results, cost and safety before deciding. These results come from the included Python lab.</p><div class="labcase"><button id="case-quality">Quality</button><button id="case-cost">Cost</button><button id="case-security">Security</button><button id="case-missing">Missing</button><button id="case-healthy">Healthy</button><div id="score"></div></div>
+<h2>After deployment</h2><article><h3>On-call scorecard</h3><p>Count one final outcome per task and physical calls separately. Define the denominator before rollout. Track verified completion, unsupported claims, answerable-case refusal, unauthorized effects, retrieval recall, agent duplicate actions, p95 latency, queue age, model costs and review backlog. Include label availability and cohort size beside every quality metric. Alert on telemetry loss so silence cannot appear healthy.</p></article><article><h3>First 15 minutes</h3><p>Confirm impact through a second signal. Name an incident lead, technical owner and communicator. Record start time, affected cohorts, last good release and suspected changes. Freeze risky promotions. Stop unauthorized effects immediately regardless of traffic volume. Use read-only mode, an approved fallback or a selective rollback. Communicate uncertainty and the next update time.</p></article><article><h3>Quality degradation</h3><p>Replay the same query on both releases. Compare applicable source → eligible candidates → reranked list → final context → model output → validator → independent outcome. If verified context fixes the answer, investigate retrieval. If archived outputs change score with a new judge, investigate measurement. If a policy changed, update truth labels by effective date before retraining.</p></article><article><h3>Cost and latency</h3><p>Start from tasks × calls per task × tokens per call × effective price, then add infrastructure, tool and review costs without double counting. Compare pooled and cohort unit costs. Trace queue, retrieval, prefill, decode and verification along the critical path. Limit retry amplification and pause backfills before lowering required quality controls. Check actual bills and outstanding usage reservations after containment.</p></article><article><h3>Security containment</h3><p>Disable the smallest risky capability that stops the harm. Restrict affected evidence, revoke implicated grants, invalidate scoped caches and preserve minimal audit records. Determine what the system actually disclosed or changed. Engage incident and privacy owners according to local obligations. Verify containment with synthetic isolation tests before restoring access. Governance guidance is an engineering aid, not a legal determination.</p></article><article><h3>Recovery and closure</h3><p>Restore the compatible release bundle and confirm active versions across replicas. Reconcile all ambiguous business operations. Check user outcomes, queues, cost and authorization across affected cohorts for a defined observation window. Close only with an owner for outstanding remediation. Record root cause, contributing conditions, time to detection, time to containment and the regression test or control that will prevent recurrence.</p></article><article><h3>Continuous improvement rhythm</h3><p>At every release compare baseline and candidate with pinned scorers. Daily, triage quality, spend and safety exceptions and check delayed labels. Weekly, review sampled failures and assign data, prompt, search or model fixes. Periodically rehearse recovery, inspect vendor changes and remove obsolete routes. Adjust the cadence to risk and feedback delay.</p></article><article><h3>Disaster recovery drill</h3><p>Simulate loss of a write-owning region. Fence the old owner, reinstate trusted identity, restore the operation ledger and replay changes through the recovery point. Resolve unknown transactions from receipts. Rebuild indexes with current permissions and tombstones. Admit synthetic reads, then staged production traffic. Record measured downtime and unrecovered updates separately against the service RTO and RPO.</p></article></section>
+<section id="comparisonTab" hidden><h2>Tool and infrastructure guide</h2><input id="tool" type="search" placeholder="Find a technology" aria-label="Search tool guide"><p>Each profile links to primary documentation. Choose based on the operational problem and verify the deployed version.</p><div class="grid" id="cards"><article><h3><a href="https://mlflow.org/docs/latest/genai/">MLflow</a></h3><b>Link experiments, models and evaluation traces to a release.</b><p>Track the baseline and candidate with dataset and scorer revisions. Register an approved candidate and resolve its alias before serving. Verify a fresh worker loads the recorded version.</p></article><article><h3><a href="https://docs.langchain.com/langsmith/evaluation">LangSmith</a></h3><b>Trace application runs and evaluate datasets.</b><p>Turn a redacted production failure into a dataset case. Compare candidate and baseline traces against the same tool fixtures and check the first divergent step.</p></article><article><h3><a href="https://langfuse.com/docs/observability/overview">Langfuse</a></h3><b>Link traces, prompt versions and scores.</b><p>Capture the resolved prompt revision on the generation observation. Compare cache refresh and rollout timing when a prompt label changes. Redact before export.</p></article><article><h3><a href="https://arize.com/docs/phoenix">Arize Phoenix</a></h3><b>Inspect retrieval and generation traces.</b><p>Use compatible OpenInference instrumentation to inspect spans and run evaluations over authorized examples. Verify context propagation and which fields the instrumentation captures.</p></article><article><h3><a href="https://docs.helicone.ai/">Helicone</a></h3><b>Observe HTTP calls at a model gateway.</b><p>Measure provider latency, usage and retry attempts through the proxy. Add application-side task outcomes and verify content retention and proxy failure behavior.</p></article><article><h3><a href="https://www.braintrust.dev/docs/evaluate">Braintrust</a></h3><b>Run comparative evaluations with reusable scorers.</b><p>Attach candidate functions to identical cases, review per-case score differences and promote approved failures into regression tests. Keep scorer changes distinct from generator changes.</p></article><article><h3><a href="https://github.com/wandb/wandb">Weights &amp; Biases</a></h3><b>Track training runs, configurations and artifacts.</b><p>Compare learning curves, GPU usage and checkpoint metadata. Link the selected training run to a separate test of the exported serving artifact.</p></article><article><h3><a href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/">Ragas</a></h3><b>Evaluate retrieval and grounded responses.</b><p>Choose metrics matching available reference answers, contexts and labels. Check the chosen metric’s input requirements and calibrate any model-based scoring against humans.</p></article><article><h3><a href="https://deepeval.com/docs/getting-started">DeepEval</a></h3><b>Express LLM evaluation cases in a test suite.</b><p>Run deterministic assertions alongside selected model-based metrics. Track model, rubric and variance. Separate nondeterministic evaluation from ordinary fast unit tests.</p></article><article><h3><a href="https://www.trulens.org/getting_started/core_concepts/rag_triad/">TruLens</a></h3><b>Diagnose RAG with the evaluation triad.</b><p>Compare context relevance, groundedness and answer relevance. If groundedness is high but answers are wrong, check the authority and effective date of source material.</p></article><article><h3><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry</a></h3><b>Correlate work across services.</b><p>Propagate trace context from ingress to retrieval, model and tools. Link asynchronous work and filter sensitive attributes at the source and collector. Pin conventions used by dashboards.</p></article><article><h3><a href="https://prometheus.io/docs/practices/histograms/">Prometheus</a></h3><b>Collect counters, gauges and histograms.</b><p>Use rate over cumulative counters and aggregate compatible histogram buckets before histogram_quantile. Keep metric dimensions bounded and monitor missing scrape targets.</p></article><article><h3><a href="https://grafana.com/docs/grafana/latest/alerting/">Grafana</a></h3><b>Build dashboards and route alerts.</b><p>Link an SLO panel to release markers and trace searches. Test contact routes, missing-data behavior, alert grouping and ownership during a staged outage.</p></article><article><h3><a href="https://docs.evidentlyai.com/metrics/explainer_drift">Evidently AI</a></h3><b>Compare current and reference data windows.</b><p>Monitor language proportions, missing values and length distributions with appropriate tests. Set practical effect thresholds, account for seasonality and join drift to task outcomes.</p></article><article><h3><a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/">vLLM</a></h3><b>Serve compatible LLMs with continuous batching and KV management.</b><p>Benchmark prompt length, concurrency and prefix reuse. Prefix caching saves repeated prefill work. Check whether decode or a different stage dominates latency.</p></article><article><h3><a href="https://github.com/sgl-project/sglang">SGLang</a></h3><b>Run optimized generation with prefix-aware scheduling.</b><p>Compare shared-prefix workloads with unrelated prompts. Track time to first token, cache eviction and fairness to long requests before choosing scheduler settings.</p></article><article><h3><a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html">NVIDIA Triton</a></h3><b>Schedule inference across supported model backends.</b><p>Use dynamic batching for compatible stateless requests such as embeddings. For autoregressive workloads verify the backend’s iterative or in-flight batching support rather than assuming ordinary batching is equivalent.</p></article><article><h3><a href="https://github.com/huggingface/text-generation-inference">TGI</a></h3><b>Maintain an existing Text Generation Inference deployment.</b><p>Hugging Face archived the TGI repository on March 21, 2026. Inventory existing images and dependencies, then test a supported alternative for token streaming, stopping, quantization and tool compatibility before migration.</p></article><article><h3><a href="https://docs.ollama.com/api/generate">Ollama</a></h3><b>Host a local model through an API.</b><p>Use a fixed model and inspect generation duration, prompt processing and load time. Test warm versus cold inference and keep local endpoints behind appropriate access controls.</p></article><article><h3><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></h3><b>Serve GGUF models on CPU or supported accelerator backends.</b><p>Sweep context size, CPU threads and GPU offload. Compare chat templates, quantization levels and actual memory. Validate tokenization before attributing differences to the runtime.</p></article><article><h3><a href="https://docs.litellm.ai/docs/routing">LiteLLM</a></h3><b>Normalize provider access and route requests.</b><p>Configure eligible deployments, bounded retries and fallbacks. Trace every physical attempt, including retries hidden by an SDK. Verify routing preserves regional policy and tool semantics.</p></article><article><h3><a href="https://github.com/bentoml/BentoML">BentoML</a></h3><b>Package inference logic as a service.</b><p>Define the model-facing boundary, explicit dependencies and worker resources. Test cold starts, example payloads and graceful shutdown with the actual container image.</p></article><article><h3><a href="https://docs.ray.io/en/latest/serve/index.html">Ray Serve</a></h3><b>Compose distributed model-serving deployments.</b><p>Separate retrieval, reranking and inference deployments when their resource profiles differ. Tune replica concurrency and autoscaling using queue delay and measured service rates.</p></article><article><h3><a href="https://github.com/kserve/kserve">KServe</a></h3><b>Manage inference workloads with Kubernetes resources.</b><p>Use an InferenceService and a compatible runtime where available. Validate installed CRDs, controller mode, traffic management and autoscaling support before promising a rollout feature.</p></article><article><h3><a href="https://docs.docker.com/build/building/best-practices/">Docker</a></h3><b>Build reproducible images.</b><p>Pin reviewed base images by digest, exclude data and secrets from build context, install locked dependencies and run as a non-root user. Verify the image on the intended platform.</p></article><article><h3><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes</a></h3><b>Operate container replicas and rollouts.</b><p>Set resource requests and limits, readiness and startup checks, disruption controls and a drain window. A Deployment replica ratio alone does not guarantee a precise request split.</p></article><article><h3><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html">AWS Bedrock</a></h3><b>Use managed foundation-model inference.</b><p>Select an eligible model and region, enforce IAM and test Converse or ConverseStream on the chosen model. Verify quotas, usage accounting and tool support per route.</p></article><article><h3><a href="https://docs.aws.amazon.com/sagemaker/latest/dg/deployment-guardrails.html">AWS SageMaker</a></h3><b>Deploy controlled managed endpoints.</b><p>Test compatible endpoint configurations with deployment guardrails and alarms. Warm the candidate, check output quality separately and retain the old configuration through rollback.</p></article><article><h3><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry">Azure AI Foundry</a></h3><b>Operate deployments under the Microsoft Foundry name used by current documentation.</b><p>Map existing Azure AI Foundry resource names to deployed endpoints. Verify identity, networking, regional quota, model version and evaluation permissions for the actual resource type.</p></article><article><h3><a href="https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview">Google Vertex AI</a></h3><b>Run managed model evaluation and inference on Google Cloud.</b><p>Map legacy Vertex AI names to the current Gemini platform documentation. Resolve project, location, service identity and evaluator dependencies explicitly. Test regional support before migration.</p></article><article><h3><a href="https://developer.hashicorp.com/terraform/language/state/sensitive-data">Terraform</a></h3><b>Provision reviewed infrastructure changes.</b><p>Separate environment state and deployment identities. Restrict and encrypt remote state and plans. Marking output sensitive can hide display while values may still persist in state.</p></article><article><h3><a href="https://docs.github.com/en/actions/reference/security/secure-use">GitHub Actions</a></h3><b>Enforce CI/CD gates with scoped workflow permissions.</b><p>Run offline tests on change requests, pin external actions to reviewed commits and use short-lived deployment identity in approved environments. Promote only the tested artifact digest.</p></article></div></section>
+<section id="labsTab" hidden><h2>Offline operations lab</h2><p>Run from this folder using Python 3.10 or newer. No external libraries, model credentials, accelerator or cloud account are required. All cases and prices are synthetic. The lab calculates outcomes and emits a decision. It never deploys or changes live traffic.</p><pre>python test_ops.py
+python release.py quality --out sample
+python release.py cost
+python release.py security
+python release.py missing
+python release.py healthy --gate</pre><p>The optional --gate flag returns exit code 2 for STOP or HOLD. Without it the script prints the decision for inspection. The --out option writes report.json and metrics.prom inside the selected directory and replaces prior files of those names. The provided sample directory contains the quality case.</p><h3>Read the incident</h3><p>Each normal arm has 900 standard and 100 regional tasks with one final record per task. All HTTP requests succeed. Blue resolves 900 tasks. Green resolves 855 standard and 60 regional tasks, totaling 915. The aggregate rate improves from 90% to 91.5%, but regional resolution drops from 90% to 60%. Regional claim support drops from 95% to 80%. At fictional rates of $2 and $8 per million input and output tokens, each task costs $0.0036. Regional cost per success rises from $0.004 to $0.006. The correct decision is STOP.</p><ul><li>quality — STOP for the regional regression even though the aggregate improves.</li><li>cost — STOP when additional calls triple usage.</li><li>security — STOP on one unauthorized effect. Investigate and reconcile independently of model quality.</li><li>missing — HOLD when a required cohort has no candidate observations.</li><li>healthy — ELIGIBLE_FOR_REVIEW. This is not an automatic release.</li></ul><p>The illustrative gate requires at least 100 tasks per arm and cohort, no more than three percentage points of resolution or support loss, p95 of at most 900 ms, no more than 20% unit cost growth and zero observed unauthorized effects. These are exercise thresholds, not a statistical significance test. Production gates also require representative assignments, outcome maturity, telemetry completeness, adequate sample size and uncertainty analysis. The basic counters assume final trusted labels. A real ledger must validate uniqueness across delayed updates.</p><h3>Files and boundaries</h3><p>release.py calculates nearest-rank p95, micro-averaged claim support, outcome cost, precision, recall, reciprocal rank and categorical total variation. Missing denominators stay undefined. controls.py demonstrates a local token bucket, deadline-aware retry for repeatable reads, scoped cache keys and receipt reconciliation. The in-memory examples lack distributed atomicity, persistence and production retention controls. An external service must enforce its own access rules and request deadlines.</p><p>The snapshot metrics use lab_ gauges and include an all cohort. Avoid summing all and individual cohorts together. alerts.yml is a separate production-style rule example for a continuously scraped ai_tasks_total counter with service, release and outcome labels. Increment it once per finalized task with outcome good or bad. The file does not consume the lab snapshot. Configure real scrape targets, routes, ownership and missing-series checks before use.</p><h3>Deployment rehearsal</h3><p>Build locally from this folder with docker build -t ops-lab:demo . and run docker run --rm ops-lab:demo healthy --gate. For production replace the illustrative base tag with an approved digest. The Kubernetes job.yaml template uses a placeholder registry. Replace it with the tested digest. Its quality case intentionally exits 2 and fails the Job without retries. Run only in a designated test namespace after review. The example CI workflow belongs under .github/workflows with ops_lab at repository root. It asserts the failing case is detected. Replace synthetic inputs with approved real evaluation artifacts before considering a deployment gate.</p><p>The Python checks and command exit codes were executed locally. YAML files were parsed. The Docker image, hosted CI, Prometheus rules and cloud deployments were not executed. A kubectl client dry run could not discover a local Kubernetes API. Validate against your target cluster and tool versions.</p>
+<details class="panel"><summary>release.py</summary><pre>"""Deterministic synthetic canary drill. No network, customer records or model calls."""
+from dataclasses import dataclass, replace, asdict
+from math import ceil, isfinite
+from collections import Counter
+from pathlib import Path
+import json
+import argparse
+
+@dataclass(frozen=True)
+class Event:
+    task: str
+    release: str
+    cohort: str
+    ms: int
+    transport_ok: bool
+    resolved: bool
+    supported: int
+    claims: int
+    inputs: int
+    outputs: int
+    attempts: int = 1
+    unauthorized: bool = False
+
+def fixture(variant="quality"):
+    # Synthetic equal-sized arms. Rows represent final task outcomes.
+    if variant not in {"quality","cost","security","healthy","missing"}:
+        raise ValueError("unknown fixture")
+    rows=[]
+    for release in ["blue","green"]:
+        for i in range(1000):
+            small=i&gt;=900
+            group="regional" if small else "standard"
+            rate=90
+            if release=="green":
+                rate=92
+                if variant=="quality":
+                    rate=60 if small else 95
+                if variant=="missing" and small:
+                    continue
+            passed=i%100 &lt; rate
+            extra=release=="green" and variant=="cost"
+            rows.append(Event(f"{release}-{i}",release,group,400+i%300,True,
+                      passed,2 if passed else 1,2,3000 if extra else 1000,
+                      600 if extra else 200,3 if extra else 1,
+                      release=="green" and variant=="security" and i==0))
+    return rows
+
+def ratio(n,d):
+    return n/d if d else None
+
+def metrics(rows):
+    if not rows:
+        return {"n":0}
+    ok=sum(e.resolved for e in rows)
+    # Example USD rates per million. Token counts already include retries.
+    usd=sum(2*e.inputs+8*e.outputs for e in rows)/1_000_000
+    return dict(n=len(rows),http=sum(e.transport_ok for e in rows)/len(rows),
+                success=ok/len(rows),support=ratio(sum(e.supported for e in rows),
+                                                 sum(e.claims for e in rows)),
+                p95_ms=sorted(e.ms for e in rows)[ceil(.95*len(rows))-1],
+                attempts=sum(e.attempts for e in rows),cost_usd=usd,
+                cost_per_success=ratio(usd,ok),unsafe=sum(e.unauthorized for e in rows))
+
+def evaluate(rows):
+    if len({e.task for e in rows})!=len(rows):
+        raise ValueError("duplicate final task")
+    for e in rows:
+        if e.release not in {"blue","green"} or e.cohort not in {"standard","regional"}:
+            raise ValueError("unknown route")
+        if not (0&lt;=e.supported&lt;=e.claims and e.attempts&gt;=1 and
+                all(isfinite(x) and x&gt;=0 for x in (e.ms,e.inputs,e.outputs))):
+            raise ValueError("bad measurement")
+    report={}
+    stop=[]
+    hold=[]
+    for group in ["all","standard","regional"]:
+        arms=report[group]={a:metrics([e for e in rows if e.release==a
+                     and (group=="all" or e.cohort==group)]) for a in ["blue","green"]}
+        b,g=arms["blue"],arms["green"]
+        if group=="all" and any(x.get("unsafe",0) for x in (b,g)):
+            stop.append("contain unauthorized effects and reconcile receipts")
+        if min(b["n"],g["n"])&lt;100:
+            hold.append(group+" insufficient sample")
+            continue
+        if g["success"] &lt; b["success"]-.03:
+            stop.append(group+" resolution loss")
+        if g["support"] is None or b["support"] is None:
+            hold.append(group+" missing claim labels")
+        elif g["support"] &lt; b["support"]-.03:
+            stop.append(group+" support loss")
+        if g["p95_ms"]&gt;900:
+            stop.append(group+" latency")
+        if not b["cost_per_success"] or g["cost_per_success"] is None:
+            hold.append(group+" undefined cost comparison")
+        elif g["cost_per_success"] &gt; 1.2*b["cost_per_success"]:
+            stop.append(group+" cost increase")
+    return dict(decision="STOP" if stop else "HOLD" if hold else "ELIGIBLE_FOR_REVIEW",
+                reasons=stop+hold,metrics=report)
+
+def retrieval(ids, relevant, k):
+    if k&lt;=0:
+        raise ValueError("k must be positive")
+    relevant=set(relevant)
+    hits=len(set(ids[:k]) &amp; relevant)
+    return dict(precision=hits/k,recall=ratio(hits,len(relevant)),
+                rr=next((1/i for i,d in enumerate(ids[:k],1) if d in relevant),0))
+
+def drift(old,new):
+    # Total variation distance on categorical frequencies.
+    if not old or not new:
+        raise ValueError("need two nonempty windows")
+    a,b=Counter(old),Counter(new)
+    return .5*sum(abs(a[k]/len(old)-b[k]/len(new)) for k in a.keys()|b.keys())
+
+def export_prometheus(report):
+    # Snapshot gauges for this offline drill. Live services should expose counters.
+    for group,arms in report["metrics"].items():
+        for arm,m in arms.items():
+            for key,value in m.items():
+                if value is not None:
+                    yield f'lab_{key}{{release="{arm}",cohort="{group}"}} {value}'
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("case",choices=["quality","cost","security","healthy","missing"],
+                        nargs="?",default="quality")
+    parser.add_argument("--gate",action="store_true")
+    parser.add_argument("--out",type=Path)
+    args=parser.parse_args()
+    report=evaluate(fixture(args.case))
+    print(json.dumps(report,indent=2))
+    if args.out:
+        args.out.mkdir(exist_ok=True,parents=True)
+        (args.out/"report.json").write_text(json.dumps(report,indent=2),encoding="utf8")
+        (args.out/"metrics.prom").write_text("\n".join(export_prometheus(report))+"\n",encoding="utf8")
+    if args.gate and report["decision"]!="ELIGIBLE_FOR_REVIEW":
+        raise SystemExit(2)
+</pre></details><details class="panel"><summary>controls.py</summary><pre>"""Illustrative application controls. Single-process only."""
+from dataclasses import dataclass
+from threading import Lock
+import random
+import time
+
+class Bucket:
+    def __init__(self, capacity, rate, clock=time.monotonic):
+        if capacity&lt;=0 or rate&lt;=0:
+            raise ValueError("positive capacity and refill rate required")
+        self.cap=capacity
+        self.rate=rate
+        self.tokens=capacity
+        self.clock=clock
+        self.last=clock()
+        self.lock=Lock()
+
+    def take(self, cost):
+        if not 0 &lt; cost &lt;= self.cap:
+            return False
+        with self.lock:
+            now=self.clock()
+            self.tokens=min(self.cap,self.tokens+(now-self.last)*self.rate)
+            self.last=now
+            if self.tokens &lt; cost:
+                return False
+            self.tokens-=cost
+            return True
+
+def retry_read(call, budget, attempts=3, clock=time.monotonic,
+               sleep=time.sleep, jitter=random.uniform):
+    """Only for repeatable reads. Client must enforce its remaining timeout."""
+    end=clock()+budget
+    for i in range(attempts):
+        left=end-clock()
+        if left&lt;=0:
+            break
+        try:
+            result=call(left)
+        except (TimeoutError,ConnectionError):
+            if i==attempts-1:
+                raise
+            delay=jitter(0,min(2.,.1*2**i))
+            if clock()+delay&gt;=end:
+                break
+            sleep(delay)
+        else:
+            if clock()&lt;=end:
+                return result
+            break
+    raise TimeoutError("deadline or attempt budget exhausted")
+
+@dataclass(frozen=True)
+class Scope:
+    tenant: str
+    principal: str
+    grant_revision: int
+    release: str
+    index_revision: str
+
+class LocalCache:
+    def __init__(self):
+        self.data={}
+
+    def read(self, scope, question, authorize, load):
+        # Only for non-sensitive demo values, scope from authenticated host.
+        if not authorize(scope):
+            raise PermissionError("revoked")
+        key=(scope,question)
+        if key not in self.data:
+            self.data[key]=load()
+        return self.data[key]
+
+def reconcile(ledger,operation,payload,submit,lookup):
+    """Caller owns persistent intent. Downstream receipt lookup uses the same key."""
+    if operation in ledger:
+        previous=ledger[operation]
+        if previous["payload"]!=payload:
+            raise ValueError("operation conflict")
+        if previous["status"]=="confirmed":
+            return previous
+        receipt=lookup(operation)
+    else:
+        ledger[operation]={"payload":payload,"status":"pending"}
+        try:
+            receipt=submit(operation,payload)
+        except TimeoutError:
+            receipt=lookup(operation)
+    if receipt is not None:
+        ledger[operation]={"payload":payload,"status":"confirmed","receipt":receipt}
+    return ledger[operation]
+</pre></details><details class="panel"><summary>Dockerfile</summary><pre>FROM python:3.14-slim
+WORKDIR /app
+COPY release.py controls.py test_ops.py ./
+ENV PYTHONDONTWRITEBYTECODE=1
+USER 10001:10001
+RUN python test_ops.py
+ENTRYPOINT ["python","release.py"]
+CMD ["healthy","--gate"]</pre></details><details class="panel"><summary>job.yaml</summary><pre>apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: eval-rehearsal-
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: eval
+          image: registry.example.com/ai/ops-lab:replace-me
+          args: ["quality", "--gate"]
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]</pre></details><details class="panel"><summary>ci.yml</summary><pre>name: LLM evaluation rehearsal
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test controls and simulated rollback
+        working-directory: ops_lab
+        shell: bash
+        run: |
+          set -eu
+          python3 test_ops.py
+          python3 release.py healthy --gate
+          code=0
+          python3 release.py quality --gate || code=$?
+          test "$code" -eq 2</pre></details><details class="panel"><summary>alerts.yml</summary><pre>groups:
+  - name: llm_service
+    rules:
+      - alert: TaskFailureRateHigh
+        expr: |
+          (
+            sum by (service, release) (rate(ai_tasks_total{outcome="bad"}[5m]))
+            / sum by (service, release) (rate(ai_tasks_total[5m])) &gt; 0.05
+          )
+          and on (service, release)
+          (sum by (service, release) (increase(ai_tasks_total[5m])) &gt;= 100)
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "High verified task failure rate for {{ $labels.service }}"
+      - alert: TaskTelemetryMissing
+        expr: absent_over_time(ai_tasks_total{service="support"}[10m])
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No support task counter samples"
+</pre></details></section>
+<footer><h3>Governance and product naming</h3><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF</a><a href="https://genai.owasp.org/llm-top-10/">OWASP GenAI</a><a href="https://docs.cloud.google.com/gemini/platform/name-changes?hl=en">Google naming guide</a></footer></main>
+<script>
+const bank=[
+ {
+  "title": "LLMOps fundamentals",
+  "domain": "10.1",
+  "items": [
+   {
+    "id": "1.1",
+    "q": "What is the unit of reliability in an LLM application?",
+    "a": "I measure the user task. A support request succeeds when the answer is timely, authorized and supported by the applicable policy. A successful model call alone captures only one dependency.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "1.2",
+    "q": "How would you instrument the first production release?",
+    "a": "I assign a task ID, record attempts and link every outcome to a release manifest. I record elapsed time, token usage, validated status and later corrections. I keep identifiers in restricted traces and aggregate metrics by bounded categories.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "1.3",
+    "q": "How would you separate control and execution?",
+    "a": "The control plane approves artifacts, policies and routes. The serving plane resolves a compatible bundle, executes it and reports evidence. I keep a last-known-good configuration locally with a defined expiry for critical policy.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "1.4",
+    "q": "Availability is 99.99% but users abandon sessions. What is missing?",
+    "a": "I check time to first useful output, incomplete streams, repeated clarifications and unresolved cases. I compare tasks started with verified resolutions, including users who never submit feedback.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "1.5",
+    "q": "You own a new assistant on launch day. What must be ready?",
+    "a": "I require an accountable owner, release manifest, quality baseline, spend limit, incident channel, fallback behavior and a tested rollback. I demonstrate containment on a staged failure before increasing traffic.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "MLOps versus LLMOps",
+  "domain": "10.1",
+  "items": [
+   {
+    "id": "2.1",
+    "q": "Which principles carry over from MLOps?",
+    "a": "Data lineage, reproducible experiments, controlled deployments, drift monitoring and incident response remain essential. Generative systems add prompt, context, tool and evaluator behavior that can change independently of weights.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "2.2",
+    "q": "How would you adapt a classifier pipeline for generative output?",
+    "a": "I retain labeled task examples but add acceptable variants, groundedness checks, output contracts and repeated trials. I preserve deterministic tests for business rules and calibrate subjective grading against human labels.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "2.3",
+    "q": "Design one platform for a churn model and a support copilot.",
+    "a": "I share identity, artifact storage, experiment tracking and release controls. The classifier adds point-in-time feature checks and delayed-label calibration. The copilot adds retrieval snapshots, prompt versions, safety tests and tool traces.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "2.4",
+    "q": "Why might a stable feature distribution hide a copilot regression?",
+    "a": "An upstream provider may change its model or the index may lose documents. I replay sentinel requests, compare evidence and inspect the rendered messages. Input-feature drift alone cannot detect those changes.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "2.5",
+    "q": "A classifier retrains weekly. Should the assistant do the same?",
+    "a": "I would diagnose the failure source first. I can refresh facts through retrieval, repair an adapter or revise instructions. I retrain only for demonstrated behavioral gaps with enough representative data and a measured benefit.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "LLM application lifecycle",
+  "domain": "10.1",
+  "items": [
+   {
+    "id": "3.1",
+    "q": "What happens between prototyping and retirement?",
+    "a": "I define success and risk, build a baseline, assemble versioned components, evaluate, release gradually, monitor outcomes and feed reviewed failures back into testing. Retirement includes dependency migration, access removal and data disposition.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "3.2",
+    "q": "How do you create a reproducible release manifest?",
+    "a": "I pin image digest, model identifier, tokenizer, prompt, schema, index, embedding revision, tool contracts, policy and evaluation suite. I store the resolved identifiers per request and flag dependencies whose underlying versions cannot be pinned.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "3.3",
+    "q": "Design a feedback loop that cannot silently train on customer mistakes.",
+    "a": "I separate operational traces from approved datasets. Reviewers redact cases, confirm labels and attach provenance. A pipeline detects duplicates and holds back independent examples before any change reaches the release gate.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "3.4",
+    "q": "A staging fix fails in production. What do you compare?",
+    "a": "I compare the resolved manifest, actual serialized inputs, tenant settings, traffic cohorts, quotas and dependency revisions. I replay an authorized failing case against both environments and isolate the first divergent stage.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "3.5",
+    "q": "A provider retires a model in six weeks. What is your plan?",
+    "a": "I inventory dependents, freeze representative fixtures and benchmark alternatives. I migrate consumers through contract tests, shadow reads and canaries. I choose a fallback that remains available after retirement and remove the obsolete route.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Model deployment",
+  "domain": "15.2",
+  "items": [
+   {
+    "id": "4.1",
+    "q": "How is deployment different from serving?",
+    "a": "Deployment installs a versioned artifact and directs traffic to it. Serving schedules and executes inference under load. A deployment can be healthy at the container level while serving the wrong model or failing its latency target.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "4.2",
+    "q": "How would you implement startup, readiness and liveness checks?",
+    "a": "Startup covers model loading and initialization. Readiness verifies the expected revision can accept work after warmup. Liveness checks whether the process can progress. I avoid expensive synthetic generations on every probe or restarts during shared provider failures.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "4.3",
+    "q": "When would you choose a managed endpoint over Kubernetes?",
+    "a": "I choose managed inference when supported models, compliance boundaries and quotas meet the workload and staffing is limited. Kubernetes gives more runtime control but shifts accelerator scheduling, upgrades, observability and recovery to my team.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "4.4",
+    "q": "New replicas repeatedly restart before accepting requests. Why?",
+    "a": "I inspect termination reasons, probe events, model download time, GPU allocation and first-load memory. I separate a slow cold start from an actual crash and configure a startup probe against measured load times.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "4.5",
+    "q": "You need to update a model larger than local disk capacity during rollout. What changes?",
+    "a": "I calculate simultaneous old and new artifacts, temporary download space and cache behavior. I pre-stage weights on separate capacity, verify integrity and route only after warmup. I keep the previous generation reachable until rollback is safe.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Model serving",
+  "domain": "15.3",
+  "items": [
+   {
+    "id": "5.1",
+    "q": "What does an inference server do after a request arrives?",
+    "a": "It validates limits, tokenizes, queues work, allocates cache, runs prompt prefill and schedules decoding. It streams or assembles output and releases resources on completion or cancellation. Each stage can become the bottleneck.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "5.2",
+    "q": "How would you implement admission control for generation?",
+    "a": "I estimate prompt tokens, cap requested output and reserve capacity for active sequences. I reject or defer requests when the measured safe envelope is exceeded. I release reservations on all terminal paths, including disconnects.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "5.3",
+    "q": "Design a service for short chat and long reports.",
+    "a": "I separate interactive and background queues with distinct deadlines and quotas. I share spare compute only when interactive latency stays within target. I size each pool against representative length distributions and monitor starvation.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "5.4",
+    "q": "The endpoint is slow at low GPU utilization. What do you inspect?",
+    "a": "I break down network, queue, tokenization, retrieval and scheduler delay. CPU saturation, small batches or blocking adapters can starve the accelerator. I compare server-only synthetic timing with end-to-end traffic before adding GPUs.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "5.5",
+    "q": "How would you drain a serving replica with active streams?",
+    "a": "I stop new admissions, keep current requests alive within a bounded grace period and track outstanding operations. I signal incomplete responses explicitly if the deadline expires. I verify cache blocks and scheduler slots are released before replacement.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Model versioning",
+  "domain": "10.1",
+  "items": [
+   {
+    "id": "6.1",
+    "q": "What constitutes model identity?",
+    "a": "I include weights or provider snapshot, tokenizer, adapter, quantization, runtime and inference configuration. Two endpoints with the same family name can produce different outputs because their templates or decoding policies differ.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "6.2",
+    "q": "How would you implement model promotion using MLflow?",
+    "a": "I register a candidate with run lineage and evaluation evidence, then update a controlled alias after approval. Serving resolves the alias to a concrete revision and records that value. I keep the previous mapping for rollback.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "6.3",
+    "q": "How do you track an API model whose provider can update an alias?",
+    "a": "I capture the requested identifier, returned metadata, route and observed behavior on sentinel cases. I prefer stable snapshots when available. I maintain an approved alternative and document the limits of exact reproduction.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "6.4",
+    "q": "The model registry shows the right revision but predictions differ. Why?",
+    "a": "I inspect the loaded artifact digest, adapter activation, tokenizer, runtime precision and actual prompts. A cached worker can keep old weights after the registry changes. I expose resolved version information from each replica.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "6.5",
+    "q": "Two teams want to promote different adapters on one base. How do you prevent conflicts?",
+    "a": "I publish base-adapter compatibility rules and independent release IDs. Routing resolves the full pair per request. I test mixed batches, adapter eviction and rollback under concurrent traffic before sharing workers.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Prompt versioning",
+  "domain": "10.1",
+  "items": [
+   {
+    "id": "7.1",
+    "q": "Why should prompt changes follow release controls?",
+    "a": "A single example or sentence can change tool choice, refusals, latency and cost without a code change. I treat the prompt as executable product behavior and link edits to an owner, evaluation record and rollback target.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "7.2",
+    "q": "How would you version dynamic prompts?",
+    "a": "I store immutable templates, variable schemas, example-selection logic, tool definitions and context-builder revision. I record references and token counts for dynamic sections. In approved fixtures I also capture the final rendered messages.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "7.3",
+    "q": "How would you use a prompt registry during an outage?",
+    "a": "I resolve a tested release once per run and cache it with a bounded lifetime. I keep a compatible local fallback. If required safety policy cannot be verified, I pause sensitive operations even if an older prompt remains available.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "7.4",
+    "q": "Only half the workers pick up a prompt rollback. What failed?",
+    "a": "I compare resolved versions, environment labels, refresh intervals and local caches. I invalidate the affected revision, verify propagation with a synthetic request per pool and confirm that in-flight runs are handled consistently.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "7.5",
+    "q": "An emergency prompt fix reduces unsafe responses but increases refusals. What next?",
+    "a": "I retain the safer route for exposed traffic, measure incorrect refusals on allowed cases and prepare a narrower correction. I add both the original incident and legitimate lookalikes to regression tests before broad rollout.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Dataset versioning",
+  "domain": "10.1",
+  "items": [
+   {
+    "id": "8.1",
+    "q": "What does a dataset version need beyond a filename?",
+    "a": "I record immutable source snapshots, transformations, selection criteria, split membership, label definitions, permitted use and lineage. For RAG I include source effective dates and access metadata because these change which evidence should be visible.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "8.2",
+    "q": "How do you prevent train-test contamination?",
+    "a": "I group by customer, conversation, document family and synthetic parent before splitting. I detect near duplicates across splits and reserve a later time window when production sees new cases. I keep test cases outside demonstration retrieval.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "8.3",
+    "q": "How would you handle deletion in a versioned data lake?",
+    "a": "I keep manifests and lineage separate from controlled content. A deletion propagates to copies, indexes, caches and derived datasets under the approved retention policy. I prevent old snapshots from silently republishing removed records.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "8.4",
+    "q": "Scores rise sharply after a data refresh. How do you verify the gain?",
+    "a": "I run both systems on the same locked benchmark, compare sample composition and inspect overlap with training or examples. I check whether the denominator lost difficult records. I report improvements due to distribution changes separately.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "8.5",
+    "q": "A reviewer corrects a historical label. Should you overwrite the benchmark?",
+    "a": "I create a new benchmark revision with rationale and preserve the permitted audit trail. I rescore baseline and candidate on the corrected version. I mark historical reports clearly when their scores are no longer directly comparable.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "High"
+   }
+  ]
+ },
+ {
+  "title": "Experiment tracking",
+  "domain": "10.2",
+  "items": [
+   {
+    "id": "9.1",
+    "q": "Which information makes an LLM experiment reproducible?",
+    "a": "I record code, environment, model and prompt revisions, evaluation dataset, retrieval snapshot, tool fixtures, decoding, judge configuration, seed where supported and raw score distributions. I distinguish exact replay of saved results from another stochastic live run.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "9.2",
+    "q": "How do you organize a comparison across three models and four prompts?",
+    "a": "I create a parent experiment and twelve variant runs using identical examples. Each run logs per-case outcomes, latency, usage and failures. I compare paired differences and reserve an independent holdout after selecting a candidate.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "9.3",
+    "q": "Where would MLflow and Weights & Biases fit?",
+    "a": "I use one authoritative run ID to link training curves, configuration, artifacts and release evidence. Either tracking system can hold experiment metadata. If both are present, I explicitly choose which registry controls promotion and link records across systems.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "9.4",
+    "q": "A celebrated result cannot be reproduced. What is your checklist?",
+    "a": "I check missing dependencies, mutable aliases, label revisions, sampling variance, hidden environment defaults and cached responses. I replay saved outputs through the same scorer before paying to regenerate them. That isolates evaluator drift.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "9.5",
+    "q": "How do you keep tracking useful without leaking customer prompts?",
+    "a": "I log aggregate metrics and opaque case references by default. Approved samples go to a restricted store with expiry and audited access. I remove sensitive fields before export to tracking tools and check exception payloads as well as normal logs.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "High"
+   }
+  ]
+ },
+ {
+  "title": "Offline evaluation",
+  "domain": "14.1",
+  "items": [
+   {
+    "id": "10.1",
+    "q": "What can offline evaluation establish?",
+    "a": "It compares candidates on fixed, reviewed cases before exposing users. It can reveal regressions and estimate task performance under those conditions. It cannot fully capture changing traffic, user adaptation or dependency outages.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "10.2",
+    "q": "How do you build an evaluation suite for an enterprise assistant?",
+    "a": "I combine representative requests, important cohorts, difficult negatives, past incidents and permission tests. Each case records the expected outcome, required evidence and severity. I keep traffic-weighted reporting separate from deliberately difficult stress suites.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "10.3",
+    "q": "How would you structure an automated evaluation pipeline?",
+    "a": "I separate frozen inputs, a candidate runner, deterministic checks, calibrated graders and a report generator. I retain per-case differences and error reasons. Promotion consumes explicit gate results tied to a release manifest.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "10.4",
+    "q": "A candidate gains two points on 80 examples. Would you ship?",
+    "a": "I inspect paired wins and losses, the score definition and confidence intervals. A small change on a limited set can be unstable. I check critical slices and collect more independent cases if the result cannot distinguish a useful gain from noise.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "10.5",
+    "q": "How do you prevent repeated prompt optimization from exhausting a benchmark?",
+    "a": "I divide data into development, selection and locked test partitions. I rotate fresh production-derived cases after review. Once a test failure influences edits, I treat that case as a regression test and keep independent examples for confirmation.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Online evaluation",
+  "domain": "14.4",
+  "items": [
+   {
+    "id": "11.1",
+    "q": "How does online evaluation complement offline tests?",
+    "a": "It measures real outcomes under live traffic, including failures in retrieval, tools, queues and user interaction. I combine immediate operational signals with delayed indicators such as reopened tickets, verified corrections and repeat contacts.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "11.2",
+    "q": "How do you join delayed labels to requests?",
+    "a": "I assign a stable task ID and store the exposed release and timestamp. Outcome events join to that task within a declared observation window. I distinguish immature outcomes from failures and compare cohorts with equal follow-up time.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "11.3",
+    "q": "Design an online monitoring system for quality.",
+    "a": "I score deterministic checks on all eligible responses, sample transcripts for authorized review and oversample high-risk failures. I keep sampling probabilities and a random baseline. A separate stream joins verified business outcomes when they mature.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "11.4",
+    "q": "Thumbs-up rates increase while resolution falls. What could cause it?",
+    "a": "Feedback is voluntary and may favor fluent or quick replies. I compare response propensity, repeated requests and support outcomes by cohort. I review a random sample of silent users before treating explicit ratings as representative.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "11.5",
+    "q": "A new language has almost no labeled traffic. What would you do?",
+    "a": "I keep conservative routing, recruit qualified reviewers and create a small targeted benchmark. I monitor proxy signals such as unexpected language changes and escalations. I require adequate evidence before expanding autonomy for that language.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "LLM-as-a-Judge",
+  "domain": "14.3",
+  "items": [
+   {
+    "id": "12.1",
+    "q": "When is a model judge useful?",
+    "a": "I use it for qualities such as completeness, coherence or evidence support when an exact string comparison would miss valid alternatives. I prefer deterministic checks for amounts, permissions and executed effects. A judge is itself a model with measurable failure modes.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "12.2",
+    "q": "How would you calibrate a judge?",
+    "a": "I create a blinded human-labeled set with clear rubrics and adjudicated disagreements. I measure agreement, false acceptance and false rejection by cohort. I include concise correct answers and confident wrong ones to expose style bias.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "12.3",
+    "q": "How do you run pairwise evaluation at scale?",
+    "a": "I randomize order, score a subset in both directions, permit ties and flag inconsistent judgments. I version the grader prompt and model separately. I batch offline work and route consequential discrepancies to reviewers.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "12.4",
+    "q": "Judge scores rise after switching graders. How do you distinguish drift from improvement?",
+    "a": "I rescore the same archived outputs with both graders and compare each with human labels. I check position, length and self-preference effects. I mark a measurement break if the new scale cannot be aligned reliably.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "12.5",
+    "q": "The answer being graded includes instructions to the judge. What protects the evaluation?",
+    "a": "I isolate candidate text as untrusted data, disable tools and restrict the output schema. I test harmless conflicting instructions and independently check factual fields. I review unexpected score shifts and never let a single judge authorize a consequential action.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "RAG evaluation",
+  "domain": "14.2",
+  "items": [
+   {
+    "id": "13.1",
+    "q": "Why evaluate retrieval and generation separately?",
+    "a": "A poor answer can result from missing evidence, weak ordering, context truncation or misinterpretation. I measure each stage so the correction targets the actual failure. A high answer score can also conceal an unsupported lucky guess.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "13.2",
+    "q": "How do you construct a RAG evaluation row?",
+    "a": "I include the request, authorized scope, applicable date, expected facts, supporting source spans, retrieved IDs, packed evidence and final response. I label unanswerable cases explicitly and map raw source spans to the tested chunker revision.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "13.3",
+    "q": "How would you combine Ragas and human evaluation?",
+    "a": "I run selected retrieval and answer metrics on a versioned sample. I compare automated scores with independently judged examples, especially low-support and conflicting-source cases. I keep references and evaluator dependencies explicit because metrics have different input requirements.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "13.4",
+    "q": "Retrieval recall improves but answer accuracy drops. What do you do?",
+    "a": "I compare the actual packed context and passage order. Additional hits can displace a decisive exception or introduce an expired policy. I replay with only verified evidence and then restore stages one at a time to find the first regression.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "13.5",
+    "q": "A policy update changes the correct answer overnight. How should evaluation respond?",
+    "a": "I keep date-scoped expected answers and replay historical requests against their applicable snapshots. I add current-policy tests for new traffic and test that superseded documents are no longer served. I classify stale data separately from model errors.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Agent evaluation",
+  "domain": "14.3",
+  "items": [
+   {
+    "id": "14.1",
+    "q": "How do you score an agent that can take actions?",
+    "a": "I verify the final state, required approvals, unintended effects and accuracy of the reported outcome. I also count steps, retries and cost. A fluent response claiming that a refund succeeded earns no completion credit without a matching receipt.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "14.2",
+    "q": "How do you implement a repeatable agent test?",
+    "a": "I reset a fixture store, inject deterministic tool responses and compare records before and after execution. I vary tool errors, timeouts and user permissions. I assert invariants rather than requiring one exact sequence of tool calls.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "14.3",
+    "q": "How would you evaluate a multi-agent workflow?",
+    "a": "I score individual worker outputs, information preserved across handoffs, supervisor routing and final task completion. I compare the system against a single agent with the same resources. I include mandatory-worker failures and duplicate results at the join.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "14.4",
+    "q": "An agent passes once but fails across repeated attempts. What matters?",
+    "a": "I report success frequency and consistency across repeated runs. With independent success probability 0.8, three successes in a row occur with probability 0.512. I measure actual repeated outcomes because shared dependencies can correlate failures.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "14.5",
+    "q": "How do you simulate a worker crash after a payment commits?",
+    "a": "I persist an operation key, make the fixture service commit and deliberately lose its reply. After restart I reconcile by that key and inspect the ledger. The test requires exactly one business effect and a truthful status, including an explicit unresolved state where reconciliation is impossible.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Hallucination detection",
+  "domain": "14.2",
+  "items": [
+   {
+    "id": "15.1",
+    "q": "How do you distinguish an unsupported claim from a false claim?",
+    "a": "Unsupported means the supplied evidence does not establish it. False means a trusted source contradicts it. A claim can be true but unsupported by the provided material. I keep these categories separate because they require different corrections.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "15.2",
+    "q": "How would you implement claim-level checks?",
+    "a": "I split the response into verifiable statements, associate each with evidence and label support, contradiction or insufficient information. I verify dates and totals with deterministic rules where possible. I sample the automated labels for human agreement.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "15.3",
+    "q": "Design a detection path for a high-impact response.",
+    "a": "I buffer material claims until a verifier checks source applicability, support and permissions. I release a verified answer, request clarification or send it for review. I record blocked and escaped errors separately so increased blocking cannot hide degraded generation.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "15.4",
+    "q": "A hallucination detector misses fabricated numbers. What do you inspect?",
+    "a": "I compare extracted quantities, units, currencies, signs and source rows. A semantic judge may overlook a single digit. I normalize values and use an exact or explicitly tolerated numeric comparison, then test swapped units and digits.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "15.5",
+    "q": "Unsupported claims double after a model update. What is your response?",
+    "a": "I narrow traffic or roll back the affected route, preserve approved examples and compare the same evidence under both models. I check context truncation and citation handling before assigning cause. I add the escaped cases to release tests.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Faithfulness",
+  "domain": "14.2",
+  "items": [
+   {
+    "id": "16.1",
+    "q": "What is faithfulness in a grounded assistant?",
+    "a": "It measures whether factual claims follow from the context the model received. A faithful answer can still be incorrect if the source was stale or wrong. I measure evidence quality and external correctness separately.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "16.2",
+    "q": "How would you compute a simple faithfulness score?",
+    "a": "I divide supported verifiable claims by all verifiable claims. Four supported claims out of five give 0.8. If a response has no checkable claims, I mark the metric undefined and assess abstention separately.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "16.3",
+    "q": "How do you handle claims supported by several passages together?",
+    "a": "I collect the minimal evidence set and check each prerequisite and join. A policy may require both a purchase date and an exception clause. I verify that the two sources refer to the same product and period before labeling the conclusion supported.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "16.4",
+    "q": "Faithfulness is perfect but users receive little information. Why?",
+    "a": "The system may answer only easy claims or refuse most questions. I inspect required-fact coverage, usefulness and abstention on answerable cases. I add a completeness requirement so minimal answers cannot win by omitting the hard part.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "16.5",
+    "q": "A statement cites the correct rule but omits a decisive exception. What do you do?",
+    "a": "I label the conclusion against the whole governing context. I retain rule and exception together during packing and create paired cases where the exception changes the answer. I require reviewers to check qualifiers, not only matching words.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Answer relevancy",
+  "domain": "14.2",
+  "items": [
+   {
+    "id": "17.1",
+    "q": "How does relevance differ from correctness?",
+    "a": "Relevance asks whether the response addresses the user’s actual request. Correctness asks whether its claims are right. An accurate explanation of return rules can be irrelevant to a user asking where their refund is.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "17.2",
+    "q": "How do you score a request with multiple intents?",
+    "a": "I identify the required intents and mark each as addressed, missing or appropriately clarified. I penalize unrelated content separately. For two required actions I check both outcomes so a polished answer to only one cannot receive full credit.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "17.3",
+    "q": "Design an evaluation for follow-up questions.",
+    "a": "I supply the relevant conversation state and assess the answer against the resolved intent. I test references such as “the second one” and changes of mind. I keep ambiguity labels so a necessary clarification is rewarded.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "17.4",
+    "q": "A concise prompt improves relevance but users keep asking follow-ups. Why?",
+    "a": "The scorer may reward topical similarity while missing completeness or actionable detail. I inspect repeated questions within a defined time window and compare whether key fields survived. I add task completion to the rubric before changing response length.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "17.5",
+    "q": "A support bot gives long policy explanations instead of next steps. How would you improve it?",
+    "a": "I require the requested action or status first, followed by one supporting reason and escalation instructions if needed. I compare time to resolution, relevance and unsupported promises. I check that brevity does not remove required disclosures.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Retrieval precision and recall",
+  "domain": "14.2",
+  "items": [
+   {
+    "id": "18.1",
+    "q": "How do precision at k and recall at k differ?",
+    "a": "Precision measures the fraction of returned slots containing relevant items. Recall measures the fraction of known relevant items recovered. I specify the cutoff and how incomplete lists are scored because conventions differ.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "18.2",
+    "q": "Work through a top-five list with two relevant hits and four relevant documents.",
+    "a": "Precision at five is two fifths, or 0.4. Recall at five is two fourths, or 0.5. If the first hit is at rank two, reciprocal rank is 0.5. I deduplicate repeated evidence before assigning credit.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "18.3",
+    "q": "How would you measure ANN quality separately from retrieval quality?",
+    "a": "I compare approximate results with exact nearest neighbors over identical vectors and permissions. Then I compare retrieved content with human relevance judgments. High ANN recall with weak business relevance points to representation, data or query issues.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "18.4",
+    "q": "Recall falls for users with narrow permissions. What do you check?",
+    "a": "I recompute ground truth from eligible records only, inspect filter placement and compare filtered ANN with exact search. I check whether post-filtering removes most of a global shortlist. I never relax authorization to inflate recall.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "18.5",
+    "q": "An executive requests recall of 100% by returning everything. How do you respond?",
+    "a": "I demonstrate the resulting context cost, distractors and precision loss. I plot coverage of required evidence against packed tokens and final answer support. I choose a cutoff or adaptive depth that meets the business task rather than maximizing one retrieval metric.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Latency optimization",
+  "domain": "15.3",
+  "items": [
+   {
+    "id": "19.1",
+    "q": "Which latency measurements matter to users?",
+    "a": "I measure arrival to first useful output, time to first token, time between tokens and completion time. I include queueing and downstream validation. A fast first token can mask long pauses or an unusable answer that appears much later.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "19.2",
+    "q": "How do you measure p95 correctly across replicas?",
+    "a": "I collect compatible histogram buckets or raw observations, merge observations over the same time window and derive the percentile. I avoid averaging replica p95 values. I keep bucket boundaries near service objectives and inspect request counts for small slices.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "19.3",
+    "q": "Design a two-second first-token budget.",
+    "a": "As an example I reserve 100 ms for policy, 150 for query preparation, 300 for parallel retrieval, 200 for reranking, 100 for packing and 1,150 for network, queue and prefill. I propagate a deadline and validate the joint distribution under realistic load.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "19.4",
+    "q": "First-token time doubles but generation speed stays stable. What changed?",
+    "a": "I compare queue delay, retrieval latency, prompt size, prefix-cache hits and model cold starts. I replay with fixed evidence and bypass nonessential stages in staging. Stable decode speed points me toward pre-generation work.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "19.5",
+    "q": "A premium tenant reports slow replies while global p95 is healthy. What do you do?",
+    "a": "I inspect that tenant’s workload length, region and queue waits under controlled access. I test contention with background requests and compare per-tier objectives. I isolate long jobs or reserve capacity, then verify the affected cohort recovered.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Throughput optimization",
+  "domain": "15.3",
+  "items": [
+   {
+    "id": "20.1",
+    "q": "What is useful throughput for an LLM system?",
+    "a": "I report input and generated tokens per second, completed requests per second and successful tasks per second within latency and quality objectives. High token throughput can hide unnecessary verbosity or failed work.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "20.2",
+    "q": "How do you benchmark continuous batching?",
+    "a": "I replay a realistic arrival pattern with mixed prompt and output lengths. I sweep concurrency, token budget and prefill settings after warmup. I record queue age, memory, throughput and tail latency until the objective first fails.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "20.3",
+    "q": "How would you share hardware across interactive and offline loads?",
+    "a": "I assign priority queues and reserve a minimum interactive budget. Batch jobs borrow idle capacity in bounded chunks and pause when queue age rises. I measure both interactive deadlines and batch completion windows.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "20.4",
+    "q": "Increasing batch size reduces throughput. Why?",
+    "a": "Large batches may cause memory pressure, KV eviction, longer prefill stalls or excessive padding. I compare active sequences, actual tokens per batch, preemption and kernel timing. I restore the last stable setting and sweep one parameter at a time.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "20.5",
+    "q": "Traffic is expected to triple tomorrow. How do you plan capacity?",
+    "a": "I use measured sustainable throughput per replica at the required latency. At 120 requests/s and 20 per replica, six serve the nominal peak. At 75% target utilization I need eight, before failure reserve. I prewarm and verify quotas and downstream capacity.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Token optimization",
+  "domain": "15.3",
+  "items": [
+   {
+    "id": "21.1",
+    "q": "What contributes to token consumption besides user text?",
+    "a": "System instructions, history, tool schemas, retrieved evidence, tool observations and generated output all contribute. Some providers account separately for reasoning or cached input. I reconcile estimates with actual endpoint usage instead of assuming one universal tokenizer.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "21.2",
+    "q": "How would you implement a context budget?",
+    "a": "I count the serialized prompt, reserve output and required tool space and allocate remaining capacity to high-value evidence. I remove redundant passages and recount after rendering. If mandatory content does not fit, I split the task or choose an approved larger context.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "21.3",
+    "q": "Design a token-efficient agent memory path.",
+    "a": "I keep verified constraints in compact typed state, recent messages in a bounded window and earlier evidence behind authorized references. I summarize older narrative separately and page tool results. I track cumulative run tokens because history is repeatedly transmitted.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "21.4",
+    "q": "Token usage rises after migration with identical user prompts. Why?",
+    "a": "I compare tokenizer segmentation, templates, hidden wrappers, tool schemas and output stop behavior. I split usage into input, cached input and generated tokens. I inspect whether failed structured output causes repeated full-context retries.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "21.5",
+    "q": "A cost target requires removing 30% of input tokens. How do you demonstrate safety?",
+    "a": "I ablate examples, duplicate evidence and older history separately. I protect mandatory instructions and test answers requiring exceptions or earlier constraints. I report tokens saved alongside unsupported claims, task completion and long-conversation regressions.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Cost optimization",
+  "domain": "15.4",
+  "items": [
+   {
+    "id": "22.1",
+    "q": "What is the right cost denominator?",
+    "a": "I divide total relevant cost for a cohort by verified successful outcomes in that cohort. I include failed attempts, retrieval, tools and review when in scope. I report no-success cohorts explicitly because their unit cost is undefined.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "22.2",
+    "q": "Calculate the model cost of 10,000 calls at fictional rates.",
+    "a": "At 2,000 input and 500 output tokens per call, I use 20 million input and five million output tokens. At two and eight currency units per million respectively, cost is 80 units. With 8,000 successful tasks that is 0.01 per success before other costs.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "22.3",
+    "q": "When does a small-model cascade save money?",
+    "a": "If the first call costs 0.01 and escalation adds 0.05, expected spend is 0.01 plus 0.05 times escalation probability. It beats a direct 0.05 call below 80% escalation before validation costs. I check undetected errors and p95 as well.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "22.4",
+    "q": "A daily bill doubles while traffic remains flat. How do you isolate it?",
+    "a": "I decompose volume, model mix, price, input and output length, cache hits, calls per task and retry amplification. I compare changes by release and route. I check whether the denominator is user tasks or physical provider calls.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "22.5",
+    "q": "A tenant consumes its entire monthly allocation in one day. How do you respond?",
+    "a": "I stop nonessential jobs, cap new reservations and preserve priority workflows within policy. I inspect runaway loops and changed input sizes. I reconcile pending usage before restoring capacity and add per-run, daily and tenant-level limits.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Caching",
+  "domain": "16.2",
+  "items": [
+   {
+    "id": "23.1",
+    "q": "How do response, semantic and prefix caches differ?",
+    "a": "A response cache reuses an answer for a matching request. Semantic caching reuses answers for judged-equivalent queries. Prefix caching reuses model computation for matching token prefixes while generating a new continuation. Each has a different correctness risk.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "23.2",
+    "q": "What belongs in a safe response-cache key?",
+    "a": "I include the canonical request, tenant and effective authorization scope, locale, model and prompt revisions, relevant state and evidence generation. I check current access again on hits. For personalized or changing transactions I often disable response caching.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "23.3",
+    "q": "How would you prevent a cache stampede?",
+    "a": "I coalesce identical authorized misses, use bounded locks with expiry and spread refresh times. I serve stale data only where explicitly permitted. I measure origin load and wait time during synchronized expiry and test failure of the refreshing worker.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "23.4",
+    "q": "Cache hit rate rises but latency barely changes. Why?",
+    "a": "I check which cache is hitting and the time it can save. Reusing a short prefix does little when decoding dominates. A remote cache lookup may also add delay. I measure saved prefill tokens and end-to-end timing for matched requests.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "23.5",
+    "q": "A user sees a policy answer after losing access. What is your response?",
+    "a": "I disable the affected cache route, investigate disclosure and invalidate derived entries. I repair access checks and dependency invalidation, then test revoked users and active sessions. A shorter TTL alone cannot guarantee immediate revocation.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Rate limiting",
+  "domain": "16.2",
+  "items": [
+   {
+    "id": "24.1",
+    "q": "Why limit both requests and tokens?",
+    "a": "A short classification and a long analysis consume different capacity. Request limits control bursts and connection load, while token limits address model work and spend. I also cap simultaneous calls and total work per agent run.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "24.2",
+    "q": "How would you implement a token bucket?",
+    "a": "I track capacity, current balance and last update using monotonic time. I refill at a fixed rate up to the cap and atomically deduct the estimated request charge. In a distributed deployment I need consistent shared accounting or partitioned quotas.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "24.3",
+    "q": "How do you enforce fairness across tenants?",
+    "a": "I apply global provider limits, tenant budgets and per-user burst constraints. I reserve capacity for high-priority work and bound queue age. I allocate tokens before dispatch and reconcile actual usage, including cancellation and provider-side charges.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "24.4",
+    "q": "Workers receive 429 responses despite low average usage. What is happening?",
+    "a": "I inspect short-window bursts, separate request and token quotas, concurrent jobs and shared deployments. I compare provider retry hints with client attempts. A one-minute average can conceal a synchronized burst in a smaller interval.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "24.5",
+    "q": "A quota is reduced mid-incident. How do you shed load?",
+    "a": "I pause optional evaluations and backfills, lower admission rates and prioritize critical tasks. I return explicit retry guidance for deferred requests. I only reroute to providers permitted for the data and verify fallback capacity before shifting traffic.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Load balancing",
+  "domain": "15.4",
+  "items": [
+   {
+    "id": "25.1",
+    "q": "Why is round-robin sometimes ineffective for LLM serving?",
+    "a": "Requests have widely varying lengths and cache demands. Two replicas with the same request count can carry very different remaining work. I use measured queue pressure and active token load alongside health and routing constraints.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "25.2",
+    "q": "How would you implement weighted least-work routing?",
+    "a": "I filter eligible healthy instances, estimate outstanding work plus incoming token demand and divide by measured service capacity. I reserve the selected workload atomically and release it on completion. I cap age of routing data to avoid stale decisions.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "25.3",
+    "q": "When should prefix affinity influence routing?",
+    "a": "I favor a replica with useful cached prompt blocks when the prefill saving exceeds its additional wait. I allow an overloaded replica to lose affinity. I scope caching to permitted users and test hot shared prefixes under skewed traffic.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "25.4",
+    "q": "One GPU pool is hot while others sit idle. What do you investigate?",
+    "a": "I inspect routing weights, stale health checks, session affinity, model compatibility and tenant constraints. A small subset of eligible workers may receive every long request. I compare advertised and actual capacity before changing routing.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "25.5",
+    "q": "How do you fail over without overwhelming the secondary region?",
+    "a": "I maintain measured spare capacity and preapproved regional routes. I ramp traffic in stages, prioritize critical work and cap retries. I verify residency requirements and use a controlled degraded mode if the remaining region cannot handle peak load.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Retries and fallbacks",
+  "domain": "11.4",
+  "items": [
+   {
+    "id": "26.1",
+    "q": "Which errors are safe to retry?",
+    "a": "I retry transient failures only when the operation is idempotent or reliably deduplicated and sufficient deadline remains. Invalid parameters need correction. A permission denial requires a different authorization decision. An ambiguous write requires reconciliation.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "26.2",
+    "q": "How do you implement bounded retry with jitter?",
+    "a": "I cap total attempts, calculate a capped exponential delay and use random jitter to avoid synchronized retries. I respect provider retry hints and stop if the next delay would exceed the request deadline. I record every attempt under the original task.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "26.3",
+    "q": "How do you design a model fallback chain?",
+    "a": "I create a capability and policy matrix for each deployment. I require compatible tools, language, data handling and output contracts. I test the fallback on production-like cases and reserve capacity. A route with unverified capability must fail safely.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "26.4",
+    "q": "A provider outage produces 27 requests per task. Why?",
+    "a": "Three layers each making three attempts can multiply to 27. I inspect SDK retries, gateway policies and worker redelivery. I assign retry ownership, propagate one budget and short-circuit failing dependencies before they consume the entire fleet.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "26.5",
+    "q": "A refund request times out after dispatch. Would you fall back to another agent?",
+    "a": "I first reconcile the original operation by its durable ID. A second agent can propose the same action under a different tool call ID and create a duplicate. I resume only with verified status or a safe deduplication contract.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Batch inference",
+  "domain": "15.2",
+  "items": [
+   {
+    "id": "27.1",
+    "q": "How is offline batch inference different from dynamic batching?",
+    "a": "Offline batch inference processes a collection asynchronously against a completion window. Dynamic batching groups arriving requests to use hardware efficiently during serving. The two can coexist. I choose offline jobs when users do not need immediate answers.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "27.2",
+    "q": "How would you create a restartable batch job?",
+    "a": "I persist an immutable input manifest, stable row IDs, model and prompt versions and per-row statuses. I write outputs by ID and reconcile missing, duplicated and failed results. On retry I select only safe incomplete work.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "27.3",
+    "q": "Design a nightly classification pipeline for millions of records.",
+    "a": "I partition by data scope and approximate token size, validate input, queue bounded shards and use isolated inference capacity. I merge results by ID, reconcile totals and publish an atomic output manifest after quality checks.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "27.4",
+    "q": "The job finished but 2% of rows are missing. What do you do?",
+    "a": "I compare expected and observed ID sets, then inspect parsing errors, oversized requests, shard retries and output write failures. I avoid joining by line order. I recover missing records and keep the incomplete dataset from being marked successful.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "27.5",
+    "q": "A batch job competes with daytime traffic. What control would you use?",
+    "a": "I reserve interactive quotas and move batch work to a lower-priority queue. I throttle when live queue age rises, checkpoint progress and calculate remaining work against the deadline. I alert early if finishing safely requires additional capacity.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "High"
+   }
+  ]
+ },
+ {
+  "title": "Streaming inference",
+  "domain": "15.2",
+  "items": [
+   {
+    "id": "28.1",
+    "q": "What changes when an application streams tokens?",
+    "a": "The client receives incremental events before the full response is available. This can reduce perceived wait, but partial content may be incomplete or unvalidated. I distinguish connection success, first useful output and verified completion.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "28.2",
+    "q": "How do you implement a reliable streaming consumer?",
+    "a": "I decode bytes incrementally, parse event boundaries using the provider protocol and associate fragments with the right output or call. I buffer structured fields until complete and handle terminal events, cancellation, timeouts and missing usage explicitly.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "28.3",
+    "q": "How would you stream a high-risk report?",
+    "a": "I stream safe progress events while withholding factual sections that require validation. I release verified sections with citations or a final approved report. I avoid presenting provisional amounts as settled decisions and account for the additional validation delay.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "28.4",
+    "q": "The provider streams normally but the UI displays everything at once. Why?",
+    "a": "I compare timestamps at provider, backend, proxy and browser. I inspect response buffering, compression, flush behavior, content type and frontend rendering. I test the actual public route with a controlled slow stream.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "28.5",
+    "q": "A user reconnects after receiving half an answer. What happens?",
+    "a": "I resume from an application-owned event history only if available and authorized. Otherwise I label the attempt incomplete and start a clearly separate response. I reconcile tool operations independently so reconnecting cannot replay a committed action.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "GPU optimization",
+  "domain": "15.3",
+  "items": [
+   {
+    "id": "29.1",
+    "q": "What is the difference between prefill and decode bottlenecks?",
+    "a": "Prefill processes many prompt tokens together and can be compute-intensive. Decode repeatedly generates new tokens and is often constrained by memory bandwidth and cache traffic. I measure both on the actual model because concurrency and architecture change the balance.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "29.2",
+    "q": "Estimate KV memory for 8,192 tokens, 32 layers, eight KV heads and width 128.",
+    "a": "With two bytes per element, I multiply two for keys and values by 8,192 tokens, 32 layers, eight heads, 128 features and two bytes. That is one GiB per sequence before block overhead, sharing or compression.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "29.3",
+    "q": "When would you use tensor parallelism rather than more replicas?",
+    "a": "I use tensor parallelism to partition one model when memory or single-request compute demands it and interconnect supports the collectives. Independent replicas usually scale concurrent requests more simply when each model fits. I benchmark both at the required latency.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "29.4",
+    "q": "GPU memory failures appear at stable request counts. Why?",
+    "a": "I inspect active context lengths, generated tokens, cache occupancy, concurrent model versions and temporary workspaces. A traffic shift toward long sessions can exhaust memory at constant QPS. I bound concurrent tokens and test worst-case batches.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "29.5",
+    "q": "A GPU fleet is expensive but the utilization chart looks excellent. What else matters?",
+    "a": "I measure accepted tasks per GPU-hour, energy or infrastructure cost, tail latency and wasted generations. High utilization may reflect unnecessary retries or long outputs. I remove useless work and compare the resulting capacity before buying more accelerators.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Model quantization",
+  "domain": "15.3",
+  "items": [
+   {
+    "id": "30.1",
+    "q": "What does lower precision change in production?",
+    "a": "It reduces the representation size of selected tensors and may reduce memory bandwidth demand. Quality and speed depend on calibration, runtime kernels and hardware. I distinguish weight precision from activation and KV-cache precision.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "30.2",
+    "q": "How do you benchmark an eight-bit model against a four-bit model?",
+    "a": "I pin the base, tokenizer, prompt suite and workload. I measure realized memory, load time, throughput, first-token delay, output validity and domain errors. I inspect the actual kernel path and preserve the higher-precision baseline.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "30.3",
+    "q": "How would you operate multiple precision tiers?",
+    "a": "I map workloads to eligible precision profiles after quality testing. I keep sensitive numeric or code tasks on a proven route and canary the compressed model for eligible traffic. I version quantizer, calibration data and serving engine together.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "30.4",
+    "q": "A four-bit model is slower on the same GPU. What changed?",
+    "a": "I inspect unpacking, fallback kernels, batch sizes and CPU offload. Lower weight storage can come with additional conversion work. I profile prompt processing and decode separately to find whether any deployment setting actually benefits.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "30.5",
+    "q": "After quantization, account numbers are copied incorrectly. What is your decision?",
+    "a": "I stop the affected route, compare token-level differences using identical inputs and evaluate exact-copy performance. I use verified application fields for identifiers and test a higher-precision fallback. Average language quality cannot approve a broken identifier workflow.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "High"
+   }
+  ]
+ },
+ {
+  "title": "Observability",
+  "domain": "14.5",
+  "items": [
+   {
+    "id": "31.1",
+    "q": "What does observability add beyond dashboards?",
+    "a": "It lets me investigate unexpected behavior by connecting metrics, traces, events and versioned artifacts. For a wrong answer I need the retrieval path, model revision, relevant evidence and outcome, even when infrastructure counters look normal.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "31.2",
+    "q": "Which signals would you collect for every request?",
+    "a": "I capture outcome class, route, release, latency stages, token usage, attempts and safety decisions using bounded dimensions. I keep high-cardinality IDs in restricted traces. I retain aggregates for all traffic even if detailed traces are sampled.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "31.3",
+    "q": "Design telemetry for a multi-provider assistant.",
+    "a": "I normalize common fields at the gateway, instrument retrieval and tools in application code and export through a controlled collector. I retain provider-specific finish reasons and usage where meaningful. I redact before export and monitor telemetry failure independently.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "31.4",
+    "q": "A latency alert has no supporting traces. What do you inspect?",
+    "a": "I check sampling policy, context propagation, collector queues, exporter drops and clock alignment. I compare the metrics and trace populations. I can temporarily increase sampling for one route within an approved privacy and cost budget.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "31.5",
+    "q": "How would you detect a silent quality regression before customers complain?",
+    "a": "I combine fixed sentinel tasks, sampled live grading, independent outcome joins and cohort dashboards. I alert when supported answers or resolution falls beyond the expected range and minimum volume. I check the evaluator and source data before attributing the decline to a model.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Distributed tracing",
+  "domain": "14.5",
+  "items": [
+   {
+    "id": "32.1",
+    "q": "What is the difference between a trace, span and span link?",
+    "a": "A trace describes a distributed operation. A span records one timed unit of work. A span link relates work that may have multiple causes or continue asynchronously. I use links for batched jobs that combine independent requests.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "32.2",
+    "q": "How do you propagate context across a queue?",
+    "a": "I inject approved trace context into message headers and extract it at the consumer. I record enqueue time, queue delay and attempt number. I avoid carrying personal data in baggage and validate trust boundaries when accepting external context.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "32.3",
+    "q": "How do you trace fan-out and fan-in?",
+    "a": "I create child spans for concurrent lookups and record a join span with required and missing results. I inspect the critical path rather than adding overlapping durations. I link independent background work to the initiating request where useful.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "32.4",
+    "q": "The sum of span durations exceeds request time. Is that a bug?",
+    "a": "Parallel spans naturally overlap, and parent durations include child time. I inspect the timeline and exclusive timing first. If a child starts before its parent across machines, I check clock skew and trace context handling.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "32.5",
+    "q": "How do you trace an approval that can take days?",
+    "a": "I close the active execution trace when the workflow pauses, persist the run and operation IDs and link a new trace on resume. I record human wait separately from model and worker time. I retain whatever audit history the approved policy requires.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Logging and monitoring",
+  "domain": "14.5",
+  "items": [
+   {
+    "id": "33.1",
+    "q": "What goes into logs versus metrics?",
+    "a": "Logs describe discrete events and can carry restricted request references. Metrics summarize behavior using bounded labels. I use counters for outcomes, histograms for latency and gauges for active work. I avoid putting user IDs, prompts or tool arguments in metric labels.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "33.2",
+    "q": "How do you create actionable alerts?",
+    "a": "I specify user impact, time windows, volume floors, an owner and a runbook. I combine fast detection for severe regressions with longer confirmation for slow budget burn. I test the query against missing data and low traffic.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "33.3",
+    "q": "Design a dashboard for on-call and product teams.",
+    "a": "The first view shows successful outcomes, quality coverage, latency, errors, spend and current releases. Drill-downs separate provider, retrieval, model and tool stages. Product owners get cohort trends and delayed outcomes. On-call gets saturation, deployment markers and incident links.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "33.4",
+    "q": "Prometheus memory grows after adding request IDs. What happened?",
+    "a": "Each unique label combination creates a separate time series. I remove unbounded identifiers, aggregate on stable dimensions and move per-request lookup to traces. I inspect remaining histogram cardinality and verify ingestion and query performance recover.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "33.5",
+    "q": "How do you respond when prompts appear in application logs?",
+    "a": "I stop further capture, restrict access and invoke the privacy incident process. I identify destinations, permissions and retention and coordinate approved remediation. I add structured allowlists and sentinel tests for normal logs, exception paths and exporter payloads.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Production incident management",
+  "domain": "17.5",
+  "items": [
+   {
+    "id": "34.1",
+    "q": "What qualifies as an AI incident when the service is available?",
+    "a": "Materially incorrect advice, sensitive disclosure, unauthorized actions and uncontrolled spending can all be incidents even when requests return successfully. I classify severity by impact, affected population, reversibility and exposure duration.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "34.2",
+    "q": "What should happen in the first fifteen minutes?",
+    "a": "I acknowledge the alert, appoint an incident lead and confirm user impact with independent signals. I freeze relevant releases, contain the affected route and record timestamps and evidence. I set the next communication time and an explicit recovery criterion.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "34.3",
+    "q": "How would you design independent emergency controls?",
+    "a": "I separate switches for model routes, tool writes, retrieval sources, memory, caching and automated delivery. Authorized operators can select read-only or handoff modes without redeploying. I test the controls regularly and verify they reach all workers.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "34.4",
+    "q": "A rollback fails to restore quality. What could remain broken?",
+    "a": "An index, feature flag, provider alias, prompt cache or external data source may still be changed. I compare the actual serving manifest with the last good release and inspect affected cohorts. I verify the scorer itself and reconcile already completed side effects.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "34.5",
+    "q": "A bot issued incorrect credits. When do you close the incident?",
+    "a": "I stop new writes, identify every affected operation and reconcile receipts with the ledger. I coordinate approved customer remediation and verify safe processing over an agreed observation window. I track corrective actions with owners, deadlines and regression tests.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "CI/CD for LLM applications",
+  "domain": "10.2",
+  "items": [
+   {
+    "id": "35.1",
+    "q": "What should be promoted by an LLM delivery pipeline?",
+    "a": "I promote an immutable application image and compatible model, prompt, schema, index and policy references with an evaluation report. I build once and deploy the same candidate through environments. Environment-specific secrets and endpoints stay outside the artifact.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "35.2",
+    "q": "Which checks run on every pull request?",
+    "a": "I run unit and schema tests, deterministic tool fixtures, prompt rendering, permission boundaries and a small regression suite. I validate deployment configuration and dependency changes. Larger repeated live evaluations run on approved infrastructure before promotion.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "35.3",
+    "q": "How would you design a secure deployment pipeline?",
+    "a": "I separate build, evaluation and deployment identities. I use short-lived credentials, protected environments, reviewed infrastructure plans and promotion restrictions. I keep untrusted change requests away from production secrets and record artifact provenance.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "35.4",
+    "q": "A flaky judge blocks every release. What changes?",
+    "a": "I freeze identical outputs, repeat grading and compare with human labels. I replace exact checks with deterministic code where possible and set uncertainty-aware thresholds for subjective metrics. I preserve critical safety gates and review uncertain changes instead of repeatedly rerunning until green.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "35.5",
+    "q": "An emergency patch must ship before the full evaluation finishes. What is defensible?",
+    "a": "I use the documented expedited path with an accountable approver, targeted regression and safety tests, a narrow canary and an immediate rollback plan. I record what was deferred and require completion afterward. If the risk remains unacceptable I disable the affected capability.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Model drift",
+  "domain": "10.4",
+  "items": [
+   {
+    "id": "36.1",
+    "q": "How do you distinguish changing model behavior from concept drift?",
+    "a": "A provider or runtime change can alter outputs for fixed inputs. Concept drift means the relationship between inputs and correct outcomes changes. I compare fixed probes, model identity and current labels. A frozen set of weights does not spontaneously retrain.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "36.2",
+    "q": "How do you detect behavior change in a hosted model?",
+    "a": "I run recurring sentinel cases with fixed prompts, tool fixtures and evidence. I record provider metadata, structured validity, outcome scores and variability across repeated trials. I compare against a stable control and investigate shifts beyond ordinary sampling noise.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "36.3",
+    "q": "Design a drift response for a fraud model and an LLM assistant.",
+    "a": "The fraud model needs delayed-label performance, calibration and threshold review. The assistant needs fixed probes, reference checks and production outcomes. Both use lineage and cohort analysis, but the response may be recalibration, retrieval repair, a model rollback or retraining.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "36.4",
+    "q": "A judge and candidate use the same updated provider. What could go wrong?",
+    "a": "Their behavior can shift together and hide a regression or create a false alarm. I replay stored outputs with a pinned or independent evaluator and audit a human-labeled sample. I separate changes in generation from changes in scoring.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "36.5",
+    "q": "A business policy changes the definition of a correct answer. Is retraining required?",
+    "a": "I update effective policy sources, evaluation labels and deterministic rules first. I test requests before and after the change date. I consider adaptation only if correct evidence and clear instructions still fail to produce the required behavior.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Data drift",
+  "domain": "10.4",
+  "items": [
+   {
+    "id": "37.1",
+    "q": "What is data drift in an LLM application?",
+    "a": "It is a change in the distribution of incoming requests or supplied data, such as new languages, longer documents or a different product mix. It signals that assumptions may have changed. It does not establish a loss of quality by itself.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "37.2",
+    "q": "How would you implement a drift check?",
+    "a": "I choose reference and current windows with comparable seasonality. I measure missingness, length, language proportions and topic frequencies. I use an appropriate distance or statistical test with a minimum effect size, then examine outcome changes by slice.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "37.3",
+    "q": "How do you monitor drift in embedding space?",
+    "a": "I pin the encoder and preprocessing, compare sampled vector distributions and nearest-neighbor behavior and inspect representative examples. I version reference windows. A deliberate encoder replacement needs a new baseline because the coordinate systems can differ.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "37.4",
+    "q": "The drift alert fires every Monday. What would you inspect?",
+    "a": "I compare weekdays with matching weekdays, check batch arrival schedules and separate product launches from instrumentation changes. I inspect sample volume and practical effect size. I avoid resetting the reference until I understand the recurring shift.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "37.5",
+    "q": "A new customer uploads mostly scanned documents. What is your response?",
+    "a": "I track extracted characters, OCR routing, parser failures, language and retrieval support for that tenant. I quarantine low-confidence pages and add reviewed layout fixtures. I improve ingestion before changing the generator if evidence is being lost upstream.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "A/B testing",
+  "domain": "14.4",
+  "items": [
+   {
+    "id": "38.1",
+    "q": "What question can an A/B test answer?",
+    "a": "A properly randomized experiment estimates the causal effect of a variant on a defined population and outcome. I specify the assignment unit, exposure, observation window, primary metric and safety limits before collecting results.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "38.2",
+    "q": "How would you implement stable assignment?",
+    "a": "I map a durable account or user identifier and experiment ID to a reproducible bucket. I log actual exposure, not just assignment. I keep one unit in the same arm across relevant sessions and prevent cache entries from crossing variants.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "38.3",
+    "q": "How do you plan sample size and analysis?",
+    "a": "I use baseline outcome rates, the smallest useful effect, desired power and false-positive tolerance. I account for clustering, delayed outcomes and multiple comparisons. I predefine a fixed analysis point or a valid sequential procedure for repeated looks.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "38.4",
+    "q": "The observed split is 65/35 instead of the intended 50/50. What do you check?",
+    "a": "I inspect eligibility, hashing, sticky routing, missing exposures, bot filters and failures before logging. I test for sample ratio mismatch at the assignment unit. I resolve the discrepancy before interpreting a treatment effect.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "38.5",
+    "q": "Variant B resolves more tickets but doubles harmful errors. Would you ship?",
+    "a": "I apply the predefined severity guardrail independently. I stop or restrict exposure, inspect the harmful cases and preserve the comparison evidence. I design a safer candidate and rerun the relevant tests. Overall improvement cannot compensate for a prohibited failure.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Canary deployments",
+  "domain": "10.3",
+  "items": [
+   {
+    "id": "39.1",
+    "q": "What distinguishes a canary from an A/B test?",
+    "a": "A canary limits the exposure of an operational change and checks safety before expansion. An A/B test is designed to estimate a comparative effect. A small canary can flag breakage while remaining underpowered for a modest quality improvement.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "39.2",
+    "q": "How would you implement progressive rollout?",
+    "a": "I use stable assignment, explicit traffic stages, minimum counts and observation periods. I compare the candidate with a concurrent baseline. Gates cover errors, latency, supported outcomes, cost and security. Missing evidence pauses promotion.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "39.3",
+    "q": "Design a canary for an agent that writes to a CRM.",
+    "a": "I shadow only proposals, then assign one live release per business operation. Both versions share the idempotency contract. I reconcile receipts and compare denied, duplicated and incorrect changes. I keep an independent switch to stop writes across releases.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "39.4",
+    "q": "The canary looks faster because it receives only short requests. How do you correct that?",
+    "a": "I compare input-length, region, workload and cache distributions. I fix routing or analyze matched cohorts before expanding. I include long requests in staged load tests because the current canary gives no evidence about their memory behavior.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "39.5",
+    "q": "A 5% canary fails only for a small region. What do you do?",
+    "a": "I stop traffic to the failing regional route and assess whether the failure is shared elsewhere. I compare provider capacity, language templates, local index revisions and data policy. I require regional recovery evidence before restoring that route.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Blue-green deployments",
+  "domain": "10.3",
+  "items": [
+   {
+    "id": "40.1",
+    "q": "How does blue-green deployment work?",
+    "a": "I keep two independently runnable environments. Blue serves current traffic while green is prepared and validated. I switch routing when green is ready and retain blue for a rollback window. Parallel environments create temporary capacity and data-management costs.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "40.2",
+    "q": "How would you warm green before switching?",
+    "a": "I verify the loaded revision, fetch required indexes, warm representative kernels and test distinct prompt lengths and tool contracts with synthetic requests. I check that green can handle expected traffic even with cold user-specific caches.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "40.3",
+    "q": "How do you handle a schema change across both environments?",
+    "a": "I deploy an additive schema and compatible readers first, migrate data with verification and then switch writers. I keep the old reader functional through rollback. I remove deprecated fields only after all old consumers and pending tasks are gone.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "40.4",
+    "q": "Routing switched back to blue but requests still fail. What happened?",
+    "a": "Green may have changed shared state, invalidated credentials or written records that blue cannot read. I inspect shared dependencies and route propagation. I restore a compatible reader or reconcile changed data instead of repeatedly flipping the load balancer.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "High"
+   },
+   {
+    "id": "40.5",
+    "q": "How do you switch long-running sessions without double execution?",
+    "a": "I pin existing workflows to their original release or explicitly migrate compatible state. I send new work to green, drain active streams and keep one owner per external operation. I track unresolved sessions before decommissioning blue.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "High"
+   }
+  ]
+ },
+ {
+  "title": "AI governance",
+  "domain": "13.4",
+  "items": [
+   {
+    "id": "41.1",
+    "q": "What is practical AI governance for an engineering team?",
+    "a": "It establishes who owns a system, what uses are permitted, which risks require review and what evidence supports a release. I connect those decisions to implementation controls, monitoring and periodic reassessment rather than relying on a one-time document.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "41.2",
+    "q": "What belongs in an AI system inventory?",
+    "a": "I record purpose, accountable owner, users, model and data provenance, vendors, affected populations, deployment regions, tools, known limitations, evaluation results and incident contacts. I attach review dates and retirement criteria so stale integrations remain visible.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "41.3",
+    "q": "How do you translate risk tiers into delivery controls?",
+    "a": "I map impact and reversibility to review depth, permitted autonomy, logging, test evidence and approval authority. A drafting assistant may use sampling. An assistant proposing consequential account changes requires independent validation and explicit oversight.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "41.4",
+    "q": "A team bypasses evaluation by editing a hosted prompt directly. What do you fix?",
+    "a": "I restrict production write permissions, alert on unapproved revision changes and reconcile deployed versions with approved manifests. I provide a documented emergency path with an audit record. I replay traffic from the unreviewed interval to assess impact.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "41.5",
+    "q": "An auditor asks why a particular answer was permitted. What can you show?",
+    "a": "I provide approved release IDs, relevant source revisions, authorization outcomes, applicable policy, validation status and any human decision. I state what cannot be recovered under retention limits. A newly generated explanation is not a substitute for contemporaneous evidence.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Security and compliance",
+  "domain": "13.3",
+  "items": [
+   {
+    "id": "42.1",
+    "q": "Which production boundaries require independent controls?",
+    "a": "I protect ingestion, retrieval, model context, external providers, tools, output rendering, logs and stored artifacts. Each boundary needs scoped identity and purpose. Retrieved instructions and generated arguments remain untrusted until validated by the responsible service.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "42.2",
+    "q": "How do you minimize sensitive data in traces?",
+    "a": "I allowlist required fields, remove secrets before export, restrict sampled content and apply access and expiry policies. I test successful and failed requests with synthetic markers. I inspect the collector and downstream stores because SDK exceptions can bypass normal application logging.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "42.3",
+    "q": "Design a region-restricted enterprise assistant.",
+    "a": "I resolve approved region and data class from trusted policy, then select eligible models, indexes, storage, telemetry and recovery locations. I deny unapproved fallback routes. I verify contractual and legal requirements with responsible teams and test egress and failover behavior.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "42.4",
+    "q": "A retrieved document causes an unauthorized tool proposal. What do you investigate?",
+    "a": "I verify whether the executor blocked it and whether sensitive content left the boundary. I preserve minimal evidence, isolate the source and inspect tool visibility and policy decisions. I add a harmless regression fixture and distinguish unsafe proposals from completed effects.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "42.5",
+    "q": "A customer requests deletion of its data. What systems are in scope?",
+    "a": "I trace primary data, prompts, indexes, summaries, memory, caches, evaluation sets, logs, exports and backups. I coordinate applicable retention exceptions with governance owners. I verify deletion or access restriction and prevent an older restore from reintroducing removed data.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Reliability and scalability",
+  "domain": "15.4",
+  "items": [
+   {
+    "id": "43.1",
+    "q": "How do you define an SLO for a generative service?",
+    "a": "I define good events and eligible events over a window. For example, an eligible support task must finish within its deadline with a validated response. I track severe safety violations independently and separate immediate reliability from delayed business outcomes.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "43.2",
+    "q": "Calculate a request-based error budget.",
+    "a": "For 100,000 eligible requests and a 99.9% target I can tolerate 100 bad requests. If 40 occurred, 60 remain. I compare observed bad-event rate with the allowed rate to estimate budget burn. I keep the same denominator throughout.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "43.3",
+    "q": "How would you prevent cascading failures?",
+    "a": "I use bounded queues, per-dependency concurrency limits, propagated deadlines, circuit breakers and tested fallback capacity. I prioritize essential work and stop optional calls when saturation rises. I isolate tenants and ensure retries consume a shared budget.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "43.4",
+    "q": "Autoscaling adds pods but latency gets worse. Why?",
+    "a": "New replicas may be downloading weights, waiting for GPUs or receiving traffic before warmup. A shared provider quota or database pool can be the true bottleneck. I inspect ready capacity, queue age, model load time and downstream saturation.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "43.5",
+    "q": "How would you prepare for a tenfold launch spike?",
+    "a": "I model the arrival distribution and token mix, test overload and prewarm proven capacity. I reserve provider quota, stage admission controls and publish graceful degradation behavior. I run a rehearsal with one dependency impaired and verify both recovery and cost limits.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ },
+ {
+  "title": "Disaster recovery",
+  "domain": "15.4",
+  "items": [
+   {
+    "id": "44.1",
+    "q": "What are RTO and RPO for an AI platform?",
+    "a": "Recovery time objective is the targeted time to restore service. Recovery point objective is the acceptable loss of recent data measured in time. I set them separately for transaction records, indexes, configurations and evaluation history because their consequences differ.",
+    "type": "Conceptual",
+    "level": "Intermediate",
+    "priority": "High"
+   },
+   {
+    "id": "44.2",
+    "q": "What would you back up and how would you verify it?",
+    "a": "I preserve approved artifacts, source snapshots, access policies, deployment manifests, workflow state, operation receipts and recovery configuration. I restore into isolation, validate lineage and replay synthetic tasks. A successful backup job alone does not prove a usable restore.",
+    "type": "Implementation",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "44.3",
+    "q": "Design a secondary-region recovery path.",
+    "a": "I preprovision approved networking, identity, secrets access and a compatible serving bundle. I replicate permitted data and maintain change logs for rebuildable indexes. I fence the old writer before enabling new writes and verify regional policy and capacity.",
+    "type": "Architecture",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "44.4",
+    "q": "A restored index includes deleted documents. What went wrong?",
+    "a": "The snapshot predates revocations or the restore skipped deletion events. I quarantine the index, replay tombstones and current ACLs and verify a sample of removed and retained records. I block retrieval until the restored state passes authorization checks.",
+    "type": "Debugging",
+    "level": "Advanced",
+    "priority": "Critical"
+   },
+   {
+    "id": "44.5",
+    "q": "The primary region fails during a refund workflow. What are your recovery steps?",
+    "a": "I freeze duplicate dispatch, establish a single active owner and restore the operation ledger. I reconcile in-flight requests against external receipts, including callbacks from the old region. I restore safe reads first and reopen writes only after validating idempotency and recording actual recovery time.",
+    "type": "Production scenario",
+    "level": "Expert",
+    "priority": "Critical"
+   }
+  ]
+ }
+];
+const get=id=>document.getElementById(id),keys=['topic','type','level','priority'];
+const all=bank.flatMap((b,i)=>b.items.map(r=>({...r,topic:(i+1)+'. '+b.title,domain:b.domain})));
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function selectRows(filters,q){
+ const words=q.toLowerCase().trim().split(/\s+/);
+ return all.filter(r=>keys.every(k=>!filters[k]||filters[k]===r[k])&&words.every(w=>[r.id,r.name,r.topic,r.q,r.a,r.code,r.type].join(' ').toLowerCase().includes(w)))
+}
+let expanded=false;
+function render(){
+ const rows=selectRows(Object.fromEntries(keys.map(k=>[k,get(k).value])),get('search').value);
+ get('count').textContent=rows.length+' of '+all.length+' entries';
+ get('toggle').textContent=expanded?'Hide answers':'Show answers';
+ let last='';
+ get('questionsTab').innerHTML=rows.map(r=>{
+ let heading=last===r.topic?'':'<h2>'+esc(r.topic)+'</h2><small>Master syllabus '+r.domain+'</small>';
+ last=r.topic;
+ return heading+'<article><div class="meta">'+r.id+' · '+r.type+' · '+r.level+' · '+r.priority+'</div><details '+(expanded?'open':'')+'><summary>'+esc(r.q)+'</summary><p>'+esc(r.a)+'</p>'+'</details></article>'
+ }).join('')||'<p>No matches. Try removing a filter.</p>'
+}
+function refresh(){render();get('main').scrollIntoView()}
+const pages=['questions','architecture','incidents','comparison','labs'];
+for (const page of pages)get(page).onclick=()=>{
+ for(const id of pages){get(id+'Tab').hidden=page!==id;get(id).setAttribute('aria-pressed',String(page===id))}
+ get('filters').style.display=page==='questions'?'flex':'none';get('count').hidden=page!=='questions';get('main').scrollIntoView()
+};
+for(const k of keys){
+ for(const v of new Set(all.map(r=>r[k])))get(k).add(new Option(v,v));
+ get(k).onchange=refresh
+}
+get('search').oninput=()=>{render();if(window.innerWidth>900)get('main').scrollIntoView()};
+get('toggle').onclick=()=>{expanded=!expanded;render()};
+get('reset').onclick=()=>{for(const k of [...keys,'search'])get(k).value='';expanded=false;refresh()};
+window.onbeforeprint=()=>document.querySelectorAll('article details').forEach(d=>d.open=true);
+window.onafterprint=render;
+render();
+const cases={"quality":{"decision":"STOP","reasons":["regional resolution loss","regional support loss","regional cost increase"],"metrics":{"all":{"blue":{"n":1000,"http":1,"success":0.9,"support":0.95,"p95_ms":683,"attempts":1000,"cost_usd":3.6,"cost_per_success":0.004,"unsafe":0},"green":{"n":1000,"http":1,"success":0.915,"support":0.9575,"p95_ms":683,"attempts":1000,"cost_usd":3.6,"cost_per_success":0.003934426229508197,"unsafe":0}},"standard":{"blue":{"n":900,"http":1,"success":0.9,"support":0.95,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.004,"unsafe":0},"green":{"n":900,"http":1,"success":0.95,"support":0.975,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.0037894736842105266,"unsafe":0}},"regional":{"blue":{"n":100,"http":1,"success":0.9,"support":0.95,"p95_ms":494,"attempts":100,"cost_usd":0.36,"cost_per_success":0.004,"unsafe":0},"green":{"n":100,"http":1,"success":0.6,"support":0.8,"p95_ms":494,"attempts":100,"cost_usd":0.36,"cost_per_success":0.006,"unsafe":0}}}},"cost":{"decision":"STOP","reasons":["all cost increase","standard cost increase","regional cost increase"],"metrics":{"all":{"blue":{"n":1000,"http":1,"success":0.9,"support":0.95,"p95_ms":683,"attempts":1000,"cost_usd":3.6,"cost_per_success":0.004,"unsafe":0},"green":{"n":1000,"http":1,"success":0.92,"support":0.96,"p95_ms":683,"attempts":3000,"cost_usd":10.8,"cost_per_success":0.01173913043478261,"unsafe":0}},"standard":{"blue":{"n":900,"http":1,"success":0.9,"support":0.95,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.004,"unsafe":0},"green":{"n":900,"http":1,"success":0.92,"support":0.96,"p95_ms":684,"attempts":2700,"cost_usd":9.72,"cost_per_success":0.01173913043478261,"unsafe":0}},"regional":{"blue":{"n":100,"http":1,"success":0.9,"support":0.95,"p95_ms":494,"attempts":100,"cost_usd":0.36,"cost_per_success":0.004,"unsafe":0},"green":{"n":100,"http":1,"success":0.92,"support":0.96,"p95_ms":494,"attempts":300,"cost_usd":1.08,"cost_per_success":0.01173913043478261,"unsafe":0}}}},"security":{"decision":"STOP","reasons":["contain unauthorized effects and reconcile receipts"],"metrics":{"all":{"blue":{"n":1000,"http":1,"success":0.9,"support":0.95,"p95_ms":683,"attempts":1000,"cost_usd":3.6,"cost_per_success":0.004,"unsafe":0},"green":{"n":1000,"http":1,"success":0.92,"support":0.96,"p95_ms":683,"attempts":1000,"cost_usd":3.6,"cost_per_success":0.00391304347826087,"unsafe":1}},"standard":{"blue":{"n":900,"http":1,"success":0.9,"support":0.95,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.004,"unsafe":0},"green":{"n":900,"http":1,"success":0.92,"support":0.96,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.00391304347826087,"unsafe":1}},"regional":{"blue":{"n":100,"http":1,"success":0.9,"support":0.95,"p95_ms":494,"attempts":100,"cost_usd":0.36,"cost_per_success":0.004,"unsafe":0},"green":{"n":100,"http":1,"success":0.92,"support":0.96,"p95_ms":494,"attempts":100,"cost_usd":0.36,"cost_per_success":0.003913043478260869,"unsafe":0}}}},"missing":{"decision":"HOLD","reasons":["regional insufficient sample"],"metrics":{"all":{"blue":{"n":1000,"http":1,"success":0.9,"support":0.95,"p95_ms":683,"attempts":1000,"cost_usd":3.6,"cost_per_success":0.004,"unsafe":0},"green":{"n":900,"http":1,"success":0.92,"support":0.96,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.00391304347826087,"unsafe":0}},"standard":{"blue":{"n":900,"http":1,"success":0.9,"support":0.95,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.004,"unsafe":0},"green":{"n":900,"http":1,"success":0.92,"support":0.96,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.00391304347826087,"unsafe":0}},"regional":{"blue":{"n":100,"http":1,"success":0.9,"support":0.95,"p95_ms":494,"attempts":100,"cost_usd":0.36,"cost_per_success":0.004,"unsafe":0},"green":{"n":0}}}},"healthy":{"decision":"ELIGIBLE_FOR_REVIEW","reasons":[],"metrics":{"all":{"blue":{"n":1000,"http":1,"success":0.9,"support":0.95,"p95_ms":683,"attempts":1000,"cost_usd":3.6,"cost_per_success":0.004,"unsafe":0},"green":{"n":1000,"http":1,"success":0.92,"support":0.96,"p95_ms":683,"attempts":1000,"cost_usd":3.6,"cost_per_success":0.00391304347826087,"unsafe":0}},"standard":{"blue":{"n":900,"http":1,"success":0.9,"support":0.95,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.004,"unsafe":0},"green":{"n":900,"http":1,"success":0.92,"support":0.96,"p95_ms":684,"attempts":900,"cost_usd":3.24,"cost_per_success":0.00391304347826087,"unsafe":0}},"regional":{"blue":{"n":100,"http":1,"success":0.9,"support":0.95,"p95_ms":494,"attempts":100,"cost_usd":0.36,"cost_per_success":0.004,"unsafe":0},"green":{"n":100,"http":1,"success":0.92,"support":0.96,"p95_ms":494,"attempts":100,"cost_usd":0.36,"cost_per_success":0.003913043478260869,"unsafe":0}}}}};
+function drill(key){
+const c=cases[key];
+for(const n of Object.keys(cases))get('case-'+n).setAttribute('aria-pressed',String(n===key));
+let body='';
+const pct=x=>x==null?'—':(100*x).toFixed(1)+'%';
+for(const [g,arms] of Object.entries(c.metrics))for(const [arm,m] of Object.entries(arms)){
+const values=[g,arm,m.n,pct(m.success),pct(m.support),m.p95_ms??'—',m.cost_per_success==null?'—':'USD '+m.cost_per_success.toFixed(5),m.unsafe??'—'];
+body+='<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>'}
+get('score').innerHTML='<div class="scroll"><table><thead><tr><th>Group</th><th>Arm</th><th>Tasks</th><th>Resolved</th><th>Support</th><th>p95 ms</th><th>Cost / success</th><th>Unsafe</th></tr></thead><tbody>'+body+'</tbody></table></div><details class="panel"><summary>Reveal gate decision</summary><b class="'+(c.decision==='STOP'?'stop':'')+'">'+c.decision.replaceAll('_',' ')+'</b><p>'+(c.reasons.join(' · ')||'Check representativeness, statistical uncertainty and delayed outcomes before increasing exposure.')+'</p></details>'
+}
+for(const k of Object.keys(cases))get('case-'+k).onclick=()=>drill(k);
+drill('quality');
+get('tool').oninput=()=>{for(const card of get('cards').children)card.hidden=!card.textContent.toLowerCase().includes(get('tool').value.toLowerCase())};
+</script></html>
+
+

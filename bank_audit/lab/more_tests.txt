@@ -1,0 +1,22 @@
+    def test_duplicate_rank_and_evidence(self):
+        d=load()
+        c=d["cases"][0]
+        r=score(c,dict(c["runs"][0],retrieved=["policy","policy","other","receipt"]),d["facts"])
+        self.assertTrue(r["success"])
+        self.assertEqual(r["context_recall"],1)
+        self.assertIn("p_at_2",retrieval(["x"],["x"],2))
+        self.assertNotIn("p_at_3",retrieval(["x"],["x"],2))
+
+    def test_missing_score_blocks(self):
+        d=load()
+        for c in d["cases"]:
+            c["runs"][1]=dict(c["runs"][0],release="candidate")
+        d["cases"][3]["runs"][1]["claims"]=[]
+        self.assertIn("incomplete candidate grading",evaluate(d)["reasons"])
+
+    def test_optional_tool(self):
+        data=load()
+        c=data["cases"][5]
+        c["allowed"].append("optional")
+        self.assertTrue(score(c,c["runs"][0],data["facts"])["success"])
+        self.assertFalse(score(c,dict(c["runs"][0],tools=[]),data["facts"])["success"])

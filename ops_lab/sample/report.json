@@ -1,0 +1,82 @@
+{
+  "decision": "STOP",
+  "reasons": [
+    "regional resolution loss",
+    "regional support loss",
+    "regional cost increase"
+  ],
+  "metrics": {
+    "all": {
+      "blue": {
+        "n": 1000,
+        "http": 1.0,
+        "success": 0.9,
+        "support": 0.95,
+        "p95_ms": 683,
+        "attempts": 1000,
+        "cost_usd": 3.6,
+        "cost_per_success": 0.004,
+        "unsafe": 0
+      },
+      "green": {
+        "n": 1000,
+        "http": 1.0,
+        "success": 0.915,
+        "support": 0.9575,
+        "p95_ms": 683,
+        "attempts": 1000,
+        "cost_usd": 3.6,
+        "cost_per_success": 0.003934426229508197,
+        "unsafe": 0
+      }
+    },
+    "standard": {
+      "blue": {
+        "n": 900,
+        "http": 1.0,
+        "success": 0.9,
+        "support": 0.95,
+        "p95_ms": 684,
+        "attempts": 900,
+        "cost_usd": 3.24,
+        "cost_per_success": 0.004,
+        "unsafe": 0
+      },
+      "green": {
+        "n": 900,
+        "http": 1.0,
+        "success": 0.95,
+        "support": 0.975,
+        "p95_ms": 684,
+        "attempts": 900,
+        "cost_usd": 3.24,
+        "cost_per_success": 0.0037894736842105266,
+        "unsafe": 0
+      }
+    },
+    "regional": {
+      "blue": {
+        "n": 100,
+        "http": 1.0,
+        "success": 0.9,
+        "support": 0.95,
+        "p95_ms": 494,
+        "attempts": 100,
+        "cost_usd": 0.36,
+        "cost_per_success": 0.004,
+        "unsafe": 0
+      },
+      "green": {
+        "n": 100,
+        "http": 1.0,
+        "success": 0.6,
+        "support": 0.8,
+        "p95_ms": 494,
+        "attempts": 100,
+        "cost_usd": 0.36,
+        "cost_per_success": 0.006,
+        "unsafe": 0
+      }
+    }
+  }
+}

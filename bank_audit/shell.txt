@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Engineering · Interview bank</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172841;font:16px/1.55 system-ui}header{background:#112443;color:white;padding:32px 5vw}header div,main{max-width:1200px;margin:auto}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.2px;margin:3px 0}small{letter-spacing:2px;color:#7ee6cb;font-weight:bold}main{padding:24px 16px}nav,section,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input,select,button{font:inherit;font-size:15px;padding:11px;border:1px solid #cbd4df;border-radius:8px;color:inherit;background:white;max-width:100%}input{width:100%;margin-bottom:12px;padding:15px}select{flex:1;min-width:155px}#d,#g{flex:2}button,summary{cursor:pointer}button:hover,summary:hover{color:#006659;background:#effcf9}section,footer{margin:20px 0;justify-content:space-between}details{background:white;border:1px solid #dae1e9;margin:10px 0;border-radius:12px;overflow:hidden}summary{padding:18px 50px 18px 20px;font-weight:620;position:relative;list-style:none;font-size:17px}summary::-webkit-details-marker{display:none}summary:after{position:absolute;right:19px;top:16px;content:'+';color:#08766b;font-size:24px}details[open] summary:after{content:'−'}aside{font-size:13px;color:#51637b;font-weight:500;margin-bottom:8px}span{display:inline-block;border-radius:5px;background:#edf1f8;padding:2px 7px;margin:2px 4px 2px 0;font-size:13px}span:first-child{background:#daf5eb;color:#075e54}.Critical{color:#973b24;background:#fff0e6}article{padding:4px 22px 14px;border-top:1px solid #e1e8ef;overflow:auto;overflow-wrap:anywhere}pre{overflow:auto;background:#15253d;color:#ebf7ff;padding:18px;border-radius:8px;font-size:14px}td,th{border:1px solid #dbe2e9;padding:6px}table{border-collapse:collapse}h3{font-size:15px;color:#09675e;margin:22px 0 6px}button:disabled{opacity:.45}#info{font-size:13px;color:#58697f}a{color:#08645c}
+[hidden]{display:none!important}#metrics,.actions,.tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}progress{accent-color:#098879;flex:1;min-width:120px;height:12px}.tabs button[aria-pressed=true],.primary{background:#12345a;color:white}.actions button[aria-pressed=true]{color:#075e54;background:#daf5eb;border-color:#73c8b4}.actions button,#backup button{font-size:14px;padding:7px 11px}.card{margin:12px 0;background:white;border-radius:12px;border:1px solid #dae1e9}.card details{border:0;margin:0}.actions{padding:0 16px 12px;margin:0}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}#grid button{text-align:left;padding:18px}#grid progress{display:block;width:100%;margin:12px 0}#amount{width:84px}#mock{padding:20px;background:white;border-radius:12px}#backup{font-size:14px;color:#51637b;border-top:1px solid #cad6e4;margin-top:22px;padding-top:16px}#hint{color:#08645c}.tabs{margin-bottom:22px}
+</style><header><div><small>AI ENGINEERING   /   AUDITED EDITION</small><h1>Interview question bank</h1>2,294 questions &nbsp; · &nbsp; 17 domains &nbsp; · &nbsp; 85 lessons</div></header>
+<main><div id=metrics></div><div class=tabs><button data-mode=all>All questions</button><button data-mode=todo>Incomplete</button><button data-mode=1>Bookmarks</button><button data-mode=2>Completed</button><button data-mode=4>Revision</button><button id=interview>Mock interview</button><button id=dash>Dashboard</button></div><div id=dashboard hidden><h2>Progress by domain</h2><p>Select a domain to study its questions.</p><div id=grid></div><h2>Mock history</h2><div id=history></div></div><div id=mock hidden></div><div id=bank><p id=hint></p><input type=search id=q aria-label="Search questions and answers" placeholder="Search questions, answers, code or an ID such as R18.2">
+<nav><select id=d aria-label="Domain"></select><select id=g aria-label="Lesson"></select><select id=l aria-label="Difficulty"><option value="">All difficulties</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select><select id=w aria-label="Importance"><option value="">All priorities</option><option>Critical</option><option>High</option><option>Medium</option></select><button id=reset>Reset</button></nav>
+<section><b aria-live=polite id=count></b><button id=expand>Expand page</button></section><div id=list></div><footer><button id=prev>← Previous</button><b id=page></b><button id=next>Next →</button></footer>
+<p id=info>Questions are grouped by primary syllabus lesson. Original difficulty and importance labels are retained where available. Missing labels inherit the lesson rating. X identifies supplemental rounds and T identifies tool decisions. Search matches all words across the entire bank. Use a question ID to find a specific item.</p>
+</div><div id=backup><p id=storage role=status>Progress saves automatically in this browser. Keep this file in the same location. Export a backup before moving it, changing browsers or clearing browser data.</p><button id=export>Export progress</button> <button id=import>Restore backup</button><input type=file id=file accept=".json" hidden></div></main>
+<script>
+const [domains,groups,rows]=PAYLOAD;
+const $=id=>document.getElementById(id),domain=g=>g.split('.')[0],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function options(id,label,items){$(id).replaceChildren(new Option(label,''));for(let [k,v] of Object.entries(items))$(id).add(new Option(k+' · '+v,k))}
+options('d','All domains',domains)
+function lessons(){options('g','All lessons',Object.fromEntries(Object.entries(groups).filter(([k])=>!$('d').value||domain(k)==$('d').value)))}
+lessons()
+let tmp=document.createElement('div'),index=rows.map(([id,g,t,q,b,l,w])=>{tmp.innerHTML=b;return [id,g,domains[domain(g)],groups[g],t,q,tmp.textContent,l,w].join(' ').toLowerCase()})
+let page=0,results=[],size=35,opened=false
+function filter(){
+let [d,g,l,w,q]=['d','g','l','w','q'].map(id=>$(id).value),terms=q.trim().toLowerCase().split(/\s+/),exact=rows.some(r=>r[0].toLowerCase()===q.trim().toLowerCase())
+results=rows.filter(([k,h,t,a,b,v,p],i)=>eligible(k)&&(!d||d==domain(h))&&(!g||g==h)&&(!l||l==v)&&(!w||w==p)&&(exact?k.toLowerCase()==terms[0]:terms.every(z=>index[i].includes(z))))
+page=0;render()}
+function render(){
+let last='',n=results.length,start=page*size
+$('list').innerHTML=results.slice(start,start+size).map(([id,g,t,q,b,l,w])=>{
+let title=g==last?'':'<h3>'+esc(domains[domain(g)]+' / '+g+' · '+groups[g])+'</h3>';last=g
+return title+'<div class="card"><details data-key="'+id+'" '+(opened?'open':'')+'><summary><aside><span>'+id+'</span><span>'+l+'</span><span class="'+w+'">'+w+'</span> '+esc(t)+'</aside>'+esc(q)+'</summary><article>'+b+'</article></details>'+actions(id)+'</div>'}).join('')
+$('count').textContent=n?(start+1)+'–'+Math.min(start+size,n)+' of '+n.toLocaleString('en-US')+(n===1?' question':' questions'):'No matches. Try fewer terms or reset the filters.'
+$('page').textContent=n?'Page '+(page+1)+' of '+Math.ceil(n/size):''
+$('prev').disabled=!page;$('next').disabled=start+size>=n
+}
+$('expand').onclick=()=>{opened=!opened;document.querySelectorAll('details').forEach(a=>a.open=opened);$('expand').textContent=opened?'Collapse page':'Expand page'}
+for(let id of ['q','g','l','w'])$(id).oninput=filter
+$('d').oninput=()=>{lessons();filter()}
+$('reset').onclick=()=>{for(let id of ['q','d','l','w'])$(id).value='';lessons();filter()}
+for(let id of ['prev','next'])$(id).onclick=()=>{page+=id=='next'?1:-1;render();window.scrollTo(0,0)}
+const key='ai-interview-study-v1',byId=new Map(rows.map(r=>[r[0],r]))
+let state={marks:{},history:[],mock:null},mode='all',view='bank'
+function warn(){$('storage').textContent='Browser storage unavailable. Changes are temporary. Export a backup before leaving.';$('storage').style.color='#962b13'}
+function valid(x){return x&&x.marks&&typeof x.marks==='object'&&!Array.isArray(x.marks)&&Object.entries(x.marks).every(([k,v])=>byId.has(k)&&Number.isInteger(v)&&v>=0&&v<=7)&&Array.isArray(x.history)&&x.history.every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite))&&(!x.mock||(Array.isArray(x.mock.ids)&&x.mock.ids.length&&x.mock.ids.every(i=>byId.has(i))&&Array.isArray(x.mock.scores)&&x.mock.scores.every(n=>n===0||n===1)&&x.mock.scores.length<x.mock.ids.length))}
+try{let x=JSON.parse(localStorage.getItem(key));if(valid(x))state=x;localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}}
+const has=(id,b)=>!!(state.marks[id]&b),eligible=id=>mode==='all'||(mode==='todo'?!has(id,2):has(id,+mode))
+function actions(id){return '<div class="actions">'+[ [1,'☆ Bookmark','★ Bookmarked'],[2,'Mark completed','✓ Completed'],[4,'Add to revision','✓ In revision'] ].map(([bit,no,yes])=>'<button data-id="'+id+'" data-bit="'+bit+'" aria-pressed="'+has(id,bit)+'">'+(has(id,bit)?yes:no)+'</button>').join('')+'</div>'}
+function stats(data){return [2,1,4].map(b=>data.filter(r=>has(r[0],b)).length)}
+function update(){
+let [done,stars,rev]=stats(rows)
+$('metrics').innerHTML='<b>'+done.toLocaleString('en-US')+' / 2,294 completed · '+pct(done,rows.length)+'</b><progress aria-label="Overall completion" max="2294" value="'+done+'"></progress><b>'+stars+' bookmarked</b><b>'+rev+' in revision</b>'
+for(let btn of document.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',view==='bank'&&btn.dataset.mode===mode)
+$('dash').setAttribute('aria-pressed',view==='dash')
+$('interview').setAttribute('aria-pressed',view==='mock')
+$('interview').textContent=state.mock?'Resume mock':'Mock interview'
+$('bank').hidden=view!=='bank';$('dashboard').hidden=view!=='dash';$('mock').hidden=view!=='mock'
+$('hint').textContent=mode==='4'?'Recall the answer aloud, expand to compare, then remove it from revision when ready. Completion and revision are independent.':''
+}
+const pct=(a,b)=>a===b?'100%':(100*a/b).toFixed(1)+'%'
+function bank(m,reset=false){view='bank';mode=m;if(reset)$('reset').click();opened=false;$('expand').textContent='Expand page';update();filter()}
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>bank(btn.dataset.mode,true))
+document.addEventListener('click',e=>{
+let el=e.target.closest('[data-bit]');if(!el)return
+let id=el.dataset.id;state.marks[id]=(state.marks[id]||0)^Number(el.dataset.bit);save();update()
+if(view==='bank'&&!eligible(id)){let prev=page,openIds=[...document.querySelectorAll('#list details[open]')].map(d=>d.dataset.key);filter();page=Math.max(0,Math.min(prev,Math.ceil(results.length/size)-1));render();document.querySelectorAll('#list details').forEach(d=>d.open=openIds.includes(d.dataset.key))}
+else el.parentElement.outerHTML=actions(id)
+})
+$('dash').onclick=()=>{
+view='dash';update()
+$('grid').innerHTML=Object.entries(domains).map(([d,name])=>{
+let data=rows.filter(r=>domain(r[1])===d),[done,stars,rev]=stats(data)
+return '<button data-domain="'+d+'"><b>'+d+'. '+esc(name)+'</b><progress max="'+data.length+'" value="'+done+'"></progress>'+done+' / '+data.length+' completed · '+pct(done,data.length)+'<br>'+stars+' bookmarked · '+rev+' in revision</button>'
+}).join('')
+$('history').innerHTML=state.history.length?state.history.slice().reverse().map(([date,n,total])=>'<p>'+new Date(date).toLocaleString()+' &nbsp; · &nbsp; '+n+' / '+total+' confident · '+(total-n)+' to revise</p>').join(''):'Complete a mock interview to see your results.'
+}
+$('grid').onclick=e=>{let b=e.target.closest('[data-domain]');if(b){bank('all',true);$('d').value=b.dataset.domain;$('d').oninput()}}
+$('interview').onclick=()=>{
+view='mock';update()
+if(state.mock)return ask()
+$('mock').innerHTML='<h2>Random mock interview</h2><p>Answer aloud, reveal the reference answer and rate yourself. Confident answers count as completed. Other answers go to revision. Leave and resume at any time.</p><label>Question pool <select id="pool"><option value="current">Current list ('+results.length+')</option><option value="all">Entire bank</option></select></label> <label>Questions <input id="amount" type="number" min="1" max="100" value="10"></label> <button class="primary" id="start">Start mock</button><p id="notice">Up to 100 questions, sampled without repeats from the selected pool.</p>'
+$('start').onclick=()=>{
+let ids=($('pool').value==='all'?rows:results).map(r=>r[0]),n=Number($('amount').value)
+if(!ids.length||!Number.isInteger(n)||n<1||n>100){$('notice').textContent='Select a nonempty pool and enter a whole number from 1 to 100.';return}
+for(let i=ids.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+state.mock={ids:ids.slice(0,n),scores:[]};save();ask()
+}}
+function ask(){
+let {ids,scores}=state.mock,i=scores.length,[id,g,t,q,b,l,w]=byId.get(ids[i])
+update()
+$('mock').innerHTML='<section><b>Question '+(i+1)+' of '+ids.length+' · '+scores.filter(Boolean).length+' confident</b><button id="end">End mock</button></section><h3>'+esc(domains[domain(g)])+' · '+id+' · '+l+' · '+w+'</h3><h2>'+esc(q)+'</h2>'+actions(id)+'<button id="reveal" class="primary">Reveal answer</button><div id="solution" hidden><article>'+b+'</article><section><button id="again">Needs revision</button><button class="primary" id="good">Confident ✓</button></section></div>'
+$('reveal').onclick=()=>{$('solution').hidden=false;$('reveal').hidden=true}
+$('end').onclick=()=>{if(confirm('End this mock? Ratings already given will be kept.'))finish()}
+$('again').onclick=()=>rate(0);$('good').onclick=()=>rate(1)
+function rate(n){scores.push(n);state.marks[id]=n?(state.marks[id]|2)&~4:(state.marks[id]|4)&~2
+if(scores.length===ids.length)finish();else{save();ask()}window.scrollTo(0,0)}
+}
+function finish(){
+let {scores,ids}=state.mock,n=scores.filter(Boolean).length
+if(scores.length)state.history.push([Date.now(),n,scores.length])
+state.mock=null;save();update()
+$('mock').innerHTML='<h2>Mock results</h2><p>'+n+' of '+scores.length+' confident · '+(scores.length-n)+' to revise</p>'+scores.map((v,i)=>'<p>'+ (v?'✓ Confident':'Revise')+' · '+ids[i]+' — '+esc(byId.get(ids[i])[3])+'</p>').join('')+'<button id="redo">Open revision</button> <button id="another">New mock</button>'
+$('redo').onclick=()=>bank('4',true);$('another').onclick=()=>$('interview').click()
+}
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='AI-study-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!valid(x))throw Error();if(confirm('Replace progress and mock history with this backup?')){state=x;save();bank('all',true)}}catch{alert('Invalid progress backup. No changes made.')}finally{e.target.value=''}}
+update();filter()
+</script></html>

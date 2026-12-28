@@ -1,0 +1,12 @@
+flowchart LR
+    A["Voice client"]
+    B["Media edge"]
+    C["Streaming ASR"]
+    D["Dialogue engine"]
+    E["Speech synth"]
+    F["Playback gate"]
+    G["Turn events"]
+    H["Quality worker"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    D -->|phrases| E

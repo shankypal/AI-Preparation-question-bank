@@ -1,0 +1,12 @@
+flowchart LR
+    A["Analyst UI"]
+    B["Run controller"]
+    C["Task planner"]
+    D["Budget gate"]
+    E["Worker pool"]
+    F["Evidence store"]
+    G["Verifier"]
+    H["Report writer"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    D -->|tasks| E

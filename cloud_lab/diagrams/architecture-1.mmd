@@ -1,0 +1,9 @@
+flowchart LR
+    A["Web app"]
+    B["TLS gateway"]
+    C["API replicas"]
+    D["Model adapter"]
+    E["Event outbox"]
+    F["Usage worker"]
+    A --> B --> C --> D
+    C --> E --> F

@@ -1,0 +1,12 @@
+flowchart LR
+    A["Feed client"]
+    B["Candidate API"]
+    C["Feature join"]
+    D["Rank and filter"]
+    E["Event stream"]
+    F["Feature jobs"]
+    G["Online store"]
+    H["Drift monitor"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    G -->|features| C

@@ -1,0 +1,12 @@
+flowchart LR
+    A["Builder UI"]
+    B["Definition API"]
+    C["Graph compiler"]
+    D["Workflow engine"]
+    E["Task queues"]
+    F["Scoped worker"]
+    G["Connector"]
+    H["Receipt store"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    D -->|steps| E

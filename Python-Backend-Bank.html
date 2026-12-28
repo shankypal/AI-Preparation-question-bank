@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python and AI backend engineering · Interview lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f4;color:#15283a;font:16px/1.56 system-ui,sans-serif}main,header>div,nav>div,footer{max-width:1060px;margin:auto;padding:20px}header{background:#102e40;color:#fff}header>div{padding-block:42px}header p{max-width:780px;color:#e1e9ec}small,.meta{font:bold 12px/1.6 monospace;letter-spacing:.08em;text-transform:uppercase;color:#06675e}small{color:#88eac7}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.04em;line-height:1.12;margin:14px 0}nav{background:white;position:sticky;top:0;box-shadow:0 1px 5px #20314221}nav>div{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding-block:12px}input,select,button{font:inherit;font-size:14px;padding:10px;border-radius:7px;border:1px solid #c2ced2;background:white;max-width:100%}input{flex:1;min-width:130px}button{cursor:pointer;background:#09685f;color:white;border:none}output{font-size:14px}article{border:1px solid #d6dfde;background:white;padding:20px;margin-bottom:12px;border-radius:12px}summary{cursor:pointer;font-weight:650;font-size:18px;padding:5px 0}h2{font-size:22px;margin-top:30px}h3{font-size:15px;color:#07675e;margin:18px 0 6px}p,ol{margin:5px 0 12px}pre{padding:16px;font-size:14px;background:#102737;color:#e6f5f9;overflow:auto;border-radius:8px;tab-size:4}a{color:#05635b;margin-right:14px}footer{padding-bottom:60px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}#setup{background:#e6efec;padding:12px;border-radius:9px}#setup summary{font-size:15px}@media(max-width:740px){nav{position:static}.pair{display:block}main{padding:12px}article{padding:12px}}@media print{nav,button{display:none}pre{white-space:pre-wrap;color:black;background:white}article{border:0}h2{break-after:avoid}}
+</style>
+<header><div><small>Interview lab &nbsp; / &nbsp; Python 3.14</small><h1>Python and AI backend engineering</h1><p>64 coding problems across 32 topics for engineers with five years of experience. Choose a problem, state the contract and failure cases, then code before opening the solution. For a mock interview, allow 10 minutes for a warm-up, 25 for implementation and 10 for a production follow-up.</p></div></header>
+<nav><div><input id="search" type="search" placeholder="Search problems, code or tools" aria-label="Search"><select id="topic" aria-label="Topic"><option value="">All 32 topics</option><option value="Python fundamentals">1. Python fundamentals</option><option value="Object-oriented design">2. Object-oriented design</option><option value="Data structures">3. Data structures</option><option value="Decorators">4. Decorators</option><option value="Generators">5. Generators</option><option value="Iterators">6. Iterators</option><option value="Context managers">7. Context managers</option><option value="Exception handling">8. Exception handling</option><option value="Type hints">9. Type hints</option><option value="AsyncIO">10. AsyncIO</option><option value="Multithreading">11. Multithreading</option><option value="Multiprocessing">12. Multiprocessing</option><option value="Pydantic">13. Pydantic</option><option value="FastAPI">14. FastAPI</option><option value="REST APIs">15. REST APIs</option><option value="WebSockets">16. WebSockets</option><option value="Streaming">17. Streaming</option><option value="LLM API integration">18. LLM API integration</option><option value="Embeddings">19. Embeddings</option><option value="Vector database integration">20. Vector database integration</option><option value="RAG implementation">21. RAG implementation</option><option value="Agent implementation">22. Agent implementation</option><option value="Tool calling">23. Tool calling</option><option value="MCP server implementation">24. MCP server implementation</option><option value="Structured outputs">25. Structured outputs</option><option value="Prompt templates">26. Prompt templates</option><option value="Memory implementation">27. Memory implementation</option><option value="Evaluation">28. Evaluation</option><option value="Testing and mocking">29. Testing and mocking</option><option value="Database integration">30. Database integration</option><option value="Redis and queues">31. Redis and queues</option><option value="Authentication and authorization">32. Authentication and authorization</option></select><select id="level" aria-label="Difficulty"><option value="">All levels</option><option value="Beginner">Beginner (7)</option><option value="Intermediate">Intermediate (20)</option><option value="Advanced">Advanced (21)</option><option value="Expert">Expert (16)</option></select><button id="toggle">Show answers</button><output id="count"></output></div></nav>
+<main><details id="setup"><summary>Running the lab and checking your work</summary><p>Use Python 3.14 in an isolated environment. Run these commands from the extracted backend_lab folder. Activate the environment before installing dependencies.</p><pre>python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# On macOS or Linux use source .venv/bin/activate instead
+python -m pip install -r requirements.txt
+python p01.py
+python check.py p01.py p02.py
+python check.py
+</pre><p>Each file contains its own sample input. Edit the fixture or add an assertion to try an edge case. The runner launches a fresh process per file and compares standard output with expected.json. A successful run ends with Failures: []. Installation requires package access. No API keys, Redis server or model downloads are needed for the exercises. The package list pins direct dependencies only.</p><p>The examples use local data, small numeric vectors, scripted decisions, in-process MCP and FastAPI tests, local Chroma, mock HTTP and simulated Redis responses. These checks cover sample behavior. A deployment also needs live integration, load, disconnect, recovery and permission tests.</p></details><div id="results"></div></main>
+<footer><h2>Reference documentation</h2><a href="https://docs.python.org/3.14/library/index.html">Python</a><a href="https://docs.python.org/3.14/library/asyncio-task.html">Asyncio</a><a href="https://fastapi.tiangolo.com/advanced/testing-websockets/">FastAPI</a><a href="https://docs.pydantic.dev/latest/concepts/validators/">Pydantic</a><a href="https://github.com/modelcontextprotocol/python-sdk">MCP</a><a href="https://developers.openai.com/api/docs/guides/text?lang=python">OpenAI</a><a href="https://redis.io/docs/latest/commands/xreadgroup/">Redis</a><a href="https://pyjwt.readthedocs.io/en/stable/api.html">PyJWT</a><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">Authorization</a><a href="https://docs.trychroma.com/docs/querying-collections/metadata-filtering">Chroma</a></footer>
+<script>
+const bank=[
+ {
+  "id": 1,
+  "file": "p01.py",
+  "topic": "Python fundamentals",
+  "level": "Beginner",
+  "q": "Count normalized nonempty labels while preserving first-seen order.",
+  "approach": "Use a dictionary and Unicode case folding.",
+  "steps": [
+   "Strip whitespace",
+   "Fold case and ignore blanks",
+   "Increment the existing count"
+  ],
+  "input": " AI , ai, blank, RAG",
+  "time": "O(c) expected for c characters",
+  "space": "O(c) for distinct strings",
+  "errors": "Blank labels are skipped. Require strings at the API boundary.",
+  "prod": "Define whether Unicode normalization is required for imported labels.",
+  "output": "{'ai': 2, 'rag': 1}",
+  "code": "def counts(labels: list[str]) -> dict[str, int]:\n    result = {}\n    for label in labels:\n        key = label.strip().casefold()\n        if key:\n            result[key] = result.get(key, 0) + 1\n    return result\n\nprint(counts([\" AI \", \"ai\", \"\", \"RAG\"]))"
+ },
+ {
+  "id": 2,
+  "file": "p02.py",
+  "topic": "Python fundamentals",
+  "level": "Intermediate",
+  "q": "Split an integer token budget across weighted requests without losing a token.",
+  "approach": "Allocate floors and distribute leftovers by largest remainder.",
+  "steps": [
+   "Validate nonnegative weights",
+   "Use integer division to avoid floating error",
+   "Break equal remainders by original index"
+  ],
+  "input": "Budget 10, weights 1, 1, 2",
+  "time": "O(n log n) for n requests",
+  "space": "O(n) for allocations and ranks",
+  "errors": "Reject negative budgets or a zero total weight.",
+  "prod": "Add minimum allocations and starvation protection across batches.",
+  "output": "[3, 2, 5]",
+  "code": "def allocate(total: int, weights: list[int]) -> list[int]:\n    scale = sum(weights)\n    if total \u003c 0 or scale \u003c= 0 or any(w \u003c 0 for w in weights):\n        raise ValueError(\"invalid budget\")\n    parts = [divmod(total*w, scale) for w in weights]\n    out = [q for q, _ in parts]\n    order = sorted(range(len(parts)), key=lambda i: -parts[i][1])\n    for i in order[:total-sum(out)]:\n        out[i] += 1\n    return out\n\nprint(allocate(10, [1, 1, 2]))"
+ },
+ {
+  "id": 3,
+  "file": "p03.py",
+  "topic": "Object-oriented design",
+  "level": "Beginner",
+  "q": "Model an immutable inference price and calculate a bill in integer micro-units.",
+  "approach": "Use a frozen data class to keep rates and behavior together.",
+  "steps": [
+   "Initialize the rate card",
+   "Check rates and usage",
+   "Multiply each count by its rate and add"
+  ],
+  "input": "Rates 2 and 5, usage 10 and 4",
+  "time": "O(1) arithmetic for bounded integers",
+  "space": "O(1)",
+  "errors": "Negative counts or rates raise ValueError.",
+  "prod": "Version the rate card and separate cached inputs.",
+  "output": "40",
+  "code": "from dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\nclass Price:\n    incoming: int\n    outgoing: int\n\n    def bill(self, inputs: int, outputs: int) -> int:\n        if min(inputs, outputs, self.incoming, self.outgoing) \u003c 0:\n            raise ValueError(\"negative usage or rate\")\n        return inputs*self.incoming + outputs*self.outgoing\n\nprint(Price(2, 5).bill(10, 4))"
+ },
+ {
+  "id": 4,
+  "file": "p04.py",
+  "topic": "Object-oriented design",
+  "level": "Advanced",
+  "q": "Design a provider adapter that fails over only on temporary unavailability.",
+  "approach": "Use composition and structural typing to isolate the retry decision.",
+  "steps": [
+   "Define a provider contract",
+   "Try approved providers in order",
+   "Propagate permanent errors immediately"
+  ],
+  "input": "Offline provider followed by local echo of hello",
+  "time": "O(p) dispatches plus provider time",
+  "space": "O(1) auxiliary excluding result and provider list",
+  "errors": "Only ConnectionError is retried. Exhaustion raises RuntimeError.",
+  "prod": "Filter destinations by residency and use a shared deadline. Restrict to safe reads.",
+  "output": "hello",
+  "code": "from typing import Protocol\n\nclass Provider(Protocol):\n    def generate(self, prompt: str) -> str: ...\n\nclass Offline:\n    def generate(self, prompt: str) -> str:\n        raise ConnectionError(\"offline\")\n\nclass Echo:\n    def generate(self, prompt: str) -> str:\n        return prompt\n\ndef ask(providers: list[Provider], prompt: str) -> str:\n    for provider in providers:\n        try:\n            return provider.generate(prompt)\n        except ConnectionError:\n            continue\n    raise RuntimeError(\"no provider available\")\n\nprint(ask([Offline(), Echo()], \"hello\"))"
+ },
+ {
+  "id": 5,
+  "file": "p05.py",
+  "topic": "Data structures",
+  "level": "Intermediate",
+  "q": "Implement a fixed-capacity LRU cache for computed values.",
+  "approach": "Use OrderedDict for constant-time promotion and eviction.",
+  "steps": [
+   "Insert or update a key",
+   "Move successful reads to the end",
+   "Evict the oldest key on overflow"
+  ],
+  "input": "Capacity two, insert a and b, read a, insert c",
+  "time": "O(1) expected per operation",
+  "space": "O(k) entries for capacity k",
+  "errors": "Missing keys raise KeyError and invalid capacity fails early.",
+  "prod": "Add synchronization, expiry and permission-aware keys.",
+  "output": "['a', 'c']",
+  "code": "from collections import OrderedDict\n\nclass LRU:\n    def __init__(self, capacity: int):\n        if capacity \u003c 1:\n            raise ValueError(\"capacity\")\n        self.capacity = capacity\n        self.data: OrderedDict[str, int] = OrderedDict()\n\n    def get(self, key: str) -> int:\n        self.data.move_to_end(key)\n        return self.data[key]\n\n    def put(self, key: str, value: int):\n        self.data[key] = value\n        self.data.move_to_end(key)\n        if len(self.data) > self.capacity:\n            self.data.popitem(last=False)\n\ncache = LRU(2)\ncache.put(\"a\", 1)\ncache.put(\"b\", 2)\ncache.get(\"a\")\ncache.put(\"c\", 3)\nprint(list(cache.data))"
+ },
+ {
+  "id": 6,
+  "file": "p06.py",
+  "topic": "Data structures",
+  "level": "Expert",
+  "q": "Order an agent task graph and reject cycles or missing prerequisites.",
+  "approach": "Use a topological sorter with explicit validation of external references.",
+  "steps": [
+   "Collect declared nodes",
+   "Reject undeclared parents",
+   "Release ready nodes until the graph is exhausted"
+  ],
+  "input": "fetch, extract after fetch, verify after extract",
+  "time": "O(V + E) vertices and edges",
+  "space": "O(V + E)",
+  "errors": "Missing parents raise ValueError. Cycles raise graphlib.CycleError.",
+  "prod": "Persist completed node IDs and fence duplicate dispatches.",
+  "output": "['fetch', 'extract', 'verify']",
+  "code": "from graphlib import TopologicalSorter\n\ndef schedule(graph: dict[str, list[str]]) -> list[str]:\n    unknown = {x for deps in graph.values() for x in deps} - graph.keys()\n    if unknown:\n        raise ValueError(sorted(unknown))\n    return list(TopologicalSorter(graph).static_order())\n\nprint(schedule({\"fetch\": [], \"extract\": [\"fetch\"], \"verify\": [\"extract\"]}))"
+ },
+ {
+  "id": 7,
+  "file": "p07.py",
+  "topic": "Decorators",
+  "level": "Intermediate",
+  "q": "Write a signature-preserving decorator that records failed and successful calls.",
+  "approach": "Use ParamSpec and wraps so annotations and metadata remain useful.",
+  "steps": [
+   "Capture the callable",
+   "Increment the attempt count before dispatch",
+   "Return its value or propagate the exception"
+  ],
+  "input": "Two calls to twice with 3 and 4",
+  "time": "O(1) expected overhead per call",
+  "space": "O(f) for f distinct functions",
+  "errors": "Exceptions propagate and still count as attempts.",
+  "prod": "Use bounded metric labels and synchronize updates in concurrent workers.",
+  "output": "8 2",
+  "code": "from collections import Counter\nfrom collections.abc import Callable\nfrom functools import wraps\nfrom typing import ParamSpec, TypeVar\n\nP = ParamSpec(\"P\")\nR = TypeVar(\"R\")\nattempts = Counter()\n\ndef counted(fn: Callable[P, R]) -> Callable[P, R]:\n    @wraps(fn)\n    def inner(*args: P.args, **kwargs: P.kwargs) -> R:\n        attempts[fn.__qualname__] += 1\n        return fn(*args, **kwargs)\n    return inner\n\n@counted\ndef twice(n: int) -> int:\n    return n*2\n\ntwice(3)\nprint(twice(4), attempts[\"twice\"])"
+ },
+ {
+  "id": 8,
+  "file": "p08.py",
+  "topic": "Decorators",
+  "level": "Advanced",
+  "q": "Decorate an idempotent read with bounded exponential backoff.",
+  "approach": "Inject a sleeper to test retries without waiting.",
+  "steps": [
+   "Validate the attempt budget",
+   "Catch only TimeoutError",
+   "Delay between failures and preserve the last exception"
+  ],
+  "input": "Two timeouts then ok, three attempts",
+  "time": "O(a) calls and O(2^a) uncapped delay for a attempts",
+  "space": "O(1) auxiliary",
+  "errors": "Permanent errors bypass retries. The final timeout propagates.",
+  "prod": "Cap backoff and add jitter and an absolute deadline.",
+  "output": "ok [1, 2]",
+  "code": "from functools import wraps\n\ndef retry(attempts, sleep):\n    if attempts \u003c 1:\n        raise ValueError(\"attempts\")\n    def decorate(fn):\n        @wraps(fn)\n        def call(*args, **kwargs):\n            for i in range(attempts):\n                try:\n                    return fn(*args, **kwargs)\n                except TimeoutError:\n                    if i+1 == attempts:\n                        raise\n                    sleep(2**i)\n        return call\n    return decorate\n\ndelays = []\nanswers = iter([None, None, \"ok\"])\n\n@retry(3, delays.append)\ndef read():\n    value = next(answers)\n    if value is None:\n        raise TimeoutError\n    return value\n\nprint(read(), delays)"
+ },
+ {
+  "id": 9,
+  "file": "p09.py",
+  "topic": "Generators",
+  "level": "Beginner",
+  "q": "Yield fixed-size document batches without loading the corpus.",
+  "approach": "Delegate lazy grouping to itertools.batched.",
+  "steps": [
+   "Validate size",
+   "Consume only one batch at a time",
+   "Emit the final short batch"
+  ],
+  "input": "Five document IDs, size two",
+  "time": "O(n) for n items",
+  "space": "O(k) working memory for batch size k",
+  "errors": "Reject a nonpositive size. Preserve source failures.",
+  "prod": "Apply backpressure and checkpoint the last committed ID.",
+  "output": "[(0, 1), (2, 3), (4,)]",
+  "code": "from itertools import batched\nfrom collections.abc import Iterable, Iterator\n\ndef groups(ids: Iterable[int], size: int) -> Iterator[tuple[int, ...]]:\n    if size \u003c 1:\n        raise ValueError(\"size\")\n    yield from batched(ids, size)\n\nprint(list(groups(range(5), 2)))"
+ },
+ {
+  "id": 10,
+  "file": "p10.py",
+  "topic": "Generators",
+  "level": "Advanced",
+  "q": "Stream overlapping token windows without a duplicate final window.",
+  "approach": "Use a rolling deque and distinguish new tokens from retained overlap.",
+  "steps": [
+   "Check the stride",
+   "Emit full windows and discard the stride",
+   "Flush only if fresh input remains"
+  ],
+  "input": "IDs 0 through 5, size four, overlap one",
+  "time": "O(n + w*k) for w emitted windows of up to k tokens",
+  "space": "O(k) excluding outputs",
+  "errors": "Reject overlap outside zero through size minus one.",
+  "prod": "Carry source offsets and count tokenizer-specific special tokens.",
+  "output": "[(0, 1, 2, 3), (3, 4, 5)]",
+  "code": "from collections import deque\n\ndef windows(tokens, size, overlap):\n    if not 0 \u003c= overlap \u003c size:\n        raise ValueError(\"invalid stride\")\n    buf = deque()\n    fresh = False\n    for token in tokens:\n        buf.append(token)\n        fresh = True\n        if len(buf) == size:\n            yield tuple(buf)\n            for _ in range(size-overlap):\n                buf.popleft()\n            fresh = False\n    if fresh:\n        yield tuple(buf)\n\nassert list(windows(range(4), 4, 1)) == [(0, 1, 2, 3)]\nprint(list(windows(range(6), 4, 1)))"
+ },
+ {
+  "id": 11,
+  "file": "p11.py",
+  "topic": "Iterators",
+  "level": "Beginner",
+  "q": "Implement a repeatable iterable of nonempty trimmed lines.",
+  "approach": "Give each traversal a fresh generator.",
+  "steps": [
+   "Keep the original immutable text",
+   "Split at line boundaries",
+   "Ignore empty values"
+  ],
+  "input": "Two nonempty lines with one blank line, read twice",
+  "time": "O(c) per pass over c characters",
+  "space": "O(c) because splitlines materializes lines",
+  "errors": "Empty text yields no results.",
+  "prod": "Read a file lazily when inputs exceed memory.",
+  "output": "['red', 'blue'] ['red', 'blue']",
+  "code": "class Lines:\n    def __init__(self, text: str):\n        self.text = text\n\n    def __iter__(self):\n        for line in self.text.splitlines():\n            if value := line.strip():\n                yield value\n\nsource = Lines(\" red\\n\\nblue \")\nprint(list(source), list(source))"
+ },
+ {
+  "id": 12,
+  "file": "p12.py",
+  "topic": "Iterators",
+  "level": "Advanced",
+  "q": "Iterate a paginated service with empty pages and cyclic cursors.",
+  "approach": "Track visited cursors and stop only at the terminal marker.",
+  "steps": [
+   "Start with the initial cursor",
+   "Yield records even if other pages are empty",
+   "Reject reused cursors before another fetch"
+  ],
+  "input": "Three pages with an empty middle page",
+  "time": "O(p + n) for p pages and n items plus network time",
+  "space": "O(p + b) for cursor history and one page of b items",
+  "errors": "Repeated cursor raises RuntimeError and transport failures propagate.",
+  "prod": "Add page and time budgets and checkpoint only after persistence.",
+  "output": "[1, 2, 3]",
+  "code": "def records(fetch):\n    cursor = None\n    seen = set()\n    while True:\n        if cursor in seen:\n            raise RuntimeError(\"cursor cycle\")\n        seen.add(cursor)\n        rows, cursor = fetch(cursor)\n        yield from rows\n        if cursor is None:\n            return\n\npages = {None: ([1], \"a\"), \"a\": ([], \"b\"), \"b\": ([2, 3], None)}\nprint(list(records(pages.__getitem__)))"
+ },
+ {
+  "id": 13,
+  "file": "p13.py",
+  "topic": "Context managers",
+  "level": "Intermediate",
+  "q": "Temporarily bind a request ID and restore it across nested calls.",
+  "approach": "Use a ContextVar reset token in a context manager.",
+  "steps": [
+   "Bind the new ID",
+   "Run caller code",
+   "Reset the previous value in finally"
+  ],
+  "input": "Outer A and inner B with a failure",
+  "time": "O(1) per binding under standard context operations",
+  "space": "O(d) tokens for nesting depth d",
+  "errors": "Restoration occurs even when caller code raises.",
+  "prod": "Propagate context deliberately when crossing process or queue boundaries.",
+  "output": "A -",
+  "code": "from contextvars import ContextVar\nfrom contextlib import contextmanager\n\ncurrent = ContextVar(\"request\", default=\"-\")\n\n@contextmanager\ndef bind(value):\n    token = current.set(value)\n    try:\n        yield\n    finally:\n        current.reset(token)\n\nwith bind(\"A\"):\n    try:\n        with bind(\"B\"):\n            raise ValueError\n    except ValueError:\n        saved = current.get()\nprint(saved, current.get())"
+ },
+ {
+  "id": 14,
+  "file": "p14.py",
+  "topic": "Context managers",
+  "level": "Advanced",
+  "q": "Publish a text artifact atomically after successful writing.",
+  "approach": "Stage a file in the target directory and replace the target on success.",
+  "steps": [
+   "Open a temporary file",
+   "Close it before replacing the destination",
+   "Remove leftover staging files in finally"
+  ],
+  "input": "Existing v1, failed update, successful v2",
+  "time": "O(n) for n written bytes",
+  "space": "O(1) buffer plus O(n) staging disk",
+  "errors": "Failed writes preserve the prior target when replacement has not occurred.",
+  "prod": "Add durability synchronization, permission preservation and concurrent-writer policy.",
+  "output": "v2",
+  "code": "from pathlib import Path\nfrom contextlib import contextmanager\nfrom tempfile import TemporaryDirectory, NamedTemporaryFile\n\n@contextmanager\ndef publish(path: Path):\n    f = NamedTemporaryFile(mode=\"w\", encoding=\"utf8\", dir=path.parent, delete=False)\n    tmp = Path(f.name)\n    try:\n        with f:\n            yield f\n        tmp.replace(path)\n    finally:\n        tmp.unlink(missing_ok=True)\n\nwith TemporaryDirectory() as folder:\n    p = Path(folder)/\"release.txt\"\n    p.write_text(\"v1\", encoding=\"utf8\")\n    try:\n        with publish(p) as out:\n            out.write(\"broken\")\n            raise ValueError\n    except ValueError:\n        assert p.read_text(encoding=\"utf8\") == \"v1\"\n    with publish(p) as out:\n        out.write(\"v2\")\n    print(p.read_text(encoding=\"utf8\"))"
+ },
+ {
+  "id": 15,
+  "file": "p15.py",
+  "topic": "Exception handling",
+  "level": "Beginner",
+  "q": "Convert invalid JSON into a domain error without exposing the payload.",
+  "approach": "Chain a safe public exception from the parser error.",
+  "steps": [
+   "Parse the text",
+   "Catch decoding failures",
+   "Reject valid JSON of the wrong shape"
+  ],
+  "input": "A malformed object",
+  "time": "O(c) for c characters",
+  "space": "O(c) parser storage",
+  "errors": "Malformed or nonobject JSON raises PayloadError.",
+  "prod": "Limit bytes before parsing and avoid logging chained payloads.",
+  "output": "invalid object",
+  "code": "import json\n\nclass PayloadError(ValueError):\n    pass\n\ndef parse(raw: str) -> dict:\n    try:\n        obj = json.loads(raw)\n    except json.JSONDecodeError as exc:\n        raise PayloadError(\"invalid object\") from exc\n    if not isinstance(obj, dict):\n        raise PayloadError(\"expected object\")\n    return obj\n\ntry:\n    parse(\"{bad}\")\nexcept PayloadError as exc:\n    print(exc)"
+ },
+ {
+  "id": 16,
+  "file": "p16.py",
+  "topic": "Exception handling",
+  "level": "Advanced",
+  "q": "Report all invalid batch rows together without hiding programming errors.",
+  "approach": "Collect expected validation failures in an ExceptionGroup.",
+  "steps": [
+   "Validate each record with its index",
+   "Group expected failures",
+   "Use except* to handle only matching leaves"
+  ],
+  "input": "Values 4, negative one, false and 2",
+  "time": "O(n) for n rows",
+  "space": "O(e) for e failures",
+  "errors": "Boolean and negative values fail. Other exception types propagate.",
+  "prod": "Use bounded diagnostics and send bad IDs to a controlled review queue.",
+  "output": "2 invalid rows",
+  "code": "def validate(rows):\n    errors = []\n    for i, value in enumerate(rows):\n        if type(value) is not int or value \u003c 0:\n            errors.append(ValueError(f\"row {i}\"))\n    if errors:\n        raise ExceptionGroup(\"invalid batch\", errors)\n\ntry:\n    validate([4, -1, False, 2])\nexcept* ValueError as group:\n    print(len(group.exceptions), \"invalid rows\")"
+ },
+ {
+  "id": 17,
+  "file": "p17.py",
+  "topic": "Type hints",
+  "level": "Intermediate",
+  "q": "Expose a typed read interface usable by unrelated stores.",
+  "approach": "Define a structural Protocol and inject an implementation.",
+  "steps": [
+   "Describe the required method",
+   "Implement a memory store without inheritance",
+   "Handle the optional result explicitly"
+  ],
+  "input": "Read key a and absent key b",
+  "time": "O(1) expected lookup",
+  "space": "O(n) store, O(1) auxiliary",
+  "errors": "Missing values have a clear fallback and empty strings remain valid.",
+  "prod": "Run a static checker in CI and validate external data at runtime.",
+  "output": "ok missing",
+  "code": "from typing import Protocol\n\nclass Reader(Protocol):\n    def read(self, key: str) -> str | None: ...\n\nclass Store:\n    def __init__(self, data: dict[str,str]):\n        self.data = data\n\n    def read(self, key: str) -> str | None:\n        return self.data.get(key)\n\ndef resolve(reader: Reader, key: str) -> str:\n    value = reader.read(key)\n    return \"missing\" if value is None else value\n\ndb = Store({\"a\":\"ok\"})\nprint(resolve(db,\"a\"), resolve(db,\"b\"))"
+ },
+ {
+  "id": 18,
+  "file": "p18.py",
+  "topic": "Type hints",
+  "level": "Advanced",
+  "q": "Model a success or failure result with exhaustive handling.",
+  "approach": "Use a discriminated TypedDict union and assert_never.",
+  "steps": [
+   "Define two literal tags",
+   "Narrow the union before field access",
+   "Flag unhandled variants during static checking"
+  ],
+  "input": "Failure with status 503",
+  "time": "O(1) for bounded fields",
+  "space": "O(1)",
+  "errors": "Unknown tags reach assert_never. TypedDict does not validate raw JSON.",
+  "prod": "Parse untrusted data into validated types before internal dispatch.",
+  "output": "retry later",
+  "code": "from typing import TypedDict, Literal, assert_never\n\nclass Success(TypedDict):\n    kind: Literal[\"ok\"]\n    text: str\n\nclass Failure(TypedDict):\n    kind: Literal[\"error\"]\n    status: int\n\ndef display(result: Success | Failure) -> str:\n    if result[\"kind\"] == \"ok\":\n        return result[\"text\"]\n    if result[\"kind\"] == \"error\":\n        return \"retry later\" if result[\"status\"] == 503 else \"failed\"\n    assert_never(result)\n\nprint(display({\"kind\":\"error\", \"status\":503}))"
+ },
+ {
+  "id": 19,
+  "file": "p19.py",
+  "topic": "AsyncIO",
+  "level": "Advanced",
+  "q": "Run independent embedding requests with bounded active concurrency and ordered results.",
+  "approach": "Combine a semaphore with structured concurrency.",
+  "steps": [
+   "Reject invalid limits",
+   "Acquire capacity around each await",
+   "Read task results in submission order"
+  ],
+  "input": "Inputs 3, 1, 2 and limit two",
+  "time": "O(n) scheduling plus service time",
+  "space": "O(n) tasks and outputs with O(k) active calls",
+  "errors": "TaskGroup cancels siblings on failure and raises grouped errors.",
+  "prod": "Use a bounded worker queue for millions of inputs and enforce provider deadlines.",
+  "output": "[9, 1, 4]",
+  "code": "import asyncio\n\nasync def bounded(values, fn, limit):\n    if limit \u003c 1:\n        raise ValueError(\"limit\")\n    sem = asyncio.Semaphore(limit)\n    async def one(value):\n        async with sem:\n            return await fn(value)\n    async with asyncio.TaskGroup() as group:\n        jobs = [group.create_task(one(x)) for x in values]\n    return [job.result() for job in jobs]\n\nasync def square(x):\n    await asyncio.sleep(0)\n    return x*x\n\nif __name__ == \"__main__\":\n    print(asyncio.run(bounded([3, 1, 2], square, 2)))"
+ },
+ {
+  "id": 20,
+  "file": "p20.py",
+  "topic": "AsyncIO",
+  "level": "Expert",
+  "q": "Cancel a stalled optional lookup without losing the required result.",
+  "approach": "Put a shorter timeout inside the optional task and a deadline around the group.",
+  "steps": [
+   "Launch both calls",
+   "Translate only the optional timeout to missing data",
+   "Let required failures cancel the group"
+  ],
+  "input": "Required lookup returns 42 and optional never finishes",
+  "time": "O(1) scheduling for two calls, bounded by cooperative cancellation",
+  "space": "O(1) task state excluding responses",
+  "errors": "External cancellation propagates. Required timeouts fail the operation.",
+  "prod": "Pass the same absolute deadline into network clients and measure partial results.",
+  "output": "(42, None)",
+  "code": "import asyncio\n\nasync def join(required, extra):\n    async def optional():\n        try:\n            async with asyncio.timeout(.02):\n                return await extra()\n        except TimeoutError:\n            return None\n    async with asyncio.timeout(2):\n        async with asyncio.TaskGroup() as group:\n            a = group.create_task(required())\n            b = group.create_task(optional())\n    return a.result(), b.result()\n\nasync def lookup():\n    return 42\n\nasync def slow():\n    await asyncio.Event().wait()\n\nif __name__ == \"__main__\":\n    print(asyncio.run(join(lookup, slow)))"
+ },
+ {
+  "id": 21,
+  "file": "p21.py",
+  "level": "Intermediate",
+  "q": "Fetch multiple independent blocking results with ordered output.",
+  "approach": "Map an I/O-shaped function across a bounded thread pool.",
+  "steps": [
+   "Choose the pool size",
+   "Submit work with a finite buffer",
+   "Collect values in input order"
+  ],
+  "input": "Keys c, a, b",
+  "time": "O(n) dispatch plus I/O, ideal balanced wall time about n/k calls",
+  "space": "O(n) output plus bounded pending work",
+  "errors": "Consuming a failed result raises its exception. Shutdown waits for active jobs.",
+  "prod": "Set per-client timeouts. Avoid sharing unsafe client instances.",
+  "output": "[3, 1, 2]",
+  "code": "from concurrent.futures import ThreadPoolExecutor\n\ndef read(key: str) -> int:\n    return {\"a\":1, \"b\":2, \"c\":3}[key]\n\nwith ThreadPoolExecutor(max_workers=2) as pool:\n    print(list(pool.map(read, [\"c\",\"a\",\"b\"], buffersize=4)))",
+  "topic": "Multithreading"
+ },
+ {
+  "id": 22,
+  "file": "p22.py",
+  "level": "Expert",
+  "q": "Coalesce concurrent cache misses so only one thread loads a key.",
+  "approach": "Store one Future per in-flight key under a lock.",
+  "steps": [
+   "Elect a leader atomically",
+   "Load outside the lock and publish the result",
+   "Discard a failed entry so another request can retry"
+  ],
+  "input": "Eight reads of the same key",
+  "time": "O(1) expected bookkeeping per request plus wait or load",
+  "space": "O(k) for k retained keys",
+  "errors": "Waiters receive the same failure. Recursive loading of the same key is unsupported.",
+  "prod": "Add expiry, bounded eviction, timeout and tenant-aware keys.",
+  "output": "8 1",
+  "code": "from concurrent.futures import Future, ThreadPoolExecutor\nfrom threading import Lock\n\nclass SingleFlight:\n    def __init__(self):\n        self.lock = Lock()\n        self.items = {}\n\n    def get(self, key, load):\n        with self.lock:\n            leader = key not in self.items\n            if leader:\n                self.items[key] = Future()\n            job = self.items[key]\n        if leader:\n            try:\n                job.set_result(load())\n            except BaseException as exc:\n                job.set_exception(exc)\n                with self.lock:\n                    self.items.pop(key)\n                raise\n        return job.result()\n\ncache = SingleFlight()\ncalls = []\ndef load():\n    calls.append(1)\n    return 1\n\nwith ThreadPoolExecutor(4) as pool:\n    values = list(pool.map(lambda _: cache.get(\"x\", load), range(8)))\nprint(sum(values), len(calls))",
+  "topic": "Multithreading"
+ },
+ {
+  "id": 23,
+  "file": "p23.py",
+  "level": "Intermediate",
+  "q": "Parallelize a CPU-bound sum of squares using processes.",
+  "approach": "Send small range descriptors to top-level workers.",
+  "steps": [
+   "Define a picklable worker",
+   "Guard the entry point for spawn",
+   "Sum partial reductions in the parent"
+  ],
+  "input": "Intervals 0 through 4 and 5 through 9",
+  "time": "O(n) arithmetic plus startup and serialization",
+  "space": "O(p) descriptors for p chunks plus worker runtimes",
+  "errors": "Worker exceptions propagate through map.",
+  "prod": "Benchmark serial execution first and use larger chunks to amortize startup.",
+  "output": "285",
+  "code": "from concurrent.futures import ProcessPoolExecutor\nfrom multiprocessing import get_context\n\ndef partial(bounds):\n    return sum(i*i for i in range(*bounds))\n\nif __name__ == \"__main__\":\n    with ProcessPoolExecutor(2, mp_context=get_context(\"spawn\")) as pool:\n        print(sum(pool.map(partial, [(0,5),(5,10)])))",
+  "topic": "Multiprocessing"
+ },
+ {
+  "id": 24,
+  "file": "p24.py",
+  "level": "Advanced",
+  "q": "Initialize a reusable vocabulary once per process and count known words.",
+  "approach": "Use a worker initializer rather than shipping the vocabulary with every row.",
+  "steps": [
+   "Set a process-local immutable vocabulary",
+   "Split each row",
+   "Combine counts deterministically"
+  ],
+  "input": "Vocabulary red and blue, two rows",
+  "time": "O(c + p*v) expected for c characters, p workers and vocabulary size v",
+  "space": "O(p*v + n) including n output counts and per-worker vocabulary",
+  "errors": "Initializer failure breaks the pool. Errors surface when results are consumed.",
+  "prod": "Avoid copying large neural weights into every process. Use a dedicated inference service.",
+  "output": "[2, 1]",
+  "code": "from concurrent.futures import ProcessPoolExecutor\nfrom multiprocessing import get_context\n\nvocab = frozenset()\ndef init(words):\n    global vocab\n    vocab = frozenset(words)\n\ndef count(row):\n    return sum(x in vocab for x in row.split())\n\nif __name__ == \"__main__\":\n    with ProcessPoolExecutor(2, mp_context=get_context(\"spawn\"),\n                             initializer=init, initargs=([\"red\",\"blue\"],)) as pool:\n        print(list(pool.map(count, [\"red blue\", \"blue lime\"])))",
+  "topic": "Multiprocessing"
+ },
+ {
+  "id": 25,
+  "file": "p25.py",
+  "level": "Intermediate",
+  "q": "Validate a strict generation request and reject unexpected parameters.",
+  "approach": "Use Pydantic v2 field bounds and whitespace normalization.",
+  "steps": [
+   "Strip text",
+   "Require a nonempty prompt and bounded integer",
+   "Reject undeclared fields"
+  ],
+  "input": "Prompt Hello and max_tokens 16",
+  "time": "O(c) input processing",
+  "space": "O(c) normalized field storage",
+  "errors": "ValidationError rejects booleans masquerading as integers and blank prompts.",
+  "prod": "Apply a true tokenizer limit and redact rejected inputs from logs.",
+  "output": "Hello 16",
+  "code": "from pydantic import BaseModel, ConfigDict, Field, ValidationError\n\nclass Request(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", strict=True, str_strip_whitespace=True)\n    prompt: str = Field(min_length=1, max_length=4096)\n    max_tokens: int = Field(ge=1, le=512)\n\ntry:\n    Request(prompt=\" \", max_tokens=True)\nexcept ValidationError as exc:\n    assert exc.error_count() == 2\nr = Request.model_validate({\"prompt\":\" Hello \",\"max_tokens\":16})\nprint(r.prompt, r.max_tokens)",
+  "topic": "Pydantic"
+ },
+ {
+  "id": 26,
+  "file": "p26.py",
+  "level": "Advanced",
+  "q": "Enforce that a grounded answer has evidence and abstention has none.",
+  "approach": "Use an after-model validator for cross-field invariants.",
+  "steps": [
+   "Validate the status and list types",
+   "Check that citations exist exactly for answered records",
+   "Reject duplicates"
+  ],
+  "input": "answered with source P7",
+  "time": "O(n) expected for n fixed-size IDs",
+  "space": "O(n) set",
+  "errors": "Missing, duplicate or blank citations raise validation errors.",
+  "prod": "Verify source visibility and claim support in a separate service.",
+  "output": "{\"status\":\"answered\",\"sources\":[\"P7\"]}",
+  "code": "from typing import Literal, Self, Annotated\nfrom pydantic import BaseModel, ConfigDict, Field, model_validator\n\nclass Outcome(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", strict=True, str_strip_whitespace=True)\n    status: Literal[\"answered\",\"abstain\"]\n    sources: list[Annotated[str, Field(min_length=1)]]\n\n    @model_validator(mode=\"after\")\n    def consistent(self) -> Self:\n        if bool(self.sources) != (self.status == \"answered\"):\n            raise ValueError(\"evidence mismatch\")\n        if len(self.sources) != len(set(self.sources)):\n            raise ValueError(\"duplicate citation\")\n        return self\n\nprint(Outcome(status=\"answered\", sources=[\"P7\"]).model_dump_json())",
+  "topic": "Pydantic"
+ },
+ {
+  "id": 27,
+  "file": "p27.py",
+  "level": "Intermediate",
+  "q": "Build a FastAPI prediction endpoint with a public response schema.",
+  "approach": "Use request validation and response filtering.",
+  "steps": [
+   "Declare input and output models",
+   "Return an internal diagnostic alongside a label",
+   "Verify the client receives only the public field"
+  ],
+  "input": "POST /predict with text refund",
+  "time": "O(c) for c input characters",
+  "space": "O(c) request and normalized text",
+  "errors": "Invalid payloads return 422 automatically.",
+  "prod": "Replace the heuristic with a bounded model client and record release ID separately.",
+  "output": "200 {'label': 'billing'}",
+  "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\nclass Input(BaseModel):\n    text: str = Field(min_length=1, max_length=500)\n\nclass Output(BaseModel):\n    label: str\n\napp = FastAPI()\n@app.post(\"/predict\", response_model=Output)\ndef predict(item: Input):\n    label = \"billing\" if \"refund\" in item.text.lower() else \"review\"\n    return {\"label\":label, \"internal\":\"debug\"}\n\nwith TestClient(app) as c:\n    assert c.post(\"/predict\", json={}).status_code == 422\n    r = c.post(\"/predict\", json={\"text\":\"refund\"})\n    print(r.status_code, r.json())",
+  "topic": "FastAPI"
+ },
+ {
+  "id": 28,
+  "file": "p28.py",
+  "level": "Advanced",
+  "q": "Create one model resource per application lifespan and release it on shutdown.",
+  "approach": "Use an async context manager and app state.",
+  "steps": [
+   "Load the fixture at startup",
+   "Serve requests using the same instance",
+   "Clear it in finally and test shutdown"
+  ],
+  "input": "Two requests to /version",
+  "time": "O(1) per lookup plus one startup load",
+  "space": "O(m) per worker for model size m",
+  "errors": "A startup failure prevents serving. Cleanup runs on normal shutdown.",
+  "prod": "Close real clients explicitly and size memory per process.",
+  "output": "v1 v1 closed",
+  "code": "from contextlib import asynccontextmanager\nfrom fastapi import FastAPI, Request\nfrom fastapi.testclient import TestClient\n\n@asynccontextmanager\nasync def lifespan(app):\n    app.state.model = {\"version\":\"v1\"}\n    try:\n        yield\n    finally:\n        app.state.model = None\n\napp = FastAPI(lifespan=lifespan)\n@app.get(\"/version\")\nasync def version(request: Request):\n    return request.app.state.model[\"version\"]\n\nwith TestClient(app) as client:\n    versions = [client.get(\"/version\").json() for _ in range(2)]\nassert app.state.model is None\nprint(*versions, \"closed\")",
+  "topic": "FastAPI"
+ },
+ {
+  "id": 29,
+  "file": "p29.py",
+  "level": "Intermediate",
+  "q": "Implement keyset pagination for sorted unique integer IDs.",
+  "approach": "Use binary search to locate the first item strictly after the cursor.",
+  "steps": [
+   "Validate limit",
+   "Find insertion point",
+   "Fetch one extra item to detect a next page"
+  ],
+  "input": "IDs 1, 4, 7, 9 after 1 with limit two",
+  "time": "O(log n + k) for page size k",
+  "space": "O(k) output and lookahead",
+  "errors": "Limit outside 1 to 100 is rejected. Exhaustion returns no next cursor.",
+  "prod": "Use a database index with a stable tie-breaker and scope cursors to authorized queries.",
+  "output": "([4, 7], 7)",
+  "code": "from bisect import bisect_right\n\ndef page(ids, after, limit):\n    if not 1 \u003c= limit \u003c= 100:\n        raise ValueError(\"limit\")\n    start = 0 if after is None else bisect_right(ids, after)\n    rows = ids[start:start+limit+1]\n    cursor = rows[limit-1] if len(rows)>limit else None\n    return rows[:limit], cursor\n\nprint(page([1,4,7,9], 1, 2))",
+  "topic": "REST APIs"
+ },
+ {
+  "id": 30,
+  "file": "p30.py",
+  "level": "Expert",
+  "q": "Prevent lost REST updates with an exact version precondition.",
+  "approach": "Use a lock-protected compare-and-swap and a strong ETag for a single resource.",
+  "steps": [
+   "Read the current version",
+   "Require one exact If-Match value",
+   "Update and advance the version atomically"
+  ],
+  "input": "Two PUT requests with the same version",
+  "time": "O(c) for c body characters",
+  "space": "O(c) for the stored value",
+  "errors": "Missing precondition yields 428 and stale values yield 412.",
+  "prod": "Use a transactional database revision across workers. Define support for list and wildcard validators separately.",
+  "output": "200 412",
+  "code": "from threading import Lock\nfrom fastapi import FastAPI, Header, HTTPException, Response\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\n\nclass Body(BaseModel):\n    value: str\n\napp = FastAPI()\nlock = Lock()\nstate = {\"version\":1, \"value\":\"old\"}\n\n@app.put(\"/prompt\")\ndef update(body: Body, response: Response, if_match: str | None = Header(None)):\n    with lock:\n        if if_match is None:\n            raise HTTPException(428)\n        if if_match != f'\"{state[\"version\"]}\"':\n            raise HTTPException(412)\n        state.update(value=body.value, version=state[\"version\"]+1)\n        response.headers[\"ETag\"] = f'\"{state[\"version\"]}\"'\n        return dict(state)\n\nwith TestClient(app) as c:\n    headers = {\"If-Match\":'\"1\"'}\n    codes = [c.put(\"/prompt\",headers=headers,json={\"value\":v}).status_code\n             for v in [\"first\",\"second\"]]\n    print(*codes)",
+  "topic": "REST APIs"
+ },
+ {
+  "id": 31,
+  "file": "p31.py",
+  "level": "Intermediate",
+  "q": "Build a WebSocket endpoint that acknowledges messages with sequence numbers.",
+  "approach": "Use a connection-local counter and handle disconnects explicitly.",
+  "steps": [
+   "Accept the socket",
+   "Receive each text frame",
+   "Send a numbered JSON acknowledgment"
+  ],
+  "input": "Messages red and blue",
+  "time": "O(c) total bytes processed",
+  "space": "O(m) for largest frame",
+  "errors": "Client disconnect ends the loop. Text-only protocol assumed.",
+  "prod": "Authenticate before accepting, validate Origin and bound frame size.",
+  "output": "[1, 2]",
+  "code": "from fastapi import FastAPI, WebSocket, WebSocketDisconnect\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n@app.websocket(\"/events\")\nasync def events(ws: WebSocket):\n    await ws.accept()\n    seq = 0\n    try:\n        while True:\n            text = await ws.receive_text()\n            seq += 1\n            await ws.send_json({\"seq\":seq, \"length\":len(text)})\n    except WebSocketDisconnect:\n        return\n\nwith TestClient(app) as c, c.websocket_connect(\"/events\") as ws:\n    ids = []\n    for msg in (\"red\",\"blue\"):\n        ws.send_text(msg)\n        ids.append(ws.receive_json()[\"seq\"])\n    print(ids)",
+  "topic": "WebSockets"
+ },
+ {
+  "id": 32,
+  "file": "p32.py",
+  "level": "Expert",
+  "q": "Disconnect a slow WebSocket consumer when its outbound queue is full.",
+  "approach": "Separate nonblocking producer admission from a bounded send coroutine.",
+  "steps": [
+   "Offer messages without unbounded buffering",
+   "Signal overload when capacity runs out",
+   "Close with a retry-later code or send with a deadline"
+  ],
+  "input": "Queue capacity two with three immediate events",
+  "time": "O(n) offers for n events",
+  "space": "O(k*m) for k messages of maximum size m",
+  "errors": "Overflow closes the connection and a stalled send is bounded.",
+  "prod": "Persist resumable sequence IDs before dropping loss-sensitive messages.",
+  "output": "1013",
+  "code": "import asyncio\nfrom fastapi import FastAPI, WebSocket\nfrom fastapi.testclient import TestClient\nfrom starlette.websockets import WebSocketDisconnect\n\napp = FastAPI()\n@app.websocket(\"/burst\")\nasync def burst(ws: WebSocket):\n    await ws.accept()\n    q = asyncio.Queue(maxsize=2)\n    try:\n        for item in (\"A\",\"B\",\"C\"):\n            q.put_nowait(item)\n        while not q.empty():\n            async with asyncio.timeout(1):\n                await ws.send_text(q.get_nowait())\n    except (asyncio.QueueFull, TimeoutError):\n        await ws.close(code=1013)\n        return\n    await ws.close()\n\nwith TestClient(app) as c, c.websocket_connect(\"/burst\") as ws:\n    try:\n        ws.receive_text()\n    except WebSocketDisconnect as exc:\n        print(exc.code)",
+  "topic": "WebSockets"
+ },
+ {
+  "id": 33,
+  "file": "p33.py",
+  "topic": "Streaming",
+  "level": "Intermediate",
+  "q": "Decode a UTF-8 text stream whose chunks can split a character.",
+  "approach": "Use the standard incremental decoder rather than decoding each chunk separately.",
+  "steps": [
+   "Create a strict decoder",
+   "Feed fragments while preserving incomplete bytes",
+   "Flush at end to detect truncated input"
+  ],
+  "input": "The bytes for A€B split inside the euro sign",
+  "time": "O(b) for b bytes",
+  "space": "O(m) for the largest output fragment plus constant decoder state",
+  "errors": "Invalid or incomplete UTF-8 raises UnicodeDecodeError.",
+  "prod": "Apply byte limits and handle stream cancellation before buffering output.",
+  "output": "A€B",
+  "code": "import codecs\n\ndef decode(chunks):\n    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    for block in chunks:\n        if text := decoder.decode(block):\n            yield text\n    if tail := decoder.decode(b\"\", final=True):\n        yield tail\n\nprint(\"\".join(decode([b\"A\\xe2\", b\"\\x82\", b\"\\xacB\"])))"
+ },
+ {
+  "id": 34,
+  "file": "p34.py",
+  "topic": "Streaming",
+  "level": "Advanced",
+  "q": "Send model deltas as SSE without allowing embedded newlines to create extra events.",
+  "approach": "Encode each delta as JSON inside one data field.",
+  "steps": [
+   "Assign event IDs",
+   "Serialize text with escaped line breaks",
+   "Emit an empty line after each event"
+  ],
+  "input": "Two fragments, first containing a newline",
+  "time": "O(c) for c serialized characters",
+  "space": "O(m) production frame, O(c) in the buffered test",
+  "errors": "A disconnected client needs independent cleanup. Serialization failures terminate the generator.",
+  "prod": "Disable proxy buffering, cancel upstream work and distinguish partial completion.",
+  "output": "2 True",
+  "code": "import json\nfrom fastapi import FastAPI\nfrom fastapi.responses import StreamingResponse\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\ndef frames():\n    for i, delta in enumerate([\"line\\nbreak\",\"ok\"], 1):\n        data = json.dumps({\"delta\":delta})\n        yield f\"id: {i}\\ndata: {data}\\n\\n\"\n\n@app.get(\"/stream\")\ndef stream():\n    return StreamingResponse(frames(), media_type=\"text/event-stream\")\n\nwith TestClient(app) as c:\n    body = c.get(\"/stream\").text\n    events = body.strip().split(\"\\n\\n\")\n    print(len(events), \"\\\\n\" in events[0])"
+ },
+ {
+  "id": 35,
+  "file": "p35.py",
+  "topic": "LLM API integration",
+  "level": "Advanced",
+  "q": "Use the OpenAI Responses client to extract completed text and reject incomplete responses.",
+  "approach": "Inject a local HTTP transport into the actual SDK.",
+  "steps": [
+   "Assert the request contract",
+   "Return a synthetic completed response",
+   "Check completion and output text before returning"
+  ],
+  "input": "Prompt Hello with a simulated provider",
+  "time": "O(p + r) serialization for prompt and result plus provider time",
+  "space": "O(p + r) buffered request and response",
+  "errors": "SDK errors propagate. Empty, refused-only or incomplete results fail the text contract.",
+  "prod": "Use a managed secret, approved model ID and explicit refusal handling for live use.",
+  "output": "Hello back",
+  "code": "import json\nimport httpx\nfrom openai import OpenAI\n\ndef mock(req):\n    assert req.url.path == \"/v1/responses\"\n    assert json.loads(req.content)[\"input\"] == \"Hello\"\n    return httpx.Response(200, json={\n        \"id\":\"resp_demo\",\"object\":\"response\",\"status\":\"completed\",\n        \"created_at\":1,\"model\":\"fixture\",\n        \"output\":[{\"type\":\"message\",\"role\":\"assistant\",\"id\":\"msg_demo\",\n                   \"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\n                   \"text\":\"Hello back\",\"annotations\":[]}]}]})\n\ndef complete(client, prompt):\n    r = client.responses.create(model=\"fixture\", input=prompt, store=False)\n    if r.status != \"completed\" or not r.output_text:\n        raise RuntimeError(\"no complete text\")\n    return r.output_text\n\nwith OpenAI(api_key=\"test-only\", base_url=\"https://fixture.invalid/v1\",\n            http_client=httpx.Client(transport=httpx.MockTransport(mock)),\n            max_retries=0, timeout=5) as client:\n    print(complete(client, \"Hello\"))"
+ },
+ {
+  "id": 36,
+  "file": "p36.py",
+  "topic": "LLM API integration",
+  "level": "Expert",
+  "q": "Retry a read-only inference request without exceeding one total time budget.",
+  "approach": "Use monotonic time and an injected sleeper for deterministic tests.",
+  "steps": [
+   "Compute one deadline",
+   "Pass the remaining timeout to each attempt",
+   "Retry transient failures only when backoff fits"
+  ],
+  "input": "One connection failure then a successful reply within three seconds",
+  "time": "O(a) attempts with a cooperative deadline",
+  "space": "O(1) bookkeeping",
+  "errors": "Unexpected exceptions propagate. Expired requests raise TimeoutError.",
+  "prod": "Honor Retry-After, add jitter, disable nested retries and account for duplicate billing.",
+  "output": "ok 2",
+  "code": "import time\n\ndef ask(call, budget, clock=time.monotonic, sleep=time.sleep):\n    end = clock()+budget\n    for attempt in range(3):\n        left = end-clock()\n        if left \u003c= 0:\n            break\n        try:\n            answer = call(left)\n        except (ConnectionError, TimeoutError):\n            delay = 0.1 * 2**attempt\n            if attempt == 2 or clock()+delay >= end:\n                raise\n            sleep(delay)\n        else:\n            if clock() \u003c= end:\n                return answer\n            break\n    raise TimeoutError(\"deadline\")\n\nnow = [0.]\ncalls = []\ndef provider(timeout):\n    calls.append(timeout)\n    if len(calls)==1:\n        raise ConnectionError\n    return \"ok\"\n\nprint(ask(provider,3,lambda:now[0],lambda d:now.__setitem__(0,now[0]+d)),len(calls))"
+ },
+ {
+  "id": 37,
+  "file": "p37.py",
+  "topic": "Embeddings",
+  "level": "Intermediate",
+  "q": "Mean-pool token embeddings while ignoring padding and normalize the result.",
+  "approach": "Select valid token rows before averaging.",
+  "steps": [
+   "Convert arrays to finite floating values",
+   "Validate mask dimensions and remove padding",
+   "Divide the pooled vector by its length"
+  ],
+  "input": "Tokens [3,0], [0,4], padding [99,99]",
+  "time": "O(n*d) for n tokens and width d",
+  "space": "O(n*d) for the selected rows",
+  "errors": "Reject empty masks, nonfinite pooled values or zero length.",
+  "prod": "Use the pooling method specified by the actual encoder and batch with attention masks.",
+  "output": "[0.6, 0.8]",
+  "code": "import numpy as np\n\ndef pool(tokens, mask):\n    x = np.asarray(tokens, dtype=float)\n    keep = np.asarray(mask, dtype=bool)\n    if x.ndim != 2 or keep.shape != (len(x),) or not keep.any():\n        raise ValueError(\"bad mask\")\n    v = x[keep].mean(axis=0)\n    norm = np.linalg.norm(v)\n    if not np.isfinite(norm) or norm == 0:\n        raise ValueError(\"bad vector\")\n    return v/norm\n\nprint(pool([[3,0],[0,4],[99,99]],[1,1,0]).tolist())"
+ },
+ {
+  "id": 38,
+  "file": "p38.py",
+  "topic": "Embeddings",
+  "level": "Advanced",
+  "q": "Compute exact cosine top-k without sorting the entire corpus.",
+  "approach": "Keep only the best k scored rows in a heap.",
+  "steps": [
+   "Normalize the query",
+   "Validate each document vector",
+   "Use original order as deterministic tie-breaker"
+  ],
+  "input": "Query [1,0] with documents a, b and c, k two",
+  "time": "O(n*d + n log(k+1)) for n vectors of width d",
+  "space": "O(k + d) auxiliary assuming streaming input",
+  "errors": "Reject zero, nonfinite or dimension-mismatched vectors.",
+  "prod": "Use vectorized block scoring and compare ANN recall against the exact list.",
+  "output": "['a', 'c']",
+  "code": "from heapq import nlargest\nfrom math import hypot, isfinite\n\ndef unit(v):\n    length = hypot(*v)\n    if not length or not isfinite(length):\n        raise ValueError(\"invalid vector\")\n    return [x/length for x in v]\n\ndef search(q, rows, k):\n    if k \u003c 1:\n        raise ValueError(\"k\")\n    q = unit(q)\n    def scored():\n        for i, (key, v) in enumerate(rows):\n            score = sum(a*b for a,b in zip(q,unit(v),strict=True))\n            yield score,-i,key\n    return [key for _,_,key in nlargest(k,scored())]\n\nprint(search([1,0],[(\"a\",[1,0]),(\"b\",[-1,0]),(\"c\",[1,1])],2))"
+ },
+ {
+  "id": 39,
+  "file": "p39.py",
+  "topic": "Vector database integration",
+  "level": "Advanced",
+  "q": "Query an isolated Chroma collection using precomputed vectors and a tenant filter.",
+  "approach": "Supply vectors directly so no model download is needed.",
+  "steps": [
+   "Create a disposable collection",
+   "Insert two scoped records",
+   "Apply the tenant predicate inside the query and verify returned scope"
+  ],
+  "input": "Tenant north, nearest global record belongs to south",
+  "time": "O(n*d) raw ingestion plus index work. Search cost is backend dependent",
+  "space": "O(n*d) vector payload plus index overhead",
+  "errors": "Reject a scope mismatch and delete the fixture collection in finally.",
+  "prod": "Resolve identity in a trusted service and test high-selectivity recall and isolation.",
+  "output": "['n1']",
+  "code": "from uuid import uuid4\nfrom chromadb import EphemeralClient\nfrom chromadb.config import Settings\n\nclient = EphemeralClient(Settings(anonymized_telemetry=False))\nname = \"docs-\"+uuid4().hex\ndb = client.create_collection(name, embedding_function=None)\ntry:\n    db.add(ids=[\"n1\",\"s1\"], embeddings=[[0.8,0.2],[1.,0.]],\n           metadatas=[{\"tenant\":\"north\"},{\"tenant\":\"south\"}])\n    result = db.query(query_embeddings=[[1.,0.]], n_results=1,\n                      where={\"tenant\":\"north\"}, include=[\"metadatas\"])\n    if any(m[\"tenant\"]!=\"north\" for m in result[\"metadatas\"][0]):\n        raise PermissionError\n    print(result[\"ids\"][0])\nfinally:\n    client.delete_collection(name)"
+ },
+ {
+  "id": 40,
+  "file": "p40.py",
+  "topic": "Vector database integration",
+  "level": "Expert",
+  "q": "Replace an embedding index with a verified snapshot without returning mixed revisions.",
+  "approach": "Build a new Chroma collection and publish one immutable encoder-index pair.",
+  "steps": [
+   "Keep a revision-specific encoder",
+   "Verify indexed count and a known query",
+   "Swap the reference under a lock while retaining the prior index"
+  ],
+  "input": "Two versions with swapped embedding coordinates",
+  "time": "O(n*d) encoding payload plus backend index build and query costs",
+  "space": "Two sets of vectors and indexes during cutover",
+  "errors": "Failed validation prevents publication. Readers capture a consistent pair.",
+  "prod": "Use a durable manifest, replay concurrent changes and wait for old readers before retiring the prior generation.",
+  "output": "v2 cat",
+  "code": "from threading import Lock\nfrom uuid import uuid4\nfrom chromadb import EphemeralClient\nfrom chromadb.config import Settings\n\nclient = EphemeralClient(Settings(anonymized_telemetry=False))\nlock = Lock()\nnames = []\ndef build(version, encode):\n    name = \"snap-\"+uuid4().hex\n    col = client.create_collection(name, embedding_function=None)\n    names.append(name)\n    ids = [\"cat\",\"dog\"]\n    col.upsert(ids=ids, embeddings=[encode(i) for i in ids])\n    pair = (version, encode, col)\n    if col.count()!=2 or lookup(pair,\"cat\")!=\"cat\":\n        raise RuntimeError(\"bad snapshot\")\n    return pair\n\ndef lookup(pair, word):\n    _, encode, col = pair\n    return col.query(query_embeddings=[encode(word)], n_results=1)[\"ids\"][0][0]\n\ntry:\n    active = build(\"v1\", lambda w:[1.,0.] if w==\"cat\" else [0.,1.])\n    new = build(\"v2\", lambda w:[0.,1.] if w==\"cat\" else [1.,0.])\n    with lock:\n        active = new\n    with lock:\n        pinned = active\n    print(pinned[0], lookup(pinned,\"cat\"))\nfinally:\n    for name in names:\n        client.delete_collection(name)"
+ },
+ {
+  "id": 41,
+  "file": "p41.py",
+  "topic": "RAG implementation",
+  "level": "Intermediate",
+  "q": "Build an offline retrieval and extractive answer baseline that returns a citation or abstains.",
+  "approach": "Rank authorized passages by term overlap and quote the best match.",
+  "steps": [
+   "Tokenize the query",
+   "Require minimum coverage",
+   "Return the selected source and text"
+  ],
+  "input": "Question return window and two short passages",
+  "time": "O(c) expected for total text and query characters using set intersections",
+  "space": "O(q + m) for query and largest passage vocabularies",
+  "errors": "No matches produce insufficient. This heuristic cannot verify entailment.",
+  "prod": "Replace overlap with a trained retriever and evaluate unsupported answers independently.",
+  "output": "P1: Return window 30 days.",
+  "code": "def answer(question, allowed):\n    wanted = set(question.casefold().split())\n    score, best = 0, \"insufficient\"\n    for key, text in allowed:\n        common = len(wanted & set(text.casefold().split()))\n        if common > score and common*2 >= len(wanted):\n            best = f\"{key}: {text}\"\n            score = common\n    return best\n\ndocs = [(\"P1\",\"Return window 30 days.\"),(\"P2\",\"Shipping takes time.\")]\nassert answer(\"warranty\",docs)==\"insufficient\"\nprint(answer(\"return window\",docs))"
+ },
+ {
+  "id": 42,
+  "file": "p42.py",
+  "topic": "RAG implementation",
+  "level": "Expert",
+  "q": "Implement hybrid RAG with rank fusion, bounded evidence and verified citations.",
+  "approach": "Fuse two preauthorized ranking lists and inject a generator that must quote a selected source.",
+  "steps": [
+   "Deduplicate within each retriever",
+   "Pack by fused rank within a word budget",
+   "Check source ID and exact quotation before display"
+  ],
+  "input": "Two rankings sharing B and a three-word budget",
+  "time": "O(h + u log u + c) for h hits, u unique IDs and c scanned text, excluding generation",
+  "space": "O(u + c) including selected evidence",
+  "errors": "Empty evidence abstains and unverified quotes raise ValueError.",
+  "prod": "Use token budgeting, validate claim meaning and enforce source access again at presentation.",
+  "output": "B: 30 days",
+  "code": "from collections import Counter\n\ndef rag(lists, docs, budget, generate):\n    scores = Counter()\n    for hits in lists:\n        for rank, key in enumerate(dict.fromkeys(hits),1):\n            if key in docs:\n                scores[key] += 1/(60+rank)\n    chosen = {}\n    for key in sorted(scores, key=lambda k:(-scores[k],k)):\n        size = len(docs[key].split())\n        if 0 \u003c size \u003c= budget:\n            chosen[key] = docs[key]\n            budget -= size\n    if not chosen:\n        return \"insufficient\"\n    key, quote = generate(chosen)\n    if key not in chosen or not quote.strip() or quote not in chosen[key]:\n        raise ValueError(\"unsupported quote\")\n    return f\"{key}: {quote}\"\n\ndocs = {\"A\":\"wrong period\",\"B\":\"Returns 30 days\",\"C\":\"another rule\"}\nprint(rag([[\"A\",\"B\"],[\"C\",\"B\"]],docs,3,lambda ctx:(\"B\",\"30 days\")))"
+ },
+ {
+  "id": 43,
+  "file": "p43.py",
+  "topic": "Agent implementation",
+  "level": "Advanced",
+  "q": "Implement a bounded read-only agent that chooses its next action from observations.",
+  "approach": "Inject the decision policy and allow one scoped lookup operation.",
+  "steps": [
+   "Start with empty evidence",
+   "Reject unavailable or repeated actions",
+   "Finish from recorded observations only"
+  ],
+  "input": "A policy requesting order A then finishing",
+  "time": "O(s²) worst case for copying growing evidence over s steps, plus tool and policy costs",
+  "space": "O(s) stored observations of bounded size",
+  "errors": "Invalid actions, cycles and budget exhaustion end safely.",
+  "prod": "Use typed model outputs, enforce deadlines and persist verified tool receipts.",
+  "output": "shipped",
+  "code": "def run(decide, allowed, limit=4):\n    evidence = {}\n    for _ in range(limit):\n        action, key = decide(dict(evidence))\n        if action==\"finish\":\n            return evidence.get(key,\"review\")\n        if action!=\"lookup\" or key not in allowed or key in evidence:\n            return \"review\"\n        evidence[key] = allowed[key]\n    return \"limit\"\n\ndef policy(facts):\n    return (\"finish\" if \"A\" in facts else \"lookup\"), \"A\"\n\nassert run(lambda _:(\"lookup\",\"A\"),{\"A\":\"x\"})==\"review\"\nprint(run(policy,{\"A\":\"shipped\"}))"
+ },
+ {
+  "id": 44,
+  "file": "p44.py",
+  "topic": "Agent implementation",
+  "level": "Expert",
+  "q": "Recover an agent write after a lost reply without repeating the effect.",
+  "approach": "Separate the workflow record from a simulated idempotent service keyed by operation.",
+  "steps": [
+   "Record intent",
+   "Commit remotely before simulating timeout",
+   "Retry with the same key and identical payload"
+  ],
+  "input": "Operation op1 for 20 units delivered twice",
+  "time": "O(1) expected per in-memory lookup",
+  "space": "O(n) records across n operations",
+  "errors": "Changed payloads are rejected. Ambiguous operations require reconciliation.",
+  "prod": "Use a durable ledger and transactional downstream deduplication. Local dictionaries cannot survive restart.",
+  "output": "confirmed 1",
+  "code": "ledger, receipts = {}, {}\n\ndef service(op, amount, lose):\n    if op in receipts:\n        if receipts[op] != amount:\n            raise ValueError(\"payload conflict\")\n        return \"confirmed\"\n    receipts[op] = amount\n    if lose:\n        raise TimeoutError\n    return \"confirmed\"\n\ndef execute(op, amount, lose=False):\n    prior, status = ledger.setdefault(op,(amount,\"pending\"))\n    if prior != amount:\n        raise ValueError(\"changed action\")\n    if status==\"pending\":\n        status = service(op, amount, lose)\n        ledger[op] = amount, status\n    return status\n\ntry:\n    execute(\"op1\",20,True)\nexcept TimeoutError:\n    assert ledger[\"op1\"][1]==\"pending\"\nprint(execute(\"op1\",20),len(receipts))"
+ },
+ {
+  "id": 45,
+  "file": "p45.py",
+  "topic": "Tool calling",
+  "level": "Intermediate",
+  "q": "Dispatch model-proposed tool arguments through an allowlisted function.",
+  "approach": "Bind identity in application code and validate arguments before reading.",
+  "steps": [
+   "Reject unknown names",
+   "Validate exact fields and ID type",
+   "Scope the query by tenant"
+  ],
+  "input": "lookup order 7 as north",
+  "time": "O(c) validation for c input characters plus expected constant lookup",
+  "space": "O(c) validated input",
+  "errors": "Unknown operations and extra identity fields fail closed.",
+  "prod": "Audit authorization outcomes and restrict tool visibility per task.",
+  "output": "ready",
+  "code": "from pydantic import BaseModel, ConfigDict, Field\n\nclass Args(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", strict=True)\n    order: int = Field(gt=0)\n\ndef dispatch(name, raw, tenant, db):\n    if name != \"lookup\":\n        raise PermissionError(\"tool unavailable\")\n    args = Args.model_validate(raw)\n    return db.get((tenant,args.order),\"unavailable\")\n\nprint(dispatch(\"lookup\",{\"order\":7},\"north\",{(\"north\",7):\"ready\"}))"
+ },
+ {
+  "id": 46,
+  "file": "p46.py",
+  "topic": "Tool calling",
+  "level": "Expert",
+  "q": "Reassemble interleaved tool arguments and reject incomplete or oversized calls.",
+  "approach": "Maintain separate bounded buffers indexed by provider call ID.",
+  "steps": [
+   "Check event shape and size",
+   "Preserve per-call fragment order",
+   "Parse only after a terminal event and reject trailing fragments"
+  ],
+  "input": "Two interleaved JSON objects with IDs x and y",
+  "time": "O(b) for b total characters assuming bounded JSON depth",
+  "space": "O(b) within explicit count and byte limits",
+  "errors": "Duplicate completions, invalid shapes or missing terminal markers raise errors.",
+  "prod": "Check duplicate JSON keys, provider ordering guarantees and schemas before actual execution.",
+  "output": "{'y': {'n': 2}, 'x': {'n': 1}}",
+  "code": "import json\n\ndef collect(events):\n    buffers, done = {}, {}\n    total = 0\n    for i, (key, fragment, final) in enumerate(events):\n        if i>=1000 or not isinstance(key,str) or not 0\u003clen(key)\u003c=64:\n            raise ValueError(\"event limit or key\")\n        if key in done or type(final) is not bool or not isinstance(fragment,str):\n            raise ValueError(\"invalid event\")\n        total += len(fragment.encode())\n        if total>8192:\n            raise ValueError(\"too large\")\n        buffers.setdefault(key,[]).append(fragment)\n        if final:\n            value = json.loads(\"\".join(buffers.pop(key)))\n            if type(value) is not dict:\n                raise ValueError(\"object needed\")\n            done[key] = value\n    if buffers:\n        raise ValueError(\"incomplete\")\n    return done\n\nprint(collect([(\"x\",'{\"n\":',False),(\"y\",'{\"n\":2}',True),(\"x\",\"1}\",True)]))"
+ },
+ {
+  "id": 47,
+  "file": "p47.py",
+  "topic": "MCP server implementation",
+  "level": "Advanced",
+  "q": "Register an MCP inventory tool and invoke it through the official Python SDK.",
+  "approach": "Use MCPServer and an in-process Client from mcp 2.4.1.",
+  "steps": [
+   "Register a typed function",
+   "Discover tools through the client",
+   "Inspect structured output for the selected SKU"
+  ],
+  "input": "Tool stock with SKU A",
+  "time": "O(t) to scan t tool definitions plus expected constant lookup",
+  "space": "O(t) discovery payload for bounded schemas",
+  "errors": "Unknown SKU raises a tool error. The caller checks is_error.",
+  "prod": "Bind access through authenticated service scope and test the deployed transport separately.",
+  "output": "stock 3",
+  "code": "import asyncio\nfrom mcp import Client\nfrom mcp.server import MCPServer\n\napp = MCPServer(\"warehouse\")\n@app.tool()\ndef stock(sku: str) -> dict[str, int]:\n    \"\"\"Read a fixture stock level.\"\"\"\n    if sku != \"A\":\n        raise ValueError(\"unavailable\")\n    return {\"available\":3}\n\nasync def main():\n    async with Client(app) as client:\n        tools = await client.list_tools()\n        name = next(t.name for t in tools.tools if t.name==\"stock\")\n        r = await client.call_tool(name, {\"sku\":\"A\"})\n        if r.is_error:\n            raise RuntimeError(\"lookup failed\")\n        print(name, r.structured_content[\"available\"])\n\nif __name__ == \"__main__\":\n    asyncio.run(main())"
+ },
+ {
+  "id": 48,
+  "file": "p48.py",
+  "topic": "MCP server implementation",
+  "level": "Expert",
+  "q": "Build a scoped MCP server with a static policy resource and tenant-isolated record access.",
+  "approach": "Create an isolated server for each trusted scope in a local test.",
+  "steps": [
+   "Capture tenant in a server factory",
+   "Expose a resource and typed lookup",
+   "Use two clients to verify isolation"
+  ],
+  "input": "Same ticket 7 under north and south",
+  "time": "O(1) fixture read plus serialization proportional to response size",
+  "space": "O(n) records plus client and server objects",
+  "errors": "Unknown records return unavailable without revealing ownership.",
+  "prod": "For remote use resolve credentials per request and enforce downstream grants. Do not share one captured tenant across users.",
+  "output": "open unavailable",
+  "code": "import asyncio\nfrom mcp import Client\nfrom mcp.server import MCPServer\n\ndef make_server(tenant):\n    app = MCPServer(\"tickets\")\n    records = {(\"north\",7):\"open\"}\n    @app.resource(\"policy://support/visibility\")\n    def policy() -> str:\n        return \"Current account only\"\n    @app.tool()\n    def ticket(number: int) -> dict[str,str]:\n        \"\"\"Read a scoped ticket status.\"\"\"\n        return {\"status\":records.get((tenant,number),\"unavailable\")}\n    return app\n\nasync def main():\n    results = []\n    for tenant in [\"north\",\"south\"]:\n        async with Client(make_server(tenant)) as client:\n            result = await client.call_tool(\"ticket\", {\"number\":7})\n            if result.is_error:\n                raise RuntimeError(\"read failed\")\n            results.append(result.structured_content[\"status\"])\n    print(*results)\n\nif __name__ == \"__main__\":\n    asyncio.run(main())"
+ },
+ {
+  "id": 49,
+  "file": "p49.py",
+  "topic": "Structured outputs",
+  "level": "Intermediate",
+  "q": "Parse a model-generated invoice record and reject duplicate JSON keys.",
+  "approach": "Reject ambiguous fields before strict Pydantic validation.",
+  "steps": [
+   "Capture raw key pairs",
+   "Reject duplicates before dictionary construction",
+   "Validate positive integer cents and currency"
+  ],
+  "input": "USD invoice for 125 cents",
+  "time": "O(c) expected for c input characters",
+  "space": "O(c) parsed data",
+  "errors": "Malformed JSON, boolean amounts and extra keys fail validation.",
+  "prod": "Cap payload size and verify the amount against the original invoice.",
+  "output": "125 USD",
+  "code": "import json\nfrom typing import Literal\nfrom pydantic import BaseModel, ConfigDict, Field\n\nclass Invoice(BaseModel):\n    model_config = ConfigDict(strict=True, extra=\"forbid\")\n    cents: int = Field(gt=0)\n    currency: Literal[\"USD\",\"EUR\"]\n\ndef unique(pairs):\n    data = dict(pairs)\n    if len(data) != len(pairs):\n        raise ValueError(\"duplicate key\")\n    return data\n\ndef parse(raw):\n    return Invoice.model_validate(json.loads(raw, object_pairs_hook=unique))\n\ntry:\n    parse('{\"cents\":1,\"cents\":2,\"currency\":\"USD\"}')\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"duplicate accepted\")\nr = parse('{\"cents\":125,\"currency\":\"USD\"}')\nprint(r.cents,r.currency)"
+ },
+ {
+  "id": 50,
+  "file": "p50.py",
+  "topic": "Structured outputs",
+  "level": "Advanced",
+  "q": "Retry structural errors once but never retry a model refusal.",
+  "approach": "Distinguish provider status from validation errors.",
+  "steps": [
+   "Get status before parsing",
+   "Catch only schema errors",
+   "Send a fixed correction hint and stop at the limit"
+  ],
+  "input": "Invalid label followed by billing",
+  "time": "O(a*c) validation for a attempts and c characters per answer",
+  "space": "O(c) excluding provider storage",
+  "errors": "Refusal and incomplete responses stop immediately. Persistent invalid data raises ValueError.",
+  "prod": "Keep repair attempts in the total task budget and audit first-pass failures.",
+  "output": "billing 2",
+  "code": "from typing import Literal\nfrom pydantic import BaseModel, ConfigDict, ValidationError\n\nclass Route(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\")\n    label: Literal[\"billing\",\"delivery\"]\n\ndef validated(call):\n    hint = \"\"\n    for attempt in (1,2):\n        status, payload = call(hint)\n        if status != \"completed\":\n            raise RuntimeError(\"no usable response\")\n        try:\n            return Route.model_validate_json(payload).label, attempt\n        except ValidationError:\n            hint = \"Return only a valid route JSON object.\"\n    raise ValueError(\"repair failed\")\n\nanswers = iter([(\"completed\",'{\"label\":\"x\"}'),(\"completed\",'{\"label\":\"billing\"}')])\nprint(*validated(lambda hint: next(answers)))"
+ },
+ {
+  "id": 51,
+  "file": "p51.py",
+  "topic": "Prompt templates",
+  "level": "Beginner",
+  "q": "Render a controlled prompt without reinterpreting braces in customer text.",
+  "approach": "Bind a trusted template once and keep user content in its own role.",
+  "steps": [
+   "Validate nonblank text",
+   "Bind the slot once",
+   "Return independent role records"
+  ],
+  "input": "Ticket text Order {id}",
+  "time": "O(c) for c text characters",
+  "space": "O(c) rendered text",
+  "errors": "Reject blank input and leave inner placeholders untouched.",
+  "prod": "Keep template editing restricted and enforce actual tool permissions downstream.",
+  "output": "Ticket: Order {id}",
+  "code": "from string import Template\n\ndef messages(ticket: str):\n    if not ticket.strip():\n        raise ValueError(\"missing ticket\")\n    return [{\"role\":\"system\",\"content\":\"Classify the ticket.\"},\n            {\"role\":\"user\",\"content\":Template(\"Ticket: $ticket\").substitute(ticket=ticket)}]\n\nprint(messages(\"Order {id}\")[1][\"content\"])"
+ },
+ {
+  "id": 52,
+  "file": "p52.py",
+  "topic": "Prompt templates",
+  "level": "Advanced",
+  "q": "Build a prompt that preserves mandatory sections and fits a measured input budget.",
+  "approach": "Inject a counter and remeasure each fully rendered candidate.",
+  "steps": [
+   "Reserve output capacity",
+   "Fail on mandatory overflow",
+   "Add ranked optional passages only when the entire payload fits"
+  ],
+  "input": "Budget seven units with two reserved and a word-count fixture",
+  "time": "O(n*c) for n candidates and maximum tested prompt length c, assuming linear counting",
+  "space": "O(c) temporary string storage",
+  "errors": "Mandatory overflow raises ValueError and oversized optional passages are skipped.",
+  "prod": "Use the deployed tokenizer and serialized role wrappers. Require mandatory evidence before answering.",
+  "output": "policy question short fact",
+  "code": "def build(required, candidates, total, reserve, count):\n    limit = total-reserve\n    if reserve \u003c 0 or count(required)>limit:\n        raise ValueError(\"mandatory overflow\")\n    prompt = required\n    for passage in candidates:\n        trial = prompt+\" \"+passage\n        if count(trial) \u003c= limit:\n            prompt = trial\n    return prompt\n\nprint(build(\"policy question\",[\"many extra words here\",\"short fact\"],\n            7,2,lambda text:len(text.split())))"
+ },
+ {
+  "id": 53,
+  "file": "p53.py",
+  "topic": "Memory implementation",
+  "level": "Beginner",
+  "q": "Retain only the last k conversation turns.",
+  "approach": "Use deque with maxlen for automatic eviction.",
+  "steps": [
+   "Validate capacity",
+   "Append turns chronologically",
+   "Copy the retained window for the caller"
+  ],
+  "input": "Four turns with capacity two",
+  "time": "O(n) for n turns",
+  "space": "O(k) references",
+  "errors": "Nonpositive capacity is rejected.",
+  "prod": "Keep verified constraints separately so eviction cannot remove them.",
+  "output": "['third', 'fourth']",
+  "code": "from collections import deque\n\ndef recent(turns, k):\n    if k \u003c 1:\n        raise ValueError(\"capacity\")\n    return list(deque(turns,maxlen=k))\n\nprint(recent([\"first\",\"second\",\"third\",\"fourth\"],2))"
+ },
+ {
+  "id": 54,
+  "file": "p54.py",
+  "topic": "Memory implementation",
+  "level": "Expert",
+  "q": "Prevent deleted preferences from returning after out-of-order events.",
+  "approach": "Keep a per-user monotonic revision and retain a tombstone.",
+  "steps": [
+   "Key by tenant and user",
+   "Accept only newer records",
+   "Check deletion and expiry on each read"
+  ],
+  "input": "Write French at version one, delete at three, replay English at two",
+  "time": "O(1) expected per operation",
+  "space": "O(u) for u identities including tombstones",
+  "errors": "Older revisions are ignored. Same revision with different content fails.",
+  "prod": "Use authenticated event sources, atomic conditional writes and deletion propagation.",
+  "output": "None fr",
+  "code": "class Memory:\n    def __init__(self):\n        self.rows = {}\n\n    def apply(self, key, revision, language, expiry):\n        if language not in {\"fr\",\"en\",None} or revision\u003c1:\n            raise ValueError(\"invalid record\")\n        old = self.rows.get(key)\n        row = revision, language, expiry\n        if old and old[0]==revision and old!=row:\n            raise ValueError(\"conflicting revision\")\n        if old is None or old[0]\u003crevision:\n            self.rows[key] = row\n\n    def read(self,key,now):\n        _, lang, expires = self.rows.get(key,(0,None,0))\n        return lang if now\u003cexpires else None\n\nm = Memory()\na,b = (\"north\",1),(\"south\",1)\nfor k in (a,b):\n    m.apply(k,1,\"fr\",100)\nm.apply(a,3,None,100)\nm.apply(a,2,\"en\",100)\nassert m.read(b,100) is None\nprint(m.read(a,50), m.read(b,50))"
+ },
+ {
+  "id": 55,
+  "file": "p55.py",
+  "topic": "Evaluation",
+  "level": "Intermediate",
+  "q": "Compute precision at k, recall at k and reciprocal rank with repeated IDs.",
+  "approach": "Count unique relevant IDs while preserving occupied rank slots.",
+  "steps": [
+   "Limit to k positions",
+   "Intersect with the relevance set",
+   "Find the first hit without reranking"
+  ],
+  "input": "Ranked x, a, a, b, y with four relevant IDs and k five",
+  "time": "O(k + r) expected for r relevant IDs",
+  "space": "O(k + r)",
+  "errors": "Reject nonpositive k. Recall is undefined with no positives.",
+  "prod": "Evaluate filtered ground truth and add unanswerable-case scoring.",
+  "output": "(0.4, 0.5, 0.5)",
+  "code": "def evaluate(ranked, relevant, k):\n    if k \u003c= 0:\n        raise ValueError(\"k\")\n    gold = set(relevant)\n    top = ranked[:k]\n    hits = len(set(top) & gold)\n    rr = next((1/i for i,x in enumerate(top,1) if x in gold), 0.)\n    return hits/k, hits/len(gold) if gold else None, rr\n\nprint(evaluate([\"x\",\"a\",\"a\",\"b\",\"y\"],[\"a\",\"b\",\"c\",\"d\"],5))"
+ },
+ {
+  "id": 56,
+  "file": "p56.py",
+  "topic": "Evaluation",
+  "level": "Expert",
+  "q": "Gate an LLM rollout on paired outcome regressions in every required cohort.",
+  "approach": "Aggregate wins and losses on matched cases and hold when evidence is missing.",
+  "steps": [
+   "Group paired cases",
+   "Compute net gain per group",
+   "Block a loss beyond tolerance before considering overall gains"
+  ],
+  "input": "Four wins in main and one loss in small",
+  "time": "O(n + g) for n rows and g required cohorts",
+  "space": "O(g) if only required groups are stored",
+  "errors": "Missing cohorts return HOLD and nonboolean outcomes are rejected.",
+  "prod": "Use independently sampled units, uncertainty intervals and separate severe-harm gates.",
+  "output": "STOP",
+  "code": "def gate(rows, required, minimum, tolerance):\n    if not required or minimum\u003c1 or not 0\u003c=tolerance\u003c=1:\n        raise ValueError(\"configuration\")\n    groups = {key:[0,0] for key in required}\n    for key, before, after in rows:\n        if type(before) is not bool or type(after) is not bool:\n            raise ValueError(\"labels\")\n        if key in groups:\n            groups[key][0] += 1\n            groups[key][1] += int(after)-int(before)\n    if any(n>=minimum and delta/n \u003c -tolerance for n,delta in groups.values()):\n        return \"STOP\"\n    return \"HOLD\" if any(n\u003cminimum for n,_ in groups.values()) else \"REVIEW\"\n\nsample = [(\"main\",False,True)]*4 + [(\"small\",True,False)]\nprint(gate(sample,[\"main\",\"small\"],1,.1))"
+ },
+ {
+  "id": 57,
+  "file": "p57.py",
+  "topic": "Testing and mocking",
+  "level": "Intermediate",
+  "q": "Test a read retry without contacting a provider or sleeping.",
+  "approach": "Inject a mock with sequential side effects.",
+  "steps": [
+   "Simulate timeout then success",
+   "Call the wrapper",
+   "Assert both requests used the same input"
+  ],
+  "input": "Key A17 with a transient timeout",
+  "time": "O(1) attempts, provider time excluded",
+  "space": "O(1) for this bounded test",
+  "errors": "Retry only TimeoutError and allow a second failure to escape.",
+  "prod": "Add tests for permanent denials and actual deadline handling.",
+  "output": "ready 2",
+  "code": "from unittest.mock import Mock, call\n\ndef lookup(read, key):\n    try:\n        return read(key)\n    except TimeoutError:\n        return read(key)\n\nfake = Mock(side_effect=[TimeoutError(), \"ready\"])\nstatus = lookup(fake,\"A17\")\nassert fake.call_args_list == [call(\"A17\"), call(\"A17\")]\nprint(status, fake.call_count)"
+ },
+ {
+  "id": 58,
+  "file": "p58.py",
+  "topic": "Testing and mocking",
+  "level": "Advanced",
+  "q": "Verify cancellation closes an async provider stream without a timing race.",
+  "approach": "Use explicit events and AsyncMock to observe cleanup.",
+  "steps": [
+   "Start the consumer",
+   "Wait until the stream is open",
+   "Cancel and assert close was awaited exactly once"
+  ],
+  "input": "Cancel a blocked stream",
+  "time": "O(1) orchestration for one stream",
+  "space": "O(1)",
+  "errors": "Cancellation is re-raised by the task and consumed only by the test.",
+  "prod": "Test real disconnect propagation and cleanup deadlines with the deployed transport.",
+  "output": "closed once",
+  "code": "import asyncio\nfrom unittest.mock import AsyncMock\n\nasync def consume(ready, close):\n    try:\n        ready.set()\n        await asyncio.Event().wait()\n    finally:\n        await close()\n\nasync def test():\n    ready = asyncio.Event()\n    close = AsyncMock()\n    job = asyncio.create_task(consume(ready,close))\n    await asyncio.wait_for(ready.wait(), timeout=2)\n    job.cancel()\n    try:\n        await job\n    except asyncio.CancelledError:\n        pass\n    assert job.cancelled()\n    close.assert_awaited_once()\n    print(\"closed once\")\n\nif __name__ == \"__main__\":\n    asyncio.run(test())"
+ },
+ {
+  "id": 59,
+  "file": "p59.py",
+  "topic": "Database integration",
+  "level": "Intermediate",
+  "q": "Read an order through a parameterized tenant-scoped database query.",
+  "approach": "Use SQLite with a composite primary key and bound values.",
+  "steps": [
+   "Create two accounts with the same order number",
+   "Bind the authenticated tenant and order ID",
+   "Return a neutral result for absent rows"
+  ],
+  "input": "Read order 7 under north",
+  "time": "O(log n) indexed lookup for n orders",
+  "space": "O(1) result plus O(n) database storage",
+  "errors": "Missing rows do not reveal another customer’s data.",
+  "prod": "Add a restricted DB role, query timeouts and server-side authorization.",
+  "output": "ready",
+  "code": "import sqlite3\nfrom contextlib import closing\n\ndef status(db, tenant, order):\n    row = db.execute(\"SELECT state FROM orders WHERE tenant=? AND id=?\",\n                     (tenant,order)).fetchone()\n    return row[0] if row else \"unavailable\"\n\nwith closing(sqlite3.connect(\":memory:\")) as db:\n    db.execute(\"CREATE TABLE orders(tenant TEXT,id INT,state TEXT,PRIMARY KEY(tenant,id))\")\n    db.executemany(\"INSERT INTO orders VALUES(?,?,?)\",\n                   [(\"north\",7,\"ready\"),(\"south\",7,\"held\")])\n    print(status(db,\"north\",7))"
+ },
+ {
+  "id": 60,
+  "file": "p60.py",
+  "topic": "Database integration",
+  "level": "Expert",
+  "q": "Apply a tenant-scoped credit exactly once within a single SQL database.",
+  "approach": "Insert a unique receipt and update the balance in the same transaction.",
+  "steps": [
+   "Validate amount",
+   "Insert or reconcile an existing receipt",
+   "Commit both records or roll back on error"
+  ],
+  "input": "Credit 25 twice using operation K",
+  "time": "O(log n) index operations over n receipts plus commit cost",
+  "space": "O(1) per new receipt, O(n) retained",
+  "errors": "A reused key with a different amount fails. Missing accounts roll back.",
+  "prod": "A remote payment requires its own deduplication contract and reconciliation.",
+  "output": "25",
+  "code": "import sqlite3\nfrom contextlib import closing\n\ndef credit(db, account, key, cents):\n    if type(cents) is not int or cents \u003c= 0:\n        raise ValueError(\"amount\")\n    with db:\n        insert = db.execute(\"INSERT INTO ops VALUES(?,?,?) ON CONFLICT(account,k) DO NOTHING\",\n                            (account,key,cents))\n        if insert.rowcount:\n            cur = db.execute(\"UPDATE balances SET amount=amount+? WHERE account=?\",\n                             (cents,account))\n            if cur.rowcount != 1:\n                raise LookupError(\"account\")\n        else:\n            old = db.execute(\"SELECT cents FROM ops WHERE account=? AND k=?\",\n                             (account,key)).fetchone()[0]\n            if old != cents:\n                raise ValueError(\"conflicting operation\")\n\nwith closing(sqlite3.connect(\":memory:\",autocommit=False)) as db:\n    db.execute(\"CREATE TABLE ops(account TEXT,k TEXT,cents INT,PRIMARY KEY(account,k))\")\n    db.execute(\"CREATE TABLE balances(account TEXT PRIMARY KEY,amount INT)\")\n    db.execute(\"INSERT INTO balances VALUES('north:1',0)\")\n    db.commit()\n    for _ in range(2):\n        credit(db,\"north:1\",\"K\",25)\n    print(db.execute(\"SELECT amount FROM balances\").fetchone()[0])"
+ },
+ {
+  "id": 61,
+  "file": "p61.py",
+  "topic": "Redis and queues",
+  "level": "Advanced",
+  "q": "Implement a Redis cache-aside lookup with tenant-aware keys and expiry.",
+  "approach": "Use a redis-py-compatible client and a mock to confirm the TTL and exact key.",
+  "steps": [
+   "Encode a collision-safe tuple",
+   "Check for a cached value using an explicit None test",
+   "Load on a miss and write with expiry"
+  ],
+  "input": "First miss and second hit for tenant A, item 7",
+  "time": "O(c) application serialization for c key and value bytes plus network and miss work",
+  "space": "O(c) per value plus Redis storage",
+  "errors": "Loader errors propagate. The example assumes decode_responses=True.",
+  "prod": "Reauthorize on each hit, use grant revisions and coalesce simultaneous misses.",
+  "output": "ready ready 1",
+  "code": "import json\nfrom unittest.mock import Mock\nfrom redis import Redis\n\ndef cached(client: Redis, tenant, item, load):\n    key = json.dumps([\"v1\",tenant,item],separators=(\",\",\":\"))\n    value = client.get(key)\n    if value is None:\n        value = load()\n        client.set(key,value,ex=60)\n    return value\n\nclient = Mock(spec=Redis)\nclient.get.side_effect = [None,\"ready\"]\nload = Mock(return_value=\"ready\")\nvalues = [cached(client,\"A\",7,load) for _ in range(2)]\nclient.set.assert_called_once_with('[\"v1\",\"A\",7]',\"ready\",ex=60)\nprint(*values,load.call_count)"
+ },
+ {
+  "id": 62,
+  "file": "p62.py",
+  "topic": "Redis and queues",
+  "level": "Expert",
+  "q": "Consume Redis Streams messages and acknowledge only after an idempotent handler succeeds.",
+  "approach": "Use consumer-group reads and stable business IDs with a simulated redelivery.",
+  "steps": [
+   "Read new group messages",
+   "Commit the business result once",
+   "Acknowledge each delivered stream entry afterward"
+  ],
+  "input": "Two deliveries with the same operation ID",
+  "time": "O(n) expected local work and n acknowledgments for n deliveries",
+  "space": "O(n) example ledger and batch",
+  "errors": "A failed handler leaves its message pending. This fixture injects a duplicate delivery.",
+  "prod": "Create the group, reclaim stale pending records with XAUTOCLAIM and use a durable transactional inbox.",
+  "output": "1 2",
+  "code": "from redis import Redis\nfrom unittest.mock import Mock\n\ndef consume(client: Redis, commit):\n    batch = client.xreadgroup(\"workers\",\"w1\",{\"jobs\":\">\"},count=10,block=100)\n    for stream, rows in batch:\n        for msg_id, fields in rows:\n            commit(fields[\"op\"], fields[\"value\"])\n            client.xack(stream,\"workers\",msg_id)\n\nledger = {}\ndef apply(key, value):\n    if ledger.setdefault(key,value) != value:\n        raise ValueError(\"payload conflict\")\n\nclient = Mock(spec=Redis)\nclient.xreadgroup.return_value = [(\"jobs\",[\n    (\"1-0\",{\"op\":\"K\",\"value\":\"done\"}),(\"2-0\",{\"op\":\"K\",\"value\":\"done\"})])]\nconsume(client,apply)\nprint(len(ledger),client.xack.call_count)"
+ },
+ {
+  "id": 63,
+  "file": "p63.py",
+  "topic": "Authentication and authorization",
+  "level": "Intermediate",
+  "q": "Enforce an account boundary and a permission check on a document read.",
+  "approach": "Pass a trusted authenticated principal separately from request data.",
+  "steps": [
+   "Check read permission",
+   "Resolve a composite tenant and document key",
+   "Return the same unavailable response for forbidden and absent records"
+  ],
+  "input": "Account A requests document 7 owned by B",
+  "time": "O(1) expected dictionary and set operations for bounded IDs",
+  "space": "O(1) auxiliary",
+  "errors": "Absent or forbidden resources have the same public response.",
+  "prod": "Enforce identity and visibility at the data layer and audit denials without logging document contents.",
+  "output": "unavailable",
+  "code": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass User:\n    tenant: str\n    grants: frozenset[str]\n\ndef read(user: User, doc: int, records):\n    if \"docs:read\" not in user.grants:\n        return \"unavailable\"\n    return records.get((user.tenant,doc),\"unavailable\")\n\nrecords = {(\"B\",7):\"internal\"}\nuser = User(\"A\",frozenset({\"docs:read\"}))\nprint(read(user,7,records))"
+ },
+ {
+  "id": 64,
+  "file": "p64.py",
+  "topic": "Authentication and authorization",
+  "level": "Expert",
+  "q": "Verify a signed access token with fixed issuer and audience before checking scope.",
+  "approach": "Use PyJWT with a pinned algorithm and a fresh local test key.",
+  "steps": [
+   "Generate a short-lived fixture",
+   "Validate signature, required claims, time, issuer and audience",
+   "Authorize exact scope membership"
+  ],
+  "input": "Demo subject alice with orders:read",
+  "time": "O(b) for b token bytes under this HMAC fixture",
+  "space": "O(b) decoded claims",
+  "errors": "Invalid credentials fail authentication and missing scope fails authorization.",
+  "prod": "Use an approved identity provider, managed key rotation, bounded token size and per-resource authorization.",
+  "output": "alice",
+  "code": "import secrets\nimport time\nimport jwt\n\nkey = secrets.token_bytes(32)\ndef authorize(token, trusted_key):\n    try:\n        claims = jwt.decode(token, trusted_key, algorithms=[\"HS256\"],\n            issuer=\"demo-issuer\", audience=\"orders\",\n            options={\"require\":[\"exp\",\"iat\",\"iss\",\"aud\",\"sub\"]})\n    except jwt.InvalidTokenError as exc:\n        raise PermissionError(\"invalid credentials\") from exc\n    scope = claims.get(\"scope\")\n    if not isinstance(scope,str) or \"orders:read\" not in scope.split():\n        raise PermissionError(\"insufficient permission\")\n    return claims[\"sub\"]\n\nnow = int(time.time())\npayload = {\"sub\":\"alice\",\"iss\":\"demo-issuer\",\"aud\":\"orders\",\"iat\":now,\n           \"exp\":now+60,\"scope\":\"orders:read\"}\ntoken = jwt.encode(payload,key,algorithm=\"HS256\")\nprint(authorize(token,key))"
+ }
+];
+const get=id=>document.getElementById(id);
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const field=(name,value)=>'<div><h3>'+name+'</h3><p>'+esc(value)+'</p></div>';
+let show=false;
+function render(){
+const term=get('search').value.toLowerCase().trim(),topic=get('topic').value,level=get('level').value;
+const rows=bank.filter(r=>(!level||r.level===level)&&(!topic||r.topic===topic)&&Object.values(r).join(' ').toLowerCase().includes(term));
+get('count').textContent=rows.length+' / '+bank.length;
+let last='',html='';
+for(const r of rows){
+if(last!==r.topic){last=r.topic;html+='<h2>'+Math.ceil(r.id/2)+'. '+esc(last)+'</h2>'}
+html+='<article><div class="meta">'+r.file+' · '+r.level+' · Problem statement</div><details '+(show?'open':'')+'><summary>'+esc(r.q)+'</summary>'+field('Approach',r.approach)+'<h3>Complete Python code</h3><pre><code>'+esc(r.code)+'</code></pre><h3>Step-by-step explanation</h3><ol>'+r.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+field('Sample input',r.input)+'<h3>Sample output</h3><pre>'+esc(r.output)+'</pre><div class="pair">'+field('Time complexity',r.time)+field('Space complexity',r.space)+'</div>'+field('Error handling',r.errors)+field('Production improvements',r.prod)+'</details></article>';
+}
+get('results').innerHTML=html||'<p>No matches. Try another topic or clear the search.</p>';
+get('toggle').textContent=show?'Hide answers':'Show answers';
+}
+for(const id of ['search','topic','level'])get(id).oninput=render;
+get('toggle').onclick=()=>{show=!show;render()};
+render();
+</script></html>

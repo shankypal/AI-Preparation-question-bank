@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud and infrastructure for generative AI · Interview lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f4;color:#15283a;font:16px/1.56 system-ui,sans-serif}main,header>div,nav>div,footer{max-width:1060px;margin:auto;padding:20px}header{background:#102e40;color:#fff}header>div{padding-block:42px}header p{max-width:780px;color:#e1e9ec}small,.meta{font:bold 12px/1.6 monospace;letter-spacing:.08em;text-transform:uppercase;color:#06675e}small{color:#88eac7}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.04em;line-height:1.12;margin:14px 0}nav{background:white;position:sticky;top:0;box-shadow:0 1px 5px #20314221}nav>div{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding-block:12px}input,select,button{font:inherit;font-size:14px;padding:10px;border-radius:7px;border:1px solid #c2ced2;background:white;max-width:100%}input{flex:1;min-width:130px}button{cursor:pointer;background:#09685f;color:white;border:none}output{font-size:14px}article{border:1px solid #d6dfde;background:white;padding:20px;margin-bottom:12px;border-radius:12px}summary{cursor:pointer;font-weight:650;font-size:18px;padding:5px 0}h2{font-size:22px;margin-top:30px}h3{font-size:15px;color:#07675e;margin:18px 0 6px}p,ol{margin:5px 0 12px}pre{padding:16px;font-size:14px;background:#102737;color:#e6f5f9;overflow:auto;border-radius:8px;tab-size:4}a{color:#05635b;margin-right:14px}footer{padding-bottom:60px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}#setup{background:#e6efec;padding:12px;border-radius:9px}#setup summary{font-size:15px}@media(max-width:740px){nav{position:static}.pair{display:block}main{padding:12px}article{padding:12px}}@media print{nav,button{display:none}pre{white-space:pre-wrap;color:black;background:white}article{border:0}h2{break-after:avoid}}
+header{background:linear-gradient(110deg,#0c233c,#135a5f)}header>div{padding-block:28px}header h1{font-size:clamp(26px,4vw,44px)}.tabs{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.tabs button{background:transparent;border:1px solid #8ec4c6;color:white}.tabs button.active{background:#d4f7e2;color:#0a4038;border-color:#d4f7e2}article h2{margin:5px 0 15px}.meta{margin:2px 0 10px}details{border-top:1px solid #d3dedc;padding:12px 0}summary{font-size:16px}summary span{font:13px monospace;color:#07675e}p{margin:7px 0 12px}nav select{max-width:210px}button.alt{background:#edf3f3;color:#184353}.docs{font-size:14px;line-height:2}pre{font-size:14px;line-height:1.5}.plain{white-space:pre-wrap;overflow-wrap:anywhere}.scroll{overflow:auto}svg{min-width:670px;width:100%}.drill{border-left:4px solid #d3a254;padding:13px;background:#fff5df;margin:15px 0}#guide{margin-bottom:18px}#guide p{white-space:pre-line}[hidden]{display:none!important}#source{max-width:100%;min-width:200px}#lab h2{margin:5px 0 12px}h3{font-size:16px}.drill h3{margin:0}footer{padding:12px 20px 52px}#count{white-space:nowrap}
+</style>
+<header id="top"><div><small>ADVANCED ENGINEERING INTERVIEWS &nbsp; / &nbsp; CLOUD OPERATIONS</small><h1>Cloud and infrastructure for generative AI</h1><p>112 answered questions · 28 topics · 5 reference deployments · 2 Dockerfiles</p>
+<div class="tabs"><button id="t0" class="active">Question bank</button><button id="t1">Deployment designs</button><button id="t2">Code and lab</button></div></div></header>
+<nav id="bar"><div><input type="search" id="search" placeholder="Search answers and questions" aria-label="Search"><select id="topic" aria-label="Topic"><option value="">All 28 topics</option><option value="1">1. Docker</option><option value="2">2. Kubernetes</option><option value="3">3. Container orchestration</option><option value="4">4. Microservices</option><option value="5">5. API gateways</option><option value="6">6. Load balancing</option><option value="7">7. Horizontal and vertical scaling</option><option value="8">8. GPU infrastructure</option><option value="9">9. CPU versus GPU inference</option><option value="10">10. Model serving</option><option value="11">11. AWS Bedrock</option><option value="12">12. AWS SageMaker</option><option value="13">13. Azure AI Foundry</option><option value="14">14. Google Vertex AI</option><option value="15">15. Object storage</option><option value="16">16. Redis</option><option value="17">17. Kafka</option><option value="18">18. RabbitMQ</option><option value="19">19. CI/CD</option><option value="20">20. GitHub Actions</option><option value="21">21. Terraform</option><option value="22">22. Secrets management</option><option value="23">23. Cloud monitoring</option><option value="24">24. Distributed systems</option><option value="25">25. High availability</option><option value="26">26. Disaster recovery</option><option value="27">27. Autoscaling</option><option value="28">28. Cost optimization</option></select><select id="kind" aria-label="Round"><option value="">All rounds</option><option value="1">Architecture</option><option value="2">Implementation</option><option value="3">Troubleshooting</option><option value="4">Advanced follow-up</option></select><button id="toggle">Show answers</button><button class="alt" id="clear">Reset</button><output id="count"></output></div></nav>
+<main><details id="guide"><summary>Study plan and test boundaries</summary><p>For a 45-minute interview, choose a deployment and draw its request and recovery paths. Spend ten minutes explaining the bottleneck, ten on configuration, fifteen diagnosing an incident and ten defending a scaling or cost decision. Score the candidate on explicit assumptions, measurable signals, safe recovery and trade-offs.
+
+All capacity figures and dollar amounts are illustrative interview inputs. Benchmark the actual model, workload and failure domains. The lab runs a deterministic retrieval and decision policy with a small HTTP model stand-in. It exercises infrastructure and failure behavior without calling a paid model. Cloud account permissions, hosted CI, GPU performance and live Kubernetes deployment are outside the local tests.</p></details>
+<section id="questions"></section><section id="designs" hidden><article><div class="meta">Deployment 1 / 5</div><h2>FastAPI service</h2><div class="scroll"><svg viewBox="0 0 910 166" role="img" aria-label="FastAPI service deployment"><defs><marker id="arr0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52737e"/></marker></defs><rect x="10" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="105" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Web app</text><rect x="242" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="337" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">TLS gateway</text><rect x="474" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="569" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">API replicas</text><rect x="706" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="801" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Model adapter</text><rect x="242" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="337" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Event outbox</text><rect x="474" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="569" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Usage worker</text><path d="M200 34H239" marker-end="url(#arr0)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 34H471" marker-end="url(#arr0)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M664 34H703" marker-end="url(#arr0)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 131H471" marker-end="url(#arr0)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M569 58 V82 H337 V104" marker-end="url(#arr0)" stroke="#52737e" fill="none" stroke-width="2"/></svg></div><details><summary>Mermaid source</summary><pre>flowchart LR
+    A["Web app"]
+    B["TLS gateway"]
+    C["API replicas"]
+    D["Model adapter"]
+    E["Event outbox"]
+    F["Usage worker"]
+    A --&gt; B --&gt; C --&gt; D
+    C --&gt; E --&gt; F</pre></details><h3>Request and data flow</h3><p>An authenticated client posts a question to a versioned route. The gateway validates the access token and request size. A stateless FastAPI replica resolves tenant access, checks the token budget and calls an approved model adapter through a pooled HTTP client. Commit terminal usage events to an outbox for independent accounting.</p><h3>Capacity exercise</h3><p>At 80 requests/s with 2.5 seconds mean duration, expect about 200 in flight in steady state. If tests show 40 safe concurrent requests per pod, five busy pods are the minimum. Seven allow two unavailable pods at that load. Size upstream provider quota separately.</p><h3>Cloud placement and alternatives</h3><p>On AWS, use a managed load balancer before ECS Fargate for a small stateless service or EKS for mixed CPU and GPU workloads. Put replicas in private subnets and use a scoped workload role for Bedrock. The local model service is an HTTP contract fixture.</p><div class="drill"><h3>Failure drill</h3>Force the model to return an error. Expect a bounded 503 from the question route while the process health check remains responsive. Cancel a long request during rollout and verify that requests drain within the termination budget.</div><p><b>Lab files</b> · api.py · Dockerfile · compose.yaml · k8s/lab.yaml</p><div class="docs"><a href="https://docs.docker.com/build/building/best-practices/">Docker builds</a> <a href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">Kubernetes probes</a> <a href="https://fastapi.tiangolo.com/deployment/docker/">FastAPI containers</a> <a href="https://docs.github.com/en/actions/concepts/security/openid-connect">GitHub Actions OIDC</a></div></article><article><div class="meta">Deployment 2 / 5</div><h2>Retrieval-augmented generation</h2><div class="scroll"><svg viewBox="0 0 910 166" role="img" aria-label="Retrieval-augmented generation deployment"><defs><marker id="arr1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52737e"/></marker></defs><rect x="10" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="105" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Employee</text><rect x="242" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="337" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Policy gateway</text><rect x="474" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="569" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Hybrid retriever</text><rect x="706" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="801" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Grounded answer</text><rect x="242" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="337" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Ingestion queue</text><rect x="474" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="569" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Index builder</text><path d="M200 34H239" marker-end="url(#arr1)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 34H471" marker-end="url(#arr1)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M664 34H703" marker-end="url(#arr1)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 131H471" marker-end="url(#arr1)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M569 107 V61" marker-end="url(#arr1)" stroke="#52737e" fill="none" stroke-width="2"/></svg></div><details><summary>Mermaid source</summary><pre>flowchart LR
+    A["Employee"]
+    B["Policy gateway"]
+    C["Hybrid retriever"]
+    D["Grounded answer"]
+    E["Ingestion queue"]
+    F["Index builder"]
+    A --&gt; B --&gt; C --&gt; D
+    E --&gt; F --&gt; C</pre></details><h3>Request and data flow</h3><p>Use a separate write path from object storage through scan, parse, chunk and embedding workers to a versioned index. A read request carries verified tenant and group scope. Apply permissions in retrieval, recheck source revisions and include only authorized evidence in generation. Return source IDs or abstain on weak evidence.</p><h3>Capacity exercise</h3><p>At 15 uploads/s and 20 chunks per upload, the indexer must absorb 300 chunks/s. Six workers at 50 chunks/s leave no headroom. Nine at 70% utilization supply 315 chunks/s. Reserve a priority lane for deletes and permission revocations.</p><h3>Cloud placement and alternatives</h3><p>On Azure, combine Blob Storage, a queue, containerized index workers, Azure AI Search and a Microsoft Foundry model deployment. Use separate managed identities for ingestion and querying. On AWS, S3, SQS, OpenSearch and Bedrock fill comparable roles with different filtering and quota semantics.</p><div class="drill"><h3>Failure drill</h3>Invalidate one document while keeping a cached result. Ensure the gateway checks its current ACL before any model call or citation display. If the index is stale, suppress the passage and investigate consumer lag and tombstone propagation.</div><p><b>Lab files</b> · api.py · model.py · terraform/main.tf</p><div class="docs"><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes Deployments</a> <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html">S3 versioning</a> <a href="https://registry.terraform.io/providers/hashicorp/aws/6.20.0/docs/resources/sqs_queue">Terraform AWS SQS resource</a> <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Microsoft Foundry</a></div></article><article><div class="meta">Deployment 3 / 5</div><h2>MCP server</h2><div class="scroll"><svg viewBox="0 0 910 166" role="img" aria-label="MCP server deployment"><defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52737e"/></marker></defs><rect x="10" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="105" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Host client</text><rect x="242" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="337" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Protected ingress</text><rect x="474" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="569" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">MCP server</text><rect x="706" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="801" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Tool adapter</text><rect x="242" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="337" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Approval queue</text><rect x="474" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="569" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Receipt ledger</text><path d="M200 34H239" marker-end="url(#arr2)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 34H471" marker-end="url(#arr2)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M664 34H703" marker-end="url(#arr2)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 131H471" marker-end="url(#arr2)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M569 58 V82 H337 V104" marker-end="url(#arr2)" stroke="#52737e" fill="none" stroke-width="2"/></svg></div><details><summary>Mermaid source</summary><pre>flowchart LR
+    A["Host client"]
+    B["Protected ingress"]
+    C["MCP server"]
+    D["Tool adapter"]
+    E["Approval queue"]
+    F["Receipt ledger"]
+    A --&gt; B --&gt; C --&gt; D
+    C --&gt; E --&gt; F</pre></details><h3>Request and data flow</h3><p>The host manages an MCP client. The client initializes a connection, negotiates capabilities and discovers tools. A remote server verifies each protected request, validates arguments and delegates a scoped read. A business approval and receipt path is required for sensitive writes. That path is an application choice. The included container runs a local read-only stdio server.</p><h3>Capacity exercise</h3><p>A vendor allows 600 reads/minute. At 30 incoming calls/s with half targeting that vendor, demand is 15/s against 10/s sustained. Over 120 seconds an unbounded queue accumulates 600 calls. Use bounded admission, deadlines and a vendor-specific limiter.</p><h3>Cloud placement and alternatives</h3><p>Deploy a remote Streamable HTTP implementation behind an ingress that supports the negotiated MCP transport. Validate authorized origins and tokens for the MCP resource. Keep downstream credentials separate. If the chosen protocol and SDK retain session state, provide compatible routing and recovery. A stdio container instead communicates via the parent process with no exposed web port.</p><div class="drill"><h3>Failure drill</h3>Change a tool definition in staging and confirm the host requires review. Simulate an ambiguous downstream write and reconcile by business operation ID. Neither a JSON-RPC request ID nor a session identifier proves authorization or guarantees deduplication.</div><p><b>Lab files</b> · mcp_service.py · Dockerfile.mcp</p><div class="docs"><a href="https://modelcontextprotocol.io/specification/latest/basic/transports">MCP transports</a> <a href="https://modelcontextprotocol.io/specification/latest/basic/authorization">MCP authorization</a> <a href="https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/">Gateway API</a></div></article><article><div class="meta">Deployment 4 / 5</div><h2>Durable AI agent</h2><div class="scroll"><svg viewBox="0 0 910 166" role="img" aria-label="Durable AI agent deployment"><defs><marker id="arr3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52737e"/></marker></defs><rect x="10" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="105" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">User task</text><rect x="242" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="337" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Run controller</text><rect x="474" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="569" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">State store</text><rect x="706" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="801" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Approval desk</text><rect x="242" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="337" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Work queue</text><rect x="474" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="569" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Agent workers</text><path d="M200 34H239" marker-end="url(#arr3)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 34H471" marker-end="url(#arr3)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M664 34H703" marker-end="url(#arr3)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 131H471" marker-end="url(#arr3)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M569 58 V82 H337 V104" marker-end="url(#arr3)" stroke="#52737e" fill="none" stroke-width="2"/></svg></div><details><summary>Mermaid source</summary><pre>flowchart LR
+    A["User task"]
+    B["Run controller"]
+    C["State store"]
+    D["Approval desk"]
+    E["Work queue"]
+    F["Agent workers"]
+    A --&gt; B --&gt; C --&gt; D
+    C --&gt; E --&gt; F</pre></details><h3>Request and data flow</h3><p>Persist a task, owner, budget and outbox event before returning an operation ID. Workers retrieve evidence, select a bounded action, recheck permissions, persist a receipt and acknowledge the queue. Suspend sensitive operations for independent approval. Store long waits in durable state instead of keeping processes active.</p><h3>Capacity exercise</h3><p>At 12 tasks/s with four activities each and two seconds per activity, expect 96 busy activity slots. Targeting 75% utilization requires 128 slots. Limit global attempts across descendants. A model quota or connector limit may cap useful parallelism first.</p><h3>Cloud placement and alternatives</h3><p>On Google Cloud use Cloud Run for intake, Pub/Sub for delivery and a durable database for run state. Use authenticated push delivery or a suitable continuously running worker for pull loops. On Kubernetes the lab uses Redis Streams with a single consumer group and a deterministic read-only decision policy.</p><div class="drill"><h3>Failure drill</h3>Stop a worker after delivery and before acknowledgment. Another worker must reclaim the pending entry after the idle threshold. Verify one stored result per logical job. For external effects add a downstream idempotency key and reconciliation. A Redis transaction cannot make an external API call atomic.</div><p><b>Lab files</b> · worker.py · api.py · compose.yaml · k8s/lab.yaml</p><div class="docs"><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS transactional outbox</a> <a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis eviction</a> <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS retries and jitter</a> <a href="https://cloud.google.com/vertex-ai/docs/predictions/get-online-predictions">Vertex AI online inference</a></div></article><article><div class="meta">Deployment 5 / 5</div><h2>GPU model inference</h2><div class="scroll"><svg viewBox="0 0 910 166" role="img" aria-label="GPU model inference deployment"><defs><marker id="arr4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52737e"/></marker></defs><rect x="10" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="105" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Chat clients</text><rect x="242" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="337" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Quota gate</text><rect x="474" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="569" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">Model router</text><rect x="706" y="10" rx="9" width="190" height="48" fill="#13374c"/><text x="801" y="39" text-anchor="middle" fill="white" font-family="system-ui" font-size="15" font-weight="600">GPU replicas</text><rect x="242" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="337" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Batch queue</text><rect x="474" y="107" rx="9" width="190" height="48" fill="#d9f4e7"/><text x="569" y="136" text-anchor="middle" fill="#10413c" font-family="system-ui" font-size="15" font-weight="600">Capacity planner</text><path d="M200 34H239" marker-end="url(#arr4)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 34H471" marker-end="url(#arr4)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M664 34H703" marker-end="url(#arr4)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M432 131H471" marker-end="url(#arr4)" stroke="#52737e" fill="none" stroke-width="2"/><path d="M569 107 V61" marker-end="url(#arr4)" stroke="#52737e" fill="none" stroke-width="2"/></svg></div><details><summary>Mermaid source</summary><pre>flowchart LR
+    A["Chat clients"]
+    B["Quota gate"]
+    C["Model router"]
+    D["GPU replicas"]
+    E["Batch queue"]
+    F["Capacity planner"]
+    A --&gt; B --&gt; C --&gt; D
+    E --&gt; F --&gt; C</pre></details><h3>Request and data flow</h3><p>Validate model entitlement and token limits at the gateway. Route to a warm compatible revision. The serving engine handles prefill, active sequence batching and decoding. Export queue delay and cache pressure. Use a separate batch priority and track request cancellation until memory is released.</p><h3>Capacity exercise</h3><p>At 50 requests/s with 180 tokens generated per request, demand is 9,000 decode tokens/s. At 1,500 measured tokens/s per replica and 75% target utilization, eight replicas meet demand before redundancy. Check simultaneous prefill and KV capacity. For three equal zones deploy four per zone to retain eight after a zone loss.</p><h3>Cloud placement and alternatives</h3><p>Use GPU-enabled EKS, AKS or GKE nodes with a compatible device plugin, a reviewed vLLM image and pre-staged weights. A managed endpoint reduces fleet management. Select by measured quality, tail latency, memory fit and cost at realistic utilization.</p><div class="drill"><h3>Failure drill</h3>Remove a warm replica in staging. Watch first-token delay, queue age and KV allocation while the replacement loads. If warm-up exceeds the burst duration, retain headroom and reject excess requests early. Verify cache separation by model and adapter revision.</div><p><b>Lab files</b> · k8s/gpu-template.yaml · model.py</p><div class="docs"><a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/">GPU scheduling</a> <a href="https://docs.vllm.ai/en/stable/deployment/docker/">vLLM serving</a> <a href="https://docs.vllm.ai/en/latest/design/metrics/">vLLM metrics</a> <a href="https://github.com/NVIDIA/k8s-device-plugin">NVIDIA device plugin</a></div></article></section>
+<section id="lab" hidden><article><h2>Deployment lab</h2><p>The runbook and all examples are embedded below. Extract the ZIP to run them from the cloud_lab directory.</p><select id="source" aria-label="Choose a file"><option>README.md</option><option>.dockerignore</option><option>Dockerfile</option><option>Dockerfile.mcp</option><option>api.py</option><option>ci/verify.yml</option><option>compose.yaml</option><option>k8s/gpu-template.yaml</option><option>k8s/lab.yaml</option><option>mcp_service.py</option><option>model.py</option><option>requirements.txt</option><option>smoke.py</option><option>terraform/main.tf</option><option>worker.py</option></select><pre id="code"></pre></article></section></main><footer><a href="#top">Back to top ↑</a></footer>
+<script>
+const bank=[
+ {
+  "id": 1,
+  "name": "Docker",
+  "qa": [
+   [
+    "Why separate application code, dependencies and model weights?",
+    "Dependencies change less often than code. Copy a lock file first and build wheels in a separate stage. Keep large weights in an immutable artifact store or a prewarmed volume so code releases do not redistribute the model. A bundled model can simplify an offline appliance at the cost of larger rollouts."
+   ],
+   [
+    "How would you package FastAPI for Kubernetes?",
+    "Use a minimal supported base, a numeric non-root user, an exec-form command and one server process per pod as a starting point. Build once and promote the tested digest. Verify that imports, temporary files and shutdown work with a read-only root filesystem."
+   ],
+   [
+    "The image works locally but starts slowly on every new node. What do you measure?",
+    "Split scheduling, image transfer, unpacking, weight download, deserialization and warm-up. Compare image digests and node cache hits. Pre-pull heavy layers or stage weights on local disks only after measuring which stage dominates."
+   ],
+   [
+    "Can a small final image still leak build credentials?",
+    "Yes. Credentials may survive in build logs, intermediate layers or exported caches. Use build secret mounts, a narrow build context and short-lived registry identities. Inspect the build history and rotate any exposed credential."
+   ]
+  ],
+  "refs": [
+   1,
+   31
+  ]
+ },
+ {
+  "id": 2,
+  "name": "Kubernetes",
+  "qa": [
+   [
+    "What changes when a model server runs under a Deployment?",
+    "A Deployment reconciles replicas through ReplicaSets. The scheduler places pods using resource requests and constraints. A Service gives stable discovery over ready endpoints. In-memory sessions and GPU caches disappear when a pod is replaced."
+   ],
+   [
+    "How would you design startup, readiness and liveness probes?",
+    "Startup protects slow initialization. Readiness decides whether new traffic should arrive. Liveness checks whether restarting the process is useful. A dependency outage should rarely trigger liveness failures on every replica. Use a bounded warm-up request before declaring a model ready."
+   ],
+   [
+    "A new GPU pod stays Pending. Where do you start?",
+    "Read scheduling events with kubectl describe pod. Compare requested GPU resource names with node allocatable values, then inspect taints, affinity, quota, zone-bound volumes and device plugin health. If scheduled but waiting, inspect image and volume events instead."
+   ],
+   [
+    "Why can a rollout stall with one GPU per replica?",
+    "A surge pod needs a spare GPU. If maxUnavailable is zero and no spare exists, the old pods keep all devices. Add temporary capacity or deliberately drain a replica after checking the remaining service budget."
+   ]
+  ],
+  "refs": [
+   2,
+   33
+  ]
+ },
+ {
+  "id": 3,
+  "name": "Container orchestration",
+  "qa": [
+   [
+    "Which controller fits an API, a nightly embedding rebuild and a node-local exporter?",
+    "Use a Deployment for replaceable API replicas, a CronJob creating Jobs for scheduled finite work and a DaemonSet for the node exporter. Use a StatefulSet only when stable per-replica identity or storage matters. It does not implement database replication by itself."
+   ],
+   [
+    "How would you publish a new embedding index safely?",
+    "Build into a versioned shadow index, partition work by stable document ranges and keep a completion manifest. Verify counts, deletion replay and retrieval quality. Atomically switch the serving alias and retain the previous encoder and index together."
+   ],
+   [
+    "Why did a completed batch run twice?",
+    "A controller retry or overlapping schedule can repeat work after a lost completion signal. Inspect job UIDs and partition receipts. Use an immutable input revision and a unique partition key. A concurrency policy alone cannot prevent all duplicate effects."
+   ],
+   [
+    "Would you run a durable agent as a long-lived container per user?",
+    "Usually I would persist run state and dispatch bounded activities to pooled workers. This releases resources during approval waits. A dedicated sandbox is justified for strong isolation or stateful execution, with explicit lifetime and cleanup limits."
+   ]
+  ],
+  "refs": [
+   3,
+   8
+  ]
+ },
+ {
+  "id": 4,
+  "name": "Microservices",
+  "qa": [
+   [
+    "Where should you split a RAG application?",
+    "Separate ingestion, online retrieval and generation when they have distinct scaling, release or trust requirements. Keep related request logic together until a split provides measurable benefit. Each boundary adds serialization, latency and another failure mode."
+   ],
+   [
+    "How do you publish an indexing event after a database update?",
+    "Commit the source revision and an outbox record in one database transaction. A relay publishes the event, and the consumer deduplicates by tenant, document and revision. Mark publication only after broker acknowledgment and tolerate relay retries."
+   ],
+   [
+    "Retrieval succeeds but the end-to-end request times out. What do you inspect?",
+    "Trace queue wait, DNS and connection setup, reranking, model prefill and response transfer. Look for serial fan-out and nested retries. Propagate one absolute deadline and skip optional work when remaining time is insufficient."
+   ],
+   [
+    "Four mandatory services each achieve 99.9% availability. What is the theoretical combined value?",
+    "With independent failures and no fallback, 0.999 to the fourth power is about 99.60%. Correlated outages change that estimate. Remove nonessential dependencies from the request path and validate the full user journey."
+   ]
+  ],
+  "refs": [
+   4
+  ]
+ },
+ {
+  "id": 5,
+  "name": "API gateways",
+  "qa": [
+   [
+    "What belongs at an AI gateway and what stays in the application?",
+    "The gateway terminates TLS, checks token audience and scope, enforces payload limits, routes versions and applies coarse quotas. The application checks object access, current policy and action semantics. A valid gateway token alone cannot authorize every document."
+   ],
+   [
+    "How would you expose a streaming route?",
+    "Define a host and path through a Gateway and HTTPRoute on a compatible controller. Configure upstream timeouts and response buffering for that implementation. Emit sequenced events and propagate cancellation. Compare time to first byte at the gateway and upstream."
+   ],
+   [
+    "Users receive the entire answer at once. Why?",
+    "Compare direct and proxied stream timing using a synthetic request. Inspect proxy buffering, compression, CDN behavior and client line handling. Change only the affected route and test slow clients and disconnects before rollout."
+   ],
+   [
+    "Why use a separate policy for the MCP endpoint?",
+    "Long-lived transport, discovery and sensitive tool calls have different costs. Apply authenticated request limits and body bounds at the edge. Let the MCP server validate the intended resource and each operation. Do not rely on a session identifier for authentication."
+   ]
+  ],
+  "refs": [
+   5,
+   29,
+   30
+  ]
+ },
+ {
+  "id": 6,
+  "name": "Load balancing",
+  "qa": [
+   [
+    "Why can round-robin overload one inference server?",
+    "Request counts ignore prompt length, output length, KV cache pressure and batching. A backend with two long requests can have more work than one with ten short requests. Compare queue delay and outstanding token estimates before routing."
+   ],
+   [
+    "How do you balance cache affinity and queue depth?",
+    "Route within the approved model and tenant pool. Prefer a replica with a matching prefix only while its predicted wait remains below the saved prefill time. Fall back to a less loaded replica and measure tail latency with and without affinity."
+   ],
+   [
+    "One pod handles most traffic behind a Kubernetes Service. Why?",
+    "Long-lived HTTP connections can concentrate many requests on one backend. Inspect per-pod connections, HTTP/2 multiplexing and client connection pools. Evaluate request-aware L7 balancing or multiple upstream connections without interrupting active streams."
+   ],
+   [
+    "What happens to a 90-second stream during rollout?",
+    "Stop new admissions, allow endpoint changes to propagate and drain active work within the termination window. Support reconnect and event replay where possible. If generation cannot resume, expose an interrupted state and prevent duplicate charges."
+   ]
+  ],
+  "refs": [
+   6,
+   5
+  ]
+ },
+ {
+  "id": 7,
+  "name": "Horizontal and vertical scaling",
+  "qa": [
+   [
+    "When should you scale up before scaling out?",
+    "Scale up when a single working set cannot fit or an individual request needs more memory. Scale out when independent requests saturate an otherwise healthy replica. Tensor parallelism can span devices for a large model but adds communication overhead."
+   ],
+   [
+    "How do you size a pool for 240 requests/s if each replica sustains 30/s?",
+    "At a 70% target each replica contributes 21/s. Round 240 divided by 21 up to 12 replicas. Validate latency under the actual request mix and add separate failure capacity. This estimate assumes no shared bottleneck."
+   ],
+   [
+    "The HPA keeps adding pods but throughput is flat. What next?",
+    "Inspect downstream model quotas, database pool limits, queue partition count and pending pods. A saturated shared service can make extra frontends amplify retries. Bound admission and scale the limiting stage first."
+   ],
+   [
+    "Can vertical and horizontal autoscalers coexist?",
+    "They can if their control signals do not fight. CPU utilization is relative to requests, so a vertical change affects the HPA denominator. Start with recommendations for resource sizes and use an independent queue or throughput signal for replicas."
+   ]
+  ],
+  "refs": [
+   7
+  ]
+ },
+ {
+  "id": 8,
+  "name": "GPU infrastructure",
+  "qa": [
+   [
+    "What has to exist before a pod can use an NVIDIA GPU?",
+    "The node needs compatible hardware, drivers, container runtime support and a device plugin exposing schedulable resources. Request the advertised resource, check labels and tolerations and verify the framework can actually run a small inference in the container."
+   ],
+   [
+    "How much memory does a 7B model need at two bytes per weight?",
+    "About 14 decimal GB for weights alone, roughly 13 GiB. Add KV cache, runtime workspaces, allocator overhead and temporary buffers. At 512 MiB of KV per sequence, 16 active sequences add 8 GiB before other overhead."
+   ],
+   [
+    "The scheduler assigned a GPU, but the model fails during warm-up. What do you inspect?",
+    "Check device visibility, driver and runtime compatibility, the first failing kernel, peak allocated memory, maximum context and batch settings. Compare a tiny health inference with the full warm-up and change one variable at a time."
+   ],
+   [
+    "How would you share accelerators among small workloads?",
+    "Compare dedicated GPUs, hardware partitioning where supported and time-sharing. Hardware partitions impose fixed resource shapes. Time-sharing can raise utilization but offers weaker isolation. Validate tail latency, memory pressure and security requirements before pooling tenants."
+   ]
+  ],
+  "refs": [
+   8,
+   36
+  ]
+ },
+ {
+  "id": 9,
+  "name": "CPU versus GPU inference",
+  "qa": [
+   [
+    "When is CPU inference a rational choice?",
+    "Small classifiers, low-rate embedding jobs, edge workloads and short quantized models may meet targets on CPU. GPUs benefit dense parallel work and batching. Choose on measured latency, accepted throughput, memory fit and total cost including idle time."
+   ],
+   [
+    "What is a fair CPU versus GPU benchmark?",
+    "Freeze model quality criteria, precision, tokenizer, prompt distribution and output lengths. Warm both systems, sweep concurrency and record p50, p95, throughput and successful tasks per dollar. Show cold starts separately. Verify operator placement when using execution providers."
+   ],
+   [
+    "Why is a GPU slower for batch size one?",
+    "Kernel launches, transfers and CPU tokenization may dominate a small graph. Inspect a timeline for host gaps, unsupported operations falling back to CPU and repeated memory copies. Test batching only within the user latency budget."
+   ],
+   [
+    "A CPU host costs $0.60/h at 10 requests/s and a GPU $3/h at 100/s. Which is cheaper?",
+    "At full useful throughput the costs per million are about $16.67 and $8.33. At a steady 5/s on dedicated hosts, costs become $33.33 and $166.67. The GPU wins the saturated test but loses at low utilization."
+   ]
+  ],
+  "refs": [
+   9
+  ]
+ },
+ {
+  "id": 10,
+  "name": "Model serving",
+  "qa": [
+   [
+    "What happens between receiving a prompt and returning the final token?",
+    "A frontend validates and tokenizes input. Admission reserves capacity, prefill computes the initial attention state and the scheduler interleaves decoding across active sequences. Tokens stream back until a stop condition. Release cached blocks and record actual usage on every terminal path."
+   ],
+   [
+    "How do you separate online and batch serving?",
+    "Run latency-sensitive requests through bounded queues and warm replicas. Send offline jobs to a different pool or explicitly preemptible lane. Use a job manifest with resumable item IDs. Reserve minimum interactive capacity even when batch backlog is large."
+   ],
+   [
+    "Time to first token rises while token streaming speed remains stable. Why?",
+    "Separate queue waiting from uncached prefill. Look at input lengths, prefix reuse, admission pressure and cache exhaustion. Replay the same arrival trace with different prompt buckets and chunked prefill before purchasing more GPUs."
+   ],
+   [
+    "How do you roll back an adapter release?",
+    "Resolve requests to a manifest containing base revision, tokenizer, chat template, adapter and runtime. Canary the full combination, isolate prefix caches by revision and drain the candidate on regression. Verify the actual served revision in traces."
+   ]
+  ],
+  "refs": [
+   10,
+   32
+  ]
+ },
+ {
+  "id": 11,
+  "name": "AWS Bedrock",
+  "qa": [
+   [
+    "When would you select Amazon Bedrock over a custom endpoint?",
+    "Choose managed foundation model access when a supported model meets quality, residency and throughput requirements and you want less infrastructure work. Prefer a custom SageMaker AI endpoint when you need control of model artifacts, runtime behavior or GPU topology."
+   ],
+   [
+    "How would you integrate a multi-turn support bot?",
+    "Use a workload role with least-privilege inference permissions. Call Converse or ConverseStream for supported models through the Bedrock Runtime SDK. Send the authorized conversation context, set output bounds and map provider events into your own client contract. Persist conversation state in the application."
+   ],
+   [
+    "Bedrock throttles at a modest request rate. What do you check?",
+    "Group throttles by model, region and inference profile. Compare both request rate and token demand with applicable quotas. Inspect retries that magnify bursts. Use bounded jittered backoff and token-aware admission. Confirm any fallback is approved for that data class."
+   ],
+   [
+    "Can cross-region inference be enabled as a transparent reliability fix?",
+    "Review every possible destination in the selected profile against residency and organization policy. Check regional permissions, latency and model availability. If the destination set is unsuitable, retain an approved regional path and shed excess load."
+   ]
+  ],
+  "refs": [
+   11,
+   35
+  ]
+ },
+ {
+  "id": 12,
+  "name": "AWS SageMaker",
+  "qa": [
+   [
+    "Which SageMaker AI inference option fits each workload?",
+    "Real-time endpoints suit sustained low-latency requests. Asynchronous inference suits queued large or slow jobs. Batch Transform fits datasets without a live endpoint. Evaluate serverless inference for compatible intermittent workloads after checking model size, hardware and cold-start constraints."
+   ],
+   [
+    "How do you deploy a custom model container?",
+    "Publish a reviewed image to ECR and versioned artifacts to S3. Configure the execution role, model, endpoint configuration and endpoint. For a standard custom inference container implement the expected health and invocation routes. Test artifact loading and response serialization before traffic shifting."
+   ],
+   [
+    "An endpoint reports successful deployment but produces invalid answers. Why?",
+    "Infrastructure health does not verify prompt templates or model quality. Compare the model artifact, tokenizer, preprocessing code and request content type against a golden request. Route traffic back to the previous variant while investigating semantic regression."
+   ],
+   [
+    "How would you choose between Bedrock and SageMaker for a private fine-tune?",
+    "Check whether the model and customization workflow are supported in the required region. Compare data handling, export requirements, endpoint utilization and responsibility for updates. Choose custom serving when the required weights or kernels cannot be accommodated through the managed model API."
+   ]
+  ],
+  "refs": [
+   12
+  ]
+ },
+ {
+  "id": 13,
+  "name": "Azure AI Foundry",
+  "qa": [
+   [
+    "How would you explain Azure AI Foundry to a platform team?",
+    "Microsoft documentation uses Microsoft Foundry for the newer platform. Map the actual resource and project type before selecting an SDK. The platform supports managing model access, projects and evaluation. Applications still own user authorization and data policy."
+   ],
+   [
+    "How would you deploy an enterprise assistant on Azure?",
+    "Use a scoped managed identity from the workload to the approved model deployment. Keep documents in Blob Storage, retrieve authorized evidence from Azure AI Search and emit redacted telemetry to Azure Monitor. Choose private connectivity where required and verify DNS from the workload network."
+   ],
+   [
+    "The application works with a developer login but fails in AKS. What do you inspect?",
+    "Confirm which workload identity is selected, its federation binding, token audience, data-plane role and assignment scope. Compare the actual project or deployment endpoint with configuration. Separate 403 authorization failures from DNS or private network failures."
+   ],
+   [
+    "How would you shift traffic between deployments without changing every client?",
+    "Use an application model alias mapped to approved deployment names and endpoints. Test version-specific schemas, filters, quotas and streaming events. Canary by stable tenant cohort, then roll back the alias if safety or latency degrades."
+   ]
+  ],
+  "refs": [
+   13
+  ]
+ },
+ {
+  "id": 14,
+  "name": "Google Vertex AI",
+  "qa": [
+   [
+    "What is the difference between a publisher model call and a custom endpoint?",
+    "A managed publisher model uses the supported generation interface and model identifier. A custom trained model is deployed to an endpoint with a serving contract. Match the SDK, region and payload to that contract. Google documentation also uses newer Gemini platform names for former Vertex AI offerings."
+   ],
+   [
+    "Design an event-driven document enrichment deployment on Google Cloud.",
+    "Write immutable inputs to Cloud Storage. Publish object-version events through Pub/Sub. A Cloud Run worker validates the event, checks a processing ledger, calls the approved model and stores the versioned result. Acknowledge only after durable completion or handoff."
+   ],
+   [
+    "A custom endpoint accepts HTTP requests but returns invalid prediction errors. What do you compare?",
+    "Check the deployed model ID, location, content type, expected instances shape and preprocess schema. Test one minimal approved example. Distinguish an endpoint predict request from a publisher-model content generation call and inspect sanitized container logs."
+   ],
+   [
+    "How would you reduce cold starts without hiding cost?",
+    "Measure worker startup and model endpoint startup separately. Use minimum warm instances on the limiting tier when supported, stagger rollout warm-up and compare standby spend with the business cost of missed latency targets."
+   ]
+  ],
+  "refs": [
+   14,
+   38
+  ]
+ },
+ {
+  "id": 15,
+  "name": "Object storage",
+  "qa": [
+   [
+    "Why keep source documents in object storage and metadata in a database?",
+    "Large immutable blobs are inexpensive to retain and distribute through object storage. A relational catalog supports authorization, provenance and atomic pointers to approved revisions. Use immutable object versions so the indexer reads exactly what was reviewed."
+   ],
+   [
+    "How do you ingest a large upload without proxying bytes through FastAPI?",
+    "Authorize the user, reserve an object key and issue a short-lived upload grant with enforced constraints. After upload verify ownership, size, checksum and actual type. Scan in quarantine before publishing a versioned processing event."
+   ],
+   [
+    "A deleted document still appears in answers. Which systems need repair?",
+    "Trace the current catalog revision, object versions, derived chunks, cache entries, chat history and search snapshots. Apply an authoritative denial immediately, then remove eligible derived copies. In versioned storage a delete marker alone does not erase previous versions."
+   ],
+   [
+    "A corpus contains two million 5 MB files and retains three full revisions. How much storage is that?",
+    "Thirty decimal TB for the objects before replication, OCR, embeddings and backups. Estimate actual version churn and retrieval fees before choosing archival tiers. Keep critical restore inputs within the recovery time target."
+   ]
+  ],
+  "refs": [
+   15
+  ]
+ },
+ {
+  "id": 16,
+  "name": "Redis",
+  "qa": [
+   [
+    "Where does Redis belong in an AI platform?",
+    "Use it for low-latency cache entries, atomic counters and short-lived coordination. Streams can distribute work with consumer groups. Do not assume an evictable response cache provides the durability required for a financial ledger or agent approvals."
+   ],
+   [
+    "What belongs in a RAG cache key?",
+    "Include tenant, principal or entitlement fingerprint, authorization epoch, normalized query, index revision, encoder, model and prompt version. Use a protected opaque key for sensitive inputs. Reauthorize current sources on a hit and expire entries on revocation."
+   ],
+   [
+    "Why did a cache outage cause a provider outage?",
+    "A miss storm overwhelmed the model tier. Compare misses, evictions, provider concurrency and retry volume. Coalesce identical work within an authorization boundary, jitter expiration and limit concurrent rebuilds. Serve stale data only when freshness and permission rules allow it."
+   ],
+   [
+    "How does a worker recover abandoned Redis Stream items?",
+    "Inspect the pending entries list, reclaim entries past a safe idle threshold and deduplicate by logical job ID. Acknowledge after durable work. Choose the threshold above normal execution time or renew ownership. The lab deletes acknowledged entries only because it uses one consumer group."
+   ]
+  ],
+  "refs": [
+   16
+  ]
+ },
+ {
+  "id": 17,
+  "name": "Kafka",
+  "qa": [
+   [
+    "When would you choose Kafka for AI workloads?",
+    "Choose a retained partitioned log for document changes, usage attribution or feedback that multiple independent consumers must replay. A work queue is usually simpler for one job that one worker should complete. Ordering is local to a partition."
+   ],
+   [
+    "What partition key preserves document updates?",
+    "Use a stable tenant and document identifier so revisions for one document reach the same partition. Include a monotonic source revision because late producers can still publish older edits. Reject stale writes at the index boundary."
+   ],
+   [
+    "Consumer lag rises after scaling from 12 workers to 24. Why?",
+    "If the group has only 12 assigned partitions, extra consumers may remain idle. Inspect partition skew, rebalances, downstream bulk-write latency and per-record processing time. Increasing partitions changes key placement, so plan replay and ordering carefully."
+   ],
+   [
+    "Does Kafka exactly-once processing guarantee a single vector database update?",
+    "No. Broker transactions can coordinate Kafka records and offsets within their supported scope. An external vector database needs deterministic point IDs and a revision check or a separate effects ledger. Simulate a crash after upsert and before offset commit."
+   ]
+  ],
+  "refs": [
+   17
+  ]
+ },
+ {
+  "id": 18,
+  "name": "RabbitMQ",
+  "qa": [
+   [
+    "How do acknowledgments and publisher confirms differ?",
+    "Publisher confirms report the broker’s handling of a publish. Consumer acknowledgments signal completion of delivered work. A publisher confirm does not prove a consumer finished or that an unroutable message reached the intended queue. Monitor returns and bindings."
+   ],
+   [
+    "How would you configure a reliable OCR queue?",
+    "Use a durable queue with appropriate replication, persistent messages, publisher confirms and unroutable-message handling. Set bounded prefetch based on page memory. Acknowledge only after storing the result and route exhausted attempts to a reviewed dead-letter path."
+   ],
+   [
+    "Why are workers idle while messages appear stuck?",
+    "Distinguish ready from unacknowledged messages. High prefetch may park many jobs on a slow consumer. Check blocked connections, acknowledgment timing, consumer health and page-size skew. Lower prefetch and isolate long documents."
+   ],
+   [
+    "How do you avoid endless redelivery of bad input?",
+    "Classify permanent parse errors separately from transient service failures. Record attempt count, delay eligible retries and send exhausted jobs to quarantine with a reason. Replay only after fixing the cause and verifying idempotency."
+   ]
+  ],
+  "refs": [
+   18
+  ]
+ },
+ {
+  "id": 19,
+  "name": "CI/CD",
+  "qa": [
+   [
+    "What must an AI release identify beyond an image digest?",
+    "Record model, tokenizer, prompt revision, tool schemas, embedding encoder, index snapshot, evaluation dataset, policy configuration and feature flags. A rollback must restore compatible artifacts together. Verify resolved versions in live telemetry."
+   ],
+   [
+    "Design a release pipeline for a retrieval assistant.",
+    "Run unit, schema, authorization and integration tests. Evaluate retrieval and generation on fixed slices. Build and scan the immutable image, deploy a canary and compare latency, citation support and spend. Promote only with adequate sample size and a tested rollback path."
+   ],
+   [
+    "The deployment is green but users receive worse answers. What failed?",
+    "Infrastructure gates checked availability only. Compare model and source revisions, retrieval recall and groundedness against control traffic. Freeze expansion, restore the last compatible release and add the failed examples to a controlled regression suite."
+   ],
+   [
+    "How do you roll back after changing embedding dimensions?",
+    "Keep old and new indexes separate. Backfill, replay source edits and shadow the new retriever with its matching encoder. Switch an atomic alias for the full pair. Retain the previous pipeline until rollback risk is accepted."
+   ]
+  ],
+  "refs": [
+   19,
+   3
+  ]
+ },
+ {
+  "id": 20,
+  "name": "GitHub Actions",
+  "qa": [
+   [
+    "How should a build authenticate to a cloud deployment target?",
+    "Prefer OIDC federation and short-lived credentials. Restrict the cloud trust policy to the correct repository, environment, ref and audience. Give only the deployment job permission to request an identity token. Keep untrusted pull requests outside privileged jobs."
+   ],
+   [
+    "What does a useful container smoke test include?",
+    "Build the actual image, start disposable dependencies, wait for readiness and exercise a valid request, invalid input, retrieval miss and asynchronous completion. Stop the isolated stack even if an assertion fails. The included workflow uses this pattern without cloud credentials."
+   ],
+   [
+    "A workflow passes locally but fails in CI before serving traffic. What do you inspect?",
+    "Compare runner architecture, build context, ignored files, image tag resolution, dependency versions and readiness output. Verify the job runs from the intended directory. Reproduce from a clean checkout and preserve sanitized logs."
+   ],
+   [
+    "How do you reduce risk from third-party actions?",
+    "Pin reviewed actions to full commit hashes, minimize token permissions and automate reviewed updates. Separate artifact production from privileged promotion. Do not run untrusted contribution code with deployment credentials or production network access."
+   ]
+  ],
+  "refs": [
+   20,
+   34
+  ]
+ },
+ {
+  "id": 21,
+  "name": "Terraform",
+  "qa": [
+   [
+    "What should Terraform own for a production RAG platform?",
+    "Manage stable infrastructure such as networks, clusters, identities, queues, buckets and alert policies. Keep high-frequency document records and runtime jobs out of Terraform state. Separate state by environment and ownership to limit the impact of changes."
+   ],
+   [
+    "How would you structure a safe change workflow?",
+    "Format and validate, initialize approved providers, generate a reviewed plan in the correct workspace and apply that saved plan with narrowly scoped identity. Encrypt remote state, enable supported locking and keep plans in restricted storage. Commit provider lock selections."
+   ],
+   [
+    "A plan wants to replace a production vector index. What do you do?",
+    "Stop before apply. Identify the replacement-triggering field, provider version and resource address changes. Use a moved block for a true address refactor. For unavoidable replacement create a parallel index, backfill, compare retrieval and switch only after validation."
+   ],
+   [
+    "Does sensitive = true prevent a secret entering state?",
+    "It primarily controls display. Sensitive values can still exist in plans and state. Prefer secret references or supported ephemeral and write-only patterns, restrict state access and rotate anything exposed. Inspect provider-specific persistence behavior."
+   ]
+  ],
+  "refs": [
+   21,
+   37
+  ]
+ },
+ {
+  "id": 22,
+  "name": "Secrets management",
+  "qa": [
+   [
+    "Why is a Kubernetes Secret insufficient by itself?",
+    "Base64 represents bytes and offers no confidentiality. Protect API and datastore access, configure encryption at rest and restrict who can create pods that mount a secret. Prefer short-lived workload identities and scoped external secret stores where available."
+   ],
+   [
+    "How do you rotate a provider key without an outage?",
+    "Introduce a second credential, roll or refresh a small worker cohort and verify successful requests by secret version. Move remaining clients, check old-key usage and revoke the old value. For confirmed compromise prioritize containment even if availability suffers."
+   ],
+   [
+    "Workers still use the old token after a secret update. What happened?",
+    "Environment variables are read at process startup. Projected volumes update differently and subPath mounts do not receive automatic updates. Check application credential caching, file watching and client reuse. Trigger a controlled restart if hot reload is unsupported."
+   ],
+   [
+    "How do you keep secrets out of LLM traces?",
+    "Keep credential resolution inside the trusted connector. Log an operation ID and error code instead of raw headers, tool arguments or exceptions. Test provider and retry paths with a synthetic marker and inspect exported spans and dead letters."
+   ]
+  ],
+  "refs": [
+   22
+  ]
+ },
+ {
+  "id": 23,
+  "name": "Cloud monitoring",
+  "qa": [
+   [
+    "Which signals reveal whether a generative application is healthy?",
+    "Combine request outcomes, queue age, first-token and inter-token delay, resource saturation, cost per successful task and sampled quality signals. Distinguish transport success from useful completion. A stream can return HTTP 200 and still terminate early."
+   ],
+   [
+    "How would you instrument a RAG request across services?",
+    "Create spans for gateway, policy evaluation, retrieval, reranking, model queue, prefill and response completion. Propagate trace context through queues. Record bounded model and release identifiers and keep raw prompts, PII and high-cardinality user identifiers out of metrics."
+   ],
+   [
+    "Daily averages look healthy while enterprise users report outages. Why?",
+    "Break down tail distributions and errors by region, service tier and model. Inspect time windows around reported incidents and compare client-side and server-side timing. A low-volume group can disappear in global averages. Use per-tier objectives and synthetic probes."
+   ],
+   [
+    "A 99.9% success objective sees 2% failures during a short incident. What is the burn rate?",
+    "The allowed failure fraction is 0.1%. Two percent divided by 0.1% gives a 20× burn rate for that window. Confirm the eligible denominator and use paired short and long windows to avoid paging on tiny samples."
+   ]
+  ],
+  "refs": [
+   23
+  ]
+ },
+ {
+  "id": 24,
+  "name": "Distributed systems",
+  "qa": [
+   [
+    "Why is a timed-out tool call an ambiguous outcome?",
+    "The request may have failed before delivery or succeeded before the response was lost. Distinguish accepted intent from confirmed completion. Persist an operation ID and use downstream receipts or status lookup before deciding whether to retry."
+   ],
+   [
+    "How do you process a task idempotently across crashes?",
+    "Validate a stable business key and a request fingerprint, claim the task transactionally and store a terminal result. Use the same key at an idempotent downstream service. On recovery reconcile any pending effect before returning a stored result or retrying."
+   ],
+   [
+    "Three layers retry three times each. What is the worst-case attempt count?",
+    "If each layer allows three retries after its initial attempt, there are four attempts per layer and up to 64 downstream attempts. With three total attempts per layer the answer is 27. Assign one retry owner and propagate deadlines."
+   ],
+   [
+    "How do you protect an index from a worker that resumes after losing its lease?",
+    "Use a monotonically increasing fencing token or source revision accepted conditionally by the write target. A stale worker can still run after its lease expires. The storage layer must reject its old write even if the worker thinks it owns the task."
+   ]
+  ],
+  "refs": [
+   24,
+   4
+  ]
+ },
+ {
+  "id": 25,
+  "name": "High availability",
+  "qa": [
+   [
+    "How would you survive a zone failure for a model service?",
+    "Spread replicas, routing, state and dependencies across zones. Provision enough warm capacity to serve the target after losing the largest zone. Test actual failover, including model artifact access, regional provider quotas and shared identity services."
+   ],
+   [
+    "If 14 replicas must survive one failure across three equal zones, how many do you deploy?",
+    "Seven per zone leaves 14 after losing any one zone, for 21 total. This assumes equal throughput and supported routing. Include maintenance overlap, spare GPU availability and surge time if the service cannot tolerate degraded capacity."
+   ],
+   [
+    "Why did a PodDisruptionBudget fail to prevent an outage?",
+    "A PDB limits supported voluntary evictions. It cannot keep a failed machine alive, and workload rollout behavior also depends on the controller update strategy. Verify topology placement, replicas, maxUnavailable and whether the operation used the eviction API."
+   ],
+   [
+    "Does multi-region always improve availability?",
+    "Only when traffic can fail over to authorized, sufficiently provisioned regions with usable state. Replication lag, split ownership and shared control planes add risk. Compare added failure modes and cost with a tested multi-zone design."
+   ]
+  ],
+  "refs": [
+   25,
+   33
+  ]
+ },
+ {
+  "id": 26,
+  "name": "Disaster recovery",
+  "qa": [
+   [
+    "What do RTO and RPO mean for a RAG platform?",
+    "Recovery time objective is the target time to restore a defined service. Recovery point objective is tolerable data loss expressed in time. Original documents, action receipts and rebuildable indexes can have different targets. Set them per user journey."
+   ],
+   [
+    "What would you back up besides vectors?",
+    "Protect originals, source ACLs and tombstones, metadata, chunking and embedding versions, model artifacts, manifests, queue offsets, audit evidence and the key recovery path. Keep infrastructure definitions and restoration instructions accessible outside the failed environment."
+   ],
+   [
+    "A restored index answers questions using revoked files. What recovery step was missed?",
+    "The snapshot predates a permission change. Keep serving disabled until current access rules and deletion logs have replayed. Test formerly authorized identities, verify revision watermarks and enable a restricted fallback only if it enforces present policy."
+   ],
+   [
+    "Can six million chunks be rebuilt within a two-hour RTO at 500 chunks/s?",
+    "The rebuild alone takes 12,000 seconds or 200 minutes. At least 834 chunks/s would be needed with no overhead. Reserve time for infrastructure and validation, or use periodic verified snapshots plus incremental replay."
+   ]
+  ],
+  "refs": [
+   26
+  ]
+ },
+ {
+  "id": 27,
+  "name": "Autoscaling",
+  "qa": [
+   [
+    "Which metric should drive an AI worker autoscaler?",
+    "Use a signal tied to the limiting resource. GPU serving may need queue delay and waiting tokens. Document workers benefit from oldest job age and weighted backlog. CPU utilization can work for CPU-bound parsing but misses many I/O-bound bottlenecks."
+   ],
+   [
+    "How would you configure HPA for a FastAPI service?",
+    "Define realistic CPU requests, set min and max replicas and supply a functioning metrics API. Add a stabilization window to avoid rapid scale-down. For request concurrency or queue metrics install an appropriate adapter and test the metric semantics before production."
+   ],
+   [
+    "Pods scale out but miss a five-minute burst. Why?",
+    "Measure metric delay, controller reconciliation, node provisioning, image pull and model warm-up. A seven-minute cold start cannot catch a five-minute burst. Keep warm capacity or pre-scale predictable events and reject excess with a clear retry policy."
+   ],
+   [
+    "Six replicas average 90% CPU against a 60% target. What count does the basic HPA formula suggest?",
+    "Ceiling of 6 × 90 / 60 is 9 replicas. Real behavior also depends on missing metrics, readiness, tolerance, stabilization and configured limits. Node autoscaling must supply enough schedulable capacity."
+   ]
+  ],
+  "refs": [
+   27,
+   7
+  ]
+ },
+ {
+  "id": 28,
+  "name": "Cost optimization",
+  "qa": [
+   [
+    "What unit of cost should an AI product optimize?",
+    "Start with cost per successful, policy-compliant outcome. Include input and output tokens, GPU standby, retrieval, storage, networking, failed retries and human review. A cheaper model that causes more escalations can increase total cost."
+   ],
+   [
+    "How would you compare a hosted API to a dedicated GPU pool?",
+    "Benchmark identical quality and latency constraints. Divide fixed pool cost by the difference between hosted per-request cost and self-hosted variable cost. Then check that the implied traffic fits peak capacity and the redundancy requirement. Include on-call and maintenance cost."
+   ],
+   [
+    "A release cut input tokens by 30% but spend increased. Why?",
+    "Break cost down by model route, generated tokens, repeated calls, cache misses, compute idle time and fallback usage. Compare total billed attempts per successful task. Check whether a shorter context reduced accuracy and triggered retries or longer responses."
+   ],
+   [
+    "At $6,000 monthly fixed cost, $0.001 variable cost and $0.004 hosted cost per task, where is break-even?",
+    "At two million comparable tasks per month, both options cost $8,000. Below that volume the hosted option is cheaper under these assumptions. Above it, verify the existing fleet can absorb demand without another capacity step."
+   ]
+  ],
+  "refs": [
+   28
+  ]
+ }
+];
+const files={"README.md":"# Cloud engineering deployment lab\n\nRun commands from cloud_lab after extraction. Docker Desktop or Docker Engine with Compose v2 or newer is required. Initial builds download base images and Python packages. No model key or cloud account is needed for the local lab. The API is deliberately limited to localhost and synthetic data. Use a disposable test environment. No authentication is implemented in the lab.\n\n## 1. Start the FastAPI, retrieval, inference and worker stack\n\n```sh\ndocker compose config --quiet\ndocker compose build api\ndocker compose up --wait --no-build --wait-timeout 90\ndocker compose exec -T api python smoke.py\ndocker compose ps\n```\n\nOpen http://127.0.0.1:18080/docs or use the following PowerShell examples.\n\n```powershell\n$base = 'http://127.0.0.1:18080'\nInvoke-RestMethod -Uri \"$base/ask\" -Method Post -ContentType application/json -Body '{\"question\":\"receipt\"}'\n$run = Invoke-RestMethod -Uri \"$base/jobs\" -Method Post -ContentType application/json -Body '{\"question\":\"delivery\"}'\nInvoke-RestMethod -Uri \"$base/jobs/$($run.job)\"\n```\n\nThe retrieval route returns source p1 and “Refunds require a receipt.” A finished worker job returns “Delivery takes three days.” Retry the status request if it is still pending. The two-document lexical search, deterministic decision policy and extractive HTTP model are local fixtures. To connect vLLM, implement an adapter that converts evidence to a supported model chat template and maps the provider response to the API contract. Simply changing MODEL_URL will not match the vLLM route or schema.\n\n## 2. Exercise failure and recovery\n\n```sh\ndocker compose stop model\ndocker compose exec -T api python -c \"import httpx; c=httpx.Client(base_url='http://api:8000'); print(c.get('/live').status_code,c.post('/ask',json={'question':'delivery'}).status_code)\"\ndocker compose up -d --wait --no-build model\ndocker compose exec -T api python smoke.py\ndocker compose down\n```\n\nExpect 200 and 503 while the model is stopped. The job API can still function because the demo worker uses a local tool. Readiness indicates initialization of the API process and local corpus. A shared provider failure should not restart every API replica. Monitor route-level success separately. Compose uses disposable Redis data. The optional down --volumes flag removes this project's data. Use it only for a disposable stack.\n\n## 3. MCP server\n\n```sh\ndocker build -f Dockerfile.mcp -t cloud-interview-mcp:demo .\ndocker run --rm --network none cloud-interview-mcp:demo python mcp_service.py --check\n```\n\nExpect “MCP tool passed”. The test uses a real Python MCP client with in-process transport. To launch the read-only server via stdio in a compatible host, use the following process definition inside the host's server configuration. Keep stdin attached without a pseudo-terminal.\n\n```json\n{\"command\":\"docker\",\"args\":[\"run\",\"--rm\",\"-i\",\"--network\",\"none\",\"cloud-interview-mcp:demo\"]}\n```\n\n## 4. Disposable Kubernetes lab\n\nUse only an isolated local test cluster. Confirm the active context first. The cluster must see cloud-interview-api:demo on its nodes. With kind, run the load command after building the image. On other clusters load the image through the appropriate mechanism or replace the image field with a registry digest. kubectl needs namespace permissions. The HPA also needs the resource metrics API.\n\n```sh\nkubectl config current-context\nkind load docker-image cloud-interview-api:demo\nkubectl create namespace cloud-interview\nkubectl -n cloud-interview apply -f k8s/lab.yaml\nkubectl -n cloud-interview rollout status deployment/api\nkubectl -n cloud-interview get pods,services,hpa,pdb\nkubectl -n cloud-interview exec deployment/api -- python smoke.py\nkubectl -n cloud-interview port-forward service/api 18080:8000\n```\n\nStop port forwarding before cleanup. Only in your disposable lab namespace, use `kubectl -n cloud-interview delete -f k8s/lab.yaml` to remove the listed lab resources. The temporary Redis Deployment uses emptyDir and deliberately disables persistence. Production needs authenticated storage, recovery, tenant-aware authorization, quotas, deduplication, dead-letter handling and network isolation. A single consumer group in worker.py deletes completed stream entries. Other consumer groups would require a different retention policy.\n\n## 5. GPU inference template\n\nk8s/gpu-template.yaml is separate. Select a compatible, approved vLLM image and pin the tested digest. Provide a GPU node, drivers, matching runtime and device plugin. Supply an approved-model-weights PVC containing a compatible model and tokenizer at the root. Adjust memory, context, GPU count and security context for the chosen model. Recreate avoids needing an extra GPU but interrupts this single-replica demo. Use multiple warm replicas and surge capacity for production. The internal endpoint requires an authenticated policy layer before exposure.\n\n```sh\nkubectl -n cloud-interview apply --dry-run=server -f k8s/gpu-template.yaml\n```\n\n## 6. CI and infrastructure\n\nTo use ci/verify.yml, make cloud_lab the repository root and copy the workflow to .github/workflows/verify.yml. If the lab is a subdirectory, set defaults.run.working-directory accordingly. Review and update the pinned checkout action, pin base image digests and lock transitive dependencies before promotion. The example tests containers without granting deployment permissions.\n\nterraform/main.tf demonstrates an encrypted AWS SQS ingestion queue and dead-letter queue. It is a separate alternative to the lab's Redis worker and requires an SQS consumer. Its 180-second visibility timeout assumes work completes sooner or ownership is renewed. Keep plans and state in access-controlled storage. These commands install providers and validate configuration without applying changes.\n\n```sh\nterraform -chdir=terraform fmt -check\nterraform -chdir=terraform init -backend=false\nterraform -chdir=terraform validate\n```\n\n## 7. First-response checklist\n\n| Observation | First check | Safe response |\n|---|---|---|\n| Pending GPU pod | kubectl describe pod and allocatable devices | Resolve placement or capacity before changing probes |\n| Failing rollout | kubectl rollout status and previous container logs | Pause expansion and examine the new revision |\n| Queue backlog | Pending entries, oldest age and actual throughput | Protect intake and scale the bottleneck within downstream quota |\n| Slow generation | Queue wait, prefill, token gaps and current input lengths | Bound admission and compare against a fixed replay |\n| Stale answers | Source revision, index watermark and ACL epoch | Suppress revoked evidence immediately and replay changes |\n| Rising spend | Attempts per successful task and billed token mix | Bound retries and compare per-route cost and quality |\n","k8s/gpu-template.yaml":"apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: inference\nspec:\n  replicas: 1\n  strategy:\n    type: Recreate\n  selector:\n    matchLabels: {app: inference}\n  template:\n    metadata:\n      labels: {app: inference}\n    spec:\n      automountServiceAccountToken: false\n      terminationGracePeriodSeconds: 120\n      containers:\n        - name: vllm\n          image: vllm/vllm-openai:REPLACE_WITH_TESTED_TAG\n          args: [\"--model\", \"/weights\", \"--served-model-name\", \"demo\", \"--max-model-len\", \"2048\"]\n          ports:\n            - containerPort: 8000\n          resources:\n            requests: {cpu: \"2\", memory: 8Gi, nvidia.com/gpu: \"1\"}\n            limits: {memory: 16Gi, nvidia.com/gpu: \"1\"}\n          securityContext:\n            allowPrivilegeEscalation: false\n            capabilities: {drop: [\"ALL\"]}\n          volumeMounts:\n            - {name: weights, mountPath: /weights, readOnly: true}\n            - {name: shm, mountPath: /dev/shm}\n          startupProbe:\n            httpGet: {path: /health, port: 8000}\n            periodSeconds: 10\n            failureThreshold: 90\n          readinessProbe:\n            httpGet: {path: /health, port: 8000}\n            periodSeconds: 5\n      volumes:\n        - name: weights\n          persistentVolumeClaim:\n            claimName: approved-model-weights\n        - name: shm\n          emptyDir: {medium: Memory, sizeLimit: 2Gi}\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: inference\nspec:\n  selector: {app: inference}\n  ports:\n    - {port: 8000, targetPort: 8000}","Dockerfile.mcp":"FROM python:3.13-slim\nENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1\nWORKDIR /app\nRUN python -m pip install --no-cache-dir mcp==2.4.1\nCOPY mcp_service.py ./\nUSER 10001:10001\nCMD [\"python\",\"mcp_service.py\"]","model.py":"\"\"\"Deterministic extractive stand-in for the model tier. No learned weights.\"\"\"\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass Request(BaseModel):\n    evidence: str = Field(max_length=500)\n\n@app.get(\"/health\")\ndef health():\n    return {\"ok\": True}\n\n@app.post(\"/generate\")\ndef generate(body: Request):\n    return {\"answer\": body.evidence or \"Insufficient evidence.\"}","smoke.py":"import time\nimport httpx\n\nwith httpx.Client(base_url=\"http://api:8000\", timeout=5, trust_env=False) as c:\n    assert c.get(\"/ready\").json()[\"ready\"]\n    assert c.post(\"/ask\",json={\"question\":\"receipt\"}).json()[\"source\"]==\"p1\"\n    assert c.post(\"/ask\",json={\"question\":\"unknown\"}).json()[\"source\"] is None\n    assert c.post(\"/ask\",json={\"question\":\"\"}).status_code==422\n    j = c.post(\"/jobs\",json={\"question\":\"delivery\"}).raise_for_status().json()[\"job\"]\n    for _ in range(40):\n        row = c.get(\"/jobs/\"+j).raise_for_status().json()\n        if row[\"state\"]==\"done\":\n            break\n        time.sleep(0.25)\n    assert row.get(\"result\")==\"Delivery takes three days.\", row\n    print(\"API, retrieval, model, validation, queue and worker passed\")","Dockerfile":"FROM python:3.13-slim AS build\nWORKDIR /build\nCOPY requirements.txt .\nRUN python -m pip wheel --no-cache-dir -w /wheels -r requirements.txt\n\nFROM python:3.13-slim\nENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1\nWORKDIR /app\nCOPY requirements.txt .\nRUN --mount=type=bind,from=build,source=/wheels,target=/wheels python -m pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt\nCOPY api.py worker.py model.py smoke.py ./\nUSER 10001:10001\nEXPOSE 8000\nCMD [\"uvicorn\",\"api:app\",\"--host\",\"0.0.0.0\",\"--port\",\"8000\",\"--timeout-graceful-shutdown\",\"20\"]","terraform/main.tf":"terraform {\n  required_version = \">= 1.6.0\"\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 6.20\"\n    }\n  }\n}\n\nvariable \"region\" {\n  type = string\n}\n\nvariable \"prefix\" {\n  type    = string\n  default = \"interview-demo\"\n}\n\nprovider \"aws\" {\n  region = var.region\n}\n\nresource \"aws_sqs_queue\" \"failed\" {\n  name                      = \"${var.prefix}-failed\"\n  message_retention_seconds = 1209600\n  sqs_managed_sse_enabled   = true\n}\n\nresource \"aws_sqs_queue\" \"ingestion\" {\n  name                       = \"${var.prefix}-ingestion\"\n  visibility_timeout_seconds = 180\n  receive_wait_time_seconds  = 20\n  message_retention_seconds  = 345600\n  sqs_managed_sse_enabled    = true\n  redrive_policy = jsonencode({\n    deadLetterTargetArn = aws_sqs_queue.failed.arn\n    maxReceiveCount     = 5\n  })\n}\n\noutput \"ingestion_url\" {\n  value = aws_sqs_queue.ingestion.url\n}","api.py":"\"\"\"Single-tenant localhost lab. No user authentication. Do not expose publicly.\"\"\"\nimport os\nimport re\nfrom uuid import uuid4\nfrom contextlib import asynccontextmanager\nimport httpx\nfrom redis.asyncio import Redis\nfrom redis.exceptions import RedisError\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\nDOCS = {\"p1\":\"Refunds require a receipt.\", \"p2\":\"Delivery takes three days.\"}\n\ndef retrieve(question):\n    terms = set(re.findall(r\"[a-z]+\", question.lower()))\n    hits = [(len(terms.intersection(re.findall(r\"[a-z]+\", text.lower()))), key)\n            for key, text in DOCS.items()]\n    score, key = max(hits)\n    return key if score else None\n\n@asynccontextmanager\nasync def lifespan(app):\n    async with Redis.from_url(os.getenv(\"REDIS_URL\",\"redis://redis:6379\"),\n                              decode_responses=True, socket_timeout=2,\n                              socket_connect_timeout=2) as store, httpx.AsyncClient(\n            base_url=os.getenv(\"MODEL_URL\",\"http://model:8000\"), timeout=3,\n            trust_env=False) as model:\n        app.state.store, app.state.model = store, model\n        yield\n\napp = FastAPI(lifespan=lifespan)\n\nclass Question(BaseModel):\n    question: str = Field(min_length=1, max_length=400)\n\n@app.get(\"/live\")\ndef live():\n    return {\"live\": True}\n\n@app.get(\"/ready\")\ndef ready():\n    return {\"ready\": bool(DOCS)}\n\n@app.post(\"/ask\")\nasync def ask(body: Question):\n    source = retrieve(body.question)\n    try:\n        result = await app.state.model.post(\"/generate\", json={\"evidence\":DOCS.get(source,\"\")})\n        result.raise_for_status()\n        return {\"source\":source, \"answer\":result.json()[\"answer\"]}\n    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:\n        raise HTTPException(503, \"model unavailable\") from exc\n\n@app.post(\"/jobs\", status_code=202)\nasync def enqueue(body: Question):\n    job = uuid4().hex\n    try:\n        await app.state.store.xadd(\"jobs\", {\"job\":job, \"question\":body.question})\n    except RedisError as exc:\n        raise HTTPException(503,\"queue unavailable\") from exc\n    return {\"job\":job}\n\n@app.get(\"/jobs/{job}\")\nasync def poll(job: str):\n    try:\n        result = await app.state.store.get(\"result:\"+job)\n    except RedisError as exc:\n        raise HTTPException(503,\"queue unavailable\") from exc\n    return {\"state\":\"done\",\"result\":result} if result else {\"state\":\"pending-or-unknown\"}","compose.yaml":"x-runtime: &runtime\n  image: cloud-interview-api:demo\n  read_only: true\n  cap_drop: [ALL]\n  security_opt: [\"no-new-privileges:true\"]\n  tmpfs: [/tmp]\nservices:\n  api:\n    \u003c\u003c: *runtime\n    build: .\n    ports: [\"127.0.0.1:18080:8000\"]\n    depends_on:\n      model: {condition: service_healthy}\n      redis: {condition: service_healthy}\n    healthcheck:\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request as u; u.urlopen('http://localhost:8000/ready')\"]\n      interval: 3s\n      timeout: 2s\n      retries: 15\n  model:\n    \u003c\u003c: *runtime\n    command: [\"uvicorn\",\"model:app\",\"--host\",\"0.0.0.0\",\"--port\",\"8000\"]\n    healthcheck:\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request as u; u.urlopen('http://localhost:8000/health')\"]\n      interval: 3s\n      timeout: 2s\n      retries: 15\n  worker:\n    \u003c\u003c: *runtime\n    command: [\"python\",\"worker.py\"]\n    depends_on:\n      redis: {condition: service_healthy}\n    restart: on-failure\n  redis:\n    image: redis:7-alpine\n    command: [\"redis-server\",\"--appendonly\",\"yes\"]\n    healthcheck:\n      test: [\"CMD\",\"redis-cli\",\"ping\"]\n      interval: 3s\n      timeout: 2s\n      retries: 10","k8s/lab.yaml":"apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n    spec:\n      automountServiceAccountToken: false\n      terminationGracePeriodSeconds: 35\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 10001\n        runAsGroup: 10001\n        fsGroup: 10001\n        seccompProfile:\n          type: RuntimeDefault\n      containers:\n      - name: api\n        image: cloud-interview-api:demo\n        imagePullPolicy: IfNotPresent\n        ports:\n        - containerPort: 8000\n        resources:\n          requests:\n            cpu: 100m\n            memory: 128Mi\n          limits:\n            cpu: '1'\n            memory: 384Mi\n        securityContext:\n          allowPrivilegeEscalation: false\n          readOnlyRootFilesystem: true\n          capabilities:\n            drop:\n            - ALL\n        volumeMounts:\n        - name: tmp\n          mountPath: /tmp\n        startupProbe:\n          httpGet:\n            path: /ready\n            port: 8000\n          periodSeconds: 5\n          timeoutSeconds: 2\n          failureThreshold: 24\n        readinessProbe:\n          httpGet:\n            path: /ready\n            port: 8000\n          periodSeconds: 5\n          timeoutSeconds: 2\n          failureThreshold: 3\n        livenessProbe:\n          httpGet:\n            path: /live\n            port: 8000\n          periodSeconds: 5\n          timeoutSeconds: 2\n          failureThreshold: 3\n      volumes:\n      - name: tmp\n        emptyDir: {}\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: api\nspec:\n  selector:\n    app: api\n  ports:\n  - port: 8000\n    targetPort: 8000\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: model\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: model\n  template:\n    metadata:\n      labels:\n        app: model\n    spec:\n      automountServiceAccountToken: false\n      terminationGracePeriodSeconds: 35\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 10001\n        runAsGroup: 10001\n        fsGroup: 10001\n        seccompProfile:\n          type: RuntimeDefault\n      containers:\n      - name: model\n        image: cloud-interview-api:demo\n        imagePullPolicy: IfNotPresent\n        command:\n        - uvicorn\n        - model:app\n        - --host\n        - 0.0.0.0\n        - --port\n        - '8000'\n        ports:\n        - containerPort: 8000\n        resources:\n          requests:\n            cpu: 100m\n            memory: 128Mi\n          limits:\n            cpu: '1'\n            memory: 384Mi\n        securityContext:\n          allowPrivilegeEscalation: false\n          readOnlyRootFilesystem: true\n          capabilities:\n            drop:\n            - ALL\n        volumeMounts:\n        - name: tmp\n          mountPath: /tmp\n        startupProbe:\n          httpGet:\n            path: /health\n            port: 8000\n          periodSeconds: 5\n          timeoutSeconds: 2\n          failureThreshold: 24\n        readinessProbe:\n          httpGet:\n            path: /health\n            port: 8000\n          periodSeconds: 5\n          timeoutSeconds: 2\n          failureThreshold: 3\n        livenessProbe:\n          httpGet:\n            path: /health\n            port: 8000\n          periodSeconds: 5\n          timeoutSeconds: 2\n          failureThreshold: 3\n      volumes:\n      - name: tmp\n        emptyDir: {}\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: model\nspec:\n  selector:\n    app: model\n  ports:\n  - port: 8000\n    targetPort: 8000\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: worker\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: worker\n  template:\n    metadata:\n      labels:\n        app: worker\n    spec:\n      automountServiceAccountToken: false\n      terminationGracePeriodSeconds: 35\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 10001\n        runAsGroup: 10001\n        fsGroup: 10001\n        seccompProfile:\n          type: RuntimeDefault\n      containers:\n      - name: worker\n        image: cloud-interview-api:demo\n        imagePullPolicy: IfNotPresent\n        command:\n        - python\n        - worker.py\n        resources:\n          requests:\n            cpu: 100m\n            memory: 128Mi\n          limits:\n            cpu: '1'\n            memory: 384Mi\n        securityContext:\n          allowPrivilegeEscalation: false\n          readOnlyRootFilesystem: true\n          capabilities:\n            drop:\n            - ALL\n        volumeMounts:\n        - name: tmp\n          mountPath: /tmp\n      volumes:\n      - name: tmp\n        emptyDir: {}\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: redis\nspec:\n  replicas: 1\n  strategy:\n    type: Recreate\n  selector:\n    matchLabels:\n      app: redis\n  template:\n    metadata:\n      labels:\n        app: redis\n    spec:\n      automountServiceAccountToken: false\n      terminationGracePeriodSeconds: 35\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 999\n        runAsGroup: 999\n        fsGroup: 999\n        seccompProfile:\n          type: RuntimeDefault\n      containers:\n      - name: redis\n        image: redis:7-alpine\n        imagePullPolicy: IfNotPresent\n        command:\n        - redis-server\n        - --save\n        - ''\n        - --appendonly\n        - 'no'\n        ports:\n        - containerPort: 6379\n        resources:\n          requests:\n            cpu: 100m\n            memory: 128Mi\n          limits:\n            cpu: '1'\n            memory: 384Mi\n        securityContext:\n          allowPrivilegeEscalation: false\n          readOnlyRootFilesystem: true\n          capabilities:\n            drop:\n            - ALL\n        volumeMounts:\n        - name: tmp\n          mountPath: /tmp\n        - name: data\n          mountPath: /data\n        readinessProbe:\n          tcpSocket:\n            port: 6379\n          periodSeconds: 5\n      volumes:\n      - name: tmp\n        emptyDir: {}\n      - name: data\n        emptyDir: {}\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: redis\nspec:\n  selector:\n    app: redis\n  ports:\n  - port: 6379\n    targetPort: 6379\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: api\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: api\n  minReplicas: 2\n  maxReplicas: 8\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 65\n  behavior:\n    scaleDown:\n      stabilizationWindowSeconds: 300\n---\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: api\nspec:\n  minAvailable: 1\n  selector:\n    matchLabels:\n      app: api","worker.py":"\"\"\"Bounded, read-only agent with deterministic policy and Redis Streams recovery.\"\"\"\nimport os\nfrom socket import gethostname\nfrom redis import Redis\nfrom redis.exceptions import ResponseError\nfrom api import DOCS, retrieve\n\ndef run(question):\n    source = retrieve(question)\n    if not source:\n        return \"review\"\n    return DOCS[source]\n\ndef main():\n    db = Redis.from_url(os.getenv(\"REDIS_URL\",\"redis://redis:6379\"),decode_responses=True)\n    try:\n        db.xgroup_create(\"jobs\",\"workers\",id=\"0\",mkstream=True)\n    except ResponseError as exc:\n        if \"BUSYGROUP\" not in str(exc):\n            raise\n    name = gethostname()\n    cursor = \"0-0\"\n    while True:\n        claimed = db.xautoclaim(\"jobs\",\"workers\",name,60000,cursor,count=5)\n        cursor, tasks = claimed[:2]\n        if not tasks:\n            rows = db.xreadgroup(\"workers\",name,{\"jobs\":\">\"},count=5,block=2000)\n            tasks = rows[0][1] if rows else []\n        for entry, data in tasks:\n            result = run(data[\"question\"])\n            with db.pipeline(transaction=True) as pipe:\n                pipe.set(\"result:\"+data[\"job\"],result,ex=3600,nx=True)\n                pipe.xack(\"jobs\",\"workers\",entry)\n                pipe.xdel(\"jobs\",entry)\n                pipe.execute()\n\nif __name__ == \"__main__\":\n    main()","requirements.txt":"fastapi==0.135.2\nuvicorn==0.42.0\nredis==6.4.0\nhttpx==0.28.1","ci/verify.yml":"name: Cloud interview lab\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n  smoke:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          persist-credentials: false\n      - run: docker compose config --quiet\n      - run: docker compose build api\n      - run: docker compose up --wait --wait-timeout 90 --no-build\n      - run: docker compose exec -T api python smoke.py\n      - run: docker build -f Dockerfile.mcp -t interview-mcp:test .\n      - run: docker run --rm --network none interview-mcp:test python mcp_service.py --check\n      - if: always()\n        run: docker compose down --volumes",".dockerignore":"*\n!requirements.txt\n!api.py\n!worker.py\n!model.py\n!smoke.py\n!mcp_service.py","mcp_service.py":"import asyncio\nimport sys\nfrom mcp import Client\nfrom mcp.server import MCPServer\n\nserver = MCPServer(\"cloud-lab\")\n\n@server.tool()\ndef health_target(service: str) -> str:\n    \"\"\"Return the documented readiness endpoint for a demo service.\"\"\"\n    return {\"api\":\"/ready\", \"model\":\"/health\"}.get(service, \"unknown\")\n\nasync def check():\n    async with Client(server) as client:\n        result = await client.call_tool(\"health_target\", {\"service\":\"api\"})\n        assert not result.is_error and \"/ready\" in result.content[0].text\n        print(\"MCP tool passed\")\n\nif __name__ == \"__main__\":\n    if \"--check\" in sys.argv:\n        asyncio.run(check())\n    else:\n        server.run()"};
+const refs=[["Docker builds","https://docs.docker.com/build/building/best-practices/"],["Kubernetes probes","https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"],["Kubernetes Deployments","https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"],["AWS transactional outbox","https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"],["Gateway API","https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/"],["Kubernetes Services","https://kubernetes.io/docs/concepts/services-networking/service/"],["Scaling workloads","https://kubernetes.io/docs/concepts/workloads/autoscaling/"],["GPU scheduling","https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/"],["ONNX Runtime execution providers","https://onnxruntime.ai/docs/execution-providers/"],["vLLM serving","https://docs.vllm.ai/en/stable/deployment/docker/"],["Bedrock Converse","https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"],["SageMaker AI deployment","https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html"],["Microsoft Foundry","https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"],["Vertex AI online inference","https://cloud.google.com/vertex-ai/docs/predictions/get-online-predictions"],["S3 versioning","https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"],["Redis eviction","https://redis.io/docs/latest/develop/reference/eviction/"],["Kafka design","https://kafka.apache.org/41/design/design/"],["RabbitMQ confirms","https://www.rabbitmq.com/docs/confirms"],["Kubernetes rollout","https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/"],["GitHub Actions security","https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions"],["Terraform state","https://developer.hashicorp.com/terraform/language/state/sensitive-data"],["Kubernetes Secrets","https://kubernetes.io/docs/concepts/security/secrets-good-practices/"],["OpenTelemetry","https://opentelemetry.io/docs/concepts/signals/"],["AWS retries and jitter","https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"],["Kubernetes disruptions","https://kubernetes.io/docs/concepts/workloads/pods/disruptions/"],["AWS disaster recovery","https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html"],["Kubernetes HPA","https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"],["FinOps framework","https://www.finops.org/framework/"],["MCP transports","https://modelcontextprotocol.io/specification/latest/basic/transports"],["MCP authorization","https://modelcontextprotocol.io/specification/latest/basic/authorization"],["FastAPI containers","https://fastapi.tiangolo.com/deployment/docker/"],["vLLM metrics","https://docs.vllm.ai/en/latest/design/metrics/"],["Kubernetes topology","https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/"],["GitHub Actions OIDC","https://docs.github.com/en/actions/concepts/security/openid-connect"],["Bedrock cross-region","https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"],["NVIDIA device plugin","https://github.com/NVIDIA/k8s-device-plugin"],["Terraform AWS SQS resource","https://registry.terraform.io/providers/hashicorp/aws/6.20.0/docs/resources/sqs_queue"],["Google Cloud naming changes","https://docs.cloud.google.com/gemini/platform/name-changes"]],types=["Architecture","Implementation","Troubleshooting","Advanced follow-up"];
+const get=id=>document.getElementById(id);
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let show=false;
+function render(){
+ let out='',n=0,term=get('search').value.toLowerCase().trim();
+ for(const r of bank){
+ if(get('topic').value&&Number(get('topic').value)!==r.id)continue;
+ let inside='';
+ r.qa.forEach(([q,a],i)=>{
+ if(get('kind').value&&Number(get('kind').value)!==i+1)return;
+ if(![r.name,q,a].join(' ').toLowerCase().includes(term))return;
+ n++;
+ inside+='<details '+(show?'open':'')+'><summary><span>'+r.id+'.'+(i+1)+' · '+types[i]+'</span><br>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>';
+ });
+ if(inside)out+='<article><h2>'+r.id+'. '+esc(r.name)+'</h2>'+inside+'<div class="docs">'+r.refs.map(i=>'<a href="'+refs[i-1][1]+'">'+refs[i-1][0]+'</a>').join(' ')+'</div></article>';
+ }
+ get('questions').innerHTML=out||'<p>No matches. Try a shorter keyword or reset the filters.</p>';
+ get('count').textContent=n+' / 112';get('toggle').textContent=show?'Hide answers':'Show answers';
+}
+let fields=['search','topic','kind'];
+for(let k of fields)get(k).oninput=render;
+get('toggle').onclick=()=>{show=!show;render()};
+get('clear').onclick=()=>{for(let k of fields)get(k).value='';show=false;render()};
+for(let i=0;i<3;i++)get('t'+i).onclick=()=>{
+ ['questions','designs','lab'].forEach((id,j)=>{get(id).hidden=i!==j;get('t'+j).classList.toggle('active',i===j)});
+ get('bar').hidden=i!==0;
+};
+get('source').onchange=()=>{get('code').textContent=files[get('source').value];get('code').className=get('source').value==='README.md'?'plain':''};
+get('source').onchange();render();
+</script></html>

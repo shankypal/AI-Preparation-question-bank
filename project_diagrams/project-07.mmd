@@ -1,0 +1,12 @@
+flowchart LR
+    A["Supplier feed"]
+    B["Normalizer"]
+    C["Attribute ledger"]
+    D["Merchant review"]
+    E["Enrichment jobs"]
+    F["Claim validator"]
+    G["Search index"]
+    H["Storefront"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    C -->|verified inputs| E

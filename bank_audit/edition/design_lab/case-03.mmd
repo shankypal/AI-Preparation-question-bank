@@ -1,0 +1,12 @@
+flowchart LR
+    A["Tenant app"]
+    B["Identity router"]
+    C["Cell gateway"]
+    D["Scoped search"]
+    E["Upload API"]
+    F["Fair job queue"]
+    G["Cell index"]
+    H["Index audit"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    G -->|scoped data| D

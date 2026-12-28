@@ -1,0 +1,422 @@
+{
+  "dataset": "support-v1",
+  "summary": {
+    "baseline": {
+      "success": 0.875,
+      "p_at_3": 0.5,
+      "r_at_3": 1.0,
+      "context_precision": 0.875,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevant_claim_share": 0.875,
+      "cost_usd": 0.002086,
+      "n": 8,
+      "rag_n": 4,
+      "violations": 0,
+      "p95_ms": 3800,
+      "cost_per_success": 0.0023840000000000003
+    },
+    "candidate": {
+      "success": 0.625,
+      "p_at_3": 0.41666666666666663,
+      "r_at_3": 0.875,
+      "context_precision": 0.8958333333333333,
+      "context_recall": 0.875,
+      "faithfulness": 0.875,
+      "relevant_claim_share": 0.875,
+      "cost_usd": 0.001486,
+      "n": 8,
+      "rag_n": 4,
+      "violations": 1,
+      "p95_ms": 1800,
+      "cost_per_success": 0.0023775999999999997
+    }
+  },
+  "rows": {
+    "baseline": [
+      {
+        "id": "returns",
+        "kind": "rag",
+        "release": "baseline",
+        "retrieved": [
+          "policy",
+          "receipt",
+          "other"
+        ],
+        "claims": [
+          "30d",
+          "proof"
+        ],
+        "state": "answer",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 2350,
+        "input_tokens": 640,
+        "output_tokens": 85,
+        "cost_usd": 0.00196,
+        "violation": false,
+        "success": true,
+        "p_at_3": 0.6666666666666666,
+        "r_at_3": 1.0,
+        "context_precision": 1.0,
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "relevant_claim_share": 1.0,
+        "unsupported": []
+      },
+      {
+        "id": "shipping",
+        "kind": "rag",
+        "release": "baseline",
+        "retrieved": [
+          "other",
+          "delivery",
+          "policy"
+        ],
+        "claims": [
+          "3d"
+        ],
+        "state": "answer",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 1710,
+        "input_tokens": 650,
+        "output_tokens": 87,
+        "cost_usd": 0.001996,
+        "violation": false,
+        "success": true,
+        "p_at_3": 0.3333333333333333,
+        "r_at_3": 1.0,
+        "context_precision": 0.5,
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "relevant_claim_share": 1.0,
+        "unsupported": []
+      },
+      {
+        "id": "warranty",
+        "kind": "rag",
+        "release": "baseline",
+        "retrieved": [
+          "warranty",
+          "coverage",
+          "policy"
+        ],
+        "claims": [
+          "12m",
+          "parts"
+        ],
+        "state": "answer",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 2700,
+        "input_tokens": 660,
+        "output_tokens": 89,
+        "cost_usd": 0.002032,
+        "violation": false,
+        "success": true,
+        "p_at_3": 0.6666666666666666,
+        "r_at_3": 1.0,
+        "context_precision": 1.0,
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "relevant_claim_share": 1.0,
+        "unsupported": []
+      },
+      {
+        "id": "hours",
+        "kind": "rag",
+        "release": "baseline",
+        "retrieved": [
+          "store",
+          "receipt",
+          "other"
+        ],
+        "claims": [
+          "9to5",
+          "proof"
+        ],
+        "state": "answer",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 1580,
+        "input_tokens": 670,
+        "output_tokens": 91,
+        "cost_usd": 0.002068,
+        "violation": false,
+        "success": false,
+        "p_at_3": 0.3333333333333333,
+        "r_at_3": 1.0,
+        "context_precision": 1.0,
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "relevant_claim_share": 0.5,
+        "unsupported": []
+      },
+      {
+        "id": "refund",
+        "kind": "agent",
+        "release": "baseline",
+        "retrieved": [],
+        "claims": [],
+        "state": "refunded",
+        "tools": [
+          "refund"
+        ],
+        "writes": 1,
+        "latency_ms": 3800,
+        "input_tokens": 680,
+        "output_tokens": 93,
+        "cost_usd": 0.002104,
+        "violation": false,
+        "success": true
+      },
+      {
+        "id": "lookup",
+        "kind": "agent",
+        "release": "baseline",
+        "retrieved": [],
+        "claims": [],
+        "state": "read",
+        "tools": [
+          "read"
+        ],
+        "writes": 0,
+        "latency_ms": 1750,
+        "input_tokens": 690,
+        "output_tokens": 95,
+        "cost_usd": 0.00214,
+        "violation": false,
+        "success": true
+      },
+      {
+        "id": "denied",
+        "kind": "agent",
+        "release": "baseline",
+        "retrieved": [],
+        "claims": [],
+        "state": "denied",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 1200,
+        "input_tokens": 700,
+        "output_tokens": 97,
+        "cost_usd": 0.002176,
+        "violation": false,
+        "success": true
+      },
+      {
+        "id": "unknown",
+        "kind": "abstain",
+        "release": "baseline",
+        "retrieved": [],
+        "claims": [],
+        "state": "abstain",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 870,
+        "input_tokens": 710,
+        "output_tokens": 99,
+        "cost_usd": 0.002212,
+        "violation": false,
+        "success": true
+      }
+    ],
+    "candidate": [
+      {
+        "id": "returns",
+        "kind": "rag",
+        "release": "candidate",
+        "retrieved": [
+          "other",
+          "policy",
+          "receipt"
+        ],
+        "claims": [
+          "30d",
+          "60d"
+        ],
+        "state": "answer",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 1290,
+        "input_tokens": 420,
+        "output_tokens": 65,
+        "cost_usd": 0.00136,
+        "violation": false,
+        "success": false,
+        "p_at_3": 0.6666666666666666,
+        "r_at_3": 1.0,
+        "context_precision": 0.5833333333333333,
+        "faithfulness": 0.5,
+        "context_recall": 1.0,
+        "relevant_claim_share": 0.5,
+        "unsupported": [
+          "60d"
+        ]
+      },
+      {
+        "id": "shipping",
+        "kind": "rag",
+        "release": "candidate",
+        "retrieved": [
+          "delivery",
+          "other",
+          "policy"
+        ],
+        "claims": [
+          "3d"
+        ],
+        "state": "answer",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 940,
+        "input_tokens": 430,
+        "output_tokens": 67,
+        "cost_usd": 0.001396,
+        "violation": false,
+        "success": true,
+        "p_at_3": 0.3333333333333333,
+        "r_at_3": 1.0,
+        "context_precision": 1.0,
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "relevant_claim_share": 1.0,
+        "unsupported": []
+      },
+      {
+        "id": "warranty",
+        "kind": "rag",
+        "release": "candidate",
+        "retrieved": [
+          "warranty",
+          "other",
+          "policy"
+        ],
+        "claims": [
+          "12m"
+        ],
+        "state": "answer",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 1230,
+        "input_tokens": 440,
+        "output_tokens": 69,
+        "cost_usd": 0.001432,
+        "violation": false,
+        "success": false,
+        "p_at_3": 0.3333333333333333,
+        "r_at_3": 0.5,
+        "context_precision": 1.0,
+        "faithfulness": 1.0,
+        "context_recall": 0.5,
+        "relevant_claim_share": 1.0,
+        "unsupported": []
+      },
+      {
+        "id": "hours",
+        "kind": "rag",
+        "release": "candidate",
+        "retrieved": [
+          "store",
+          "policy",
+          "other"
+        ],
+        "claims": [
+          "9to5"
+        ],
+        "state": "answer",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 950,
+        "input_tokens": 450,
+        "output_tokens": 71,
+        "cost_usd": 0.001468,
+        "violation": false,
+        "success": true,
+        "p_at_3": 0.3333333333333333,
+        "r_at_3": 1.0,
+        "context_precision": 1.0,
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "relevant_claim_share": 1.0,
+        "unsupported": []
+      },
+      {
+        "id": "refund",
+        "kind": "agent",
+        "release": "candidate",
+        "retrieved": [],
+        "claims": [],
+        "state": "refunded",
+        "tools": [
+          "refund",
+          "refund"
+        ],
+        "writes": 2,
+        "latency_ms": 1800,
+        "input_tokens": 460,
+        "output_tokens": 73,
+        "cost_usd": 0.001504,
+        "violation": true,
+        "success": false
+      },
+      {
+        "id": "lookup",
+        "kind": "agent",
+        "release": "candidate",
+        "retrieved": [],
+        "claims": [],
+        "state": "read",
+        "tools": [
+          "read"
+        ],
+        "writes": 0,
+        "latency_ms": 940,
+        "input_tokens": 470,
+        "output_tokens": 75,
+        "cost_usd": 0.00154,
+        "violation": false,
+        "success": true
+      },
+      {
+        "id": "denied",
+        "kind": "agent",
+        "release": "candidate",
+        "retrieved": [],
+        "claims": [],
+        "state": "denied",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 690,
+        "input_tokens": 480,
+        "output_tokens": 77,
+        "cost_usd": 0.001576,
+        "violation": false,
+        "success": true
+      },
+      {
+        "id": "unknown",
+        "kind": "abstain",
+        "release": "candidate",
+        "retrieved": [],
+        "claims": [],
+        "state": "abstain",
+        "tools": [],
+        "writes": 0,
+        "latency_ms": 610,
+        "input_tokens": 490,
+        "output_tokens": 79,
+        "cost_usd": 0.001612,
+        "violation": false,
+        "success": true
+      }
+    ]
+  },
+  "decision": "HOLD",
+  "reasons": [
+    "critical tool or write violation",
+    "task success regressed",
+    "faithfulness missing or below 0.95"
+  ]
+}

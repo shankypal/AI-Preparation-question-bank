@@ -1,0 +1,8 @@
+/.design-check/
+/.infra-check/
+/.mcp-deps/
+**/node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/

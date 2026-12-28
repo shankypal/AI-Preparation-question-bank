@@ -1,0 +1,12 @@
+flowchart LR
+    A["Upload client"]
+    B["Intake service"]
+    C["Quarantine scan"]
+    D["Page splitter"]
+    E["OCR queue"]
+    F["Field extractor"]
+    G["Rule validator"]
+    H["ERP exporter"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    D -->|page jobs| E

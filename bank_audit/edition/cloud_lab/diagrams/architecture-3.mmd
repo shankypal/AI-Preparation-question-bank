@@ -1,0 +1,9 @@
+flowchart LR
+    A["Host client"]
+    B["Protected ingress"]
+    C["MCP server"]
+    D["Tool adapter"]
+    E["Approval queue"]
+    F["Receipt ledger"]
+    A --> B --> C --> D
+    C --> E --> F

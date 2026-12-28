@@ -1,0 +1,12 @@
+flowchart LR
+    A["Customer chat"]
+    B["Case service"]
+    C["Policy engine"]
+    D["Reply composer"]
+    E["Human desk"]
+    F["Approval queue"]
+    G["Action worker"]
+    H["Order ledger"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    C -->|proposal| E

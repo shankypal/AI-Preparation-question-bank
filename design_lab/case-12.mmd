@@ -1,0 +1,12 @@
+flowchart LR
+    A["API clients"]
+    B["Admission gate"]
+    C["Model router"]
+    D["GPU engine"]
+    E["Batch jobs"]
+    F["Priority queue"]
+    G["Pool scheduler"]
+    H["Capacity monitor"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    G -->|placement| C

@@ -1,0 +1,12 @@
+flowchart LR
+    A["Channel adapters"]
+    B["Ticket intake"]
+    C["Rules engine"]
+    D["Urgent desk"]
+    E["Event queue"]
+    F["AI classifier"]
+    G["Assignment gate"]
+    H["Team inbox"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    C -->|normal lane| E

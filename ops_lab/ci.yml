@@ -1,0 +1,22 @@
+name: LLM evaluation rehearsal
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test controls and simulated rollback
+        working-directory: ops_lab
+        shell: bash
+        run: |
+          set -eu
+          python3 test_ops.py
+          python3 release.py healthy --gate
+          code=0
+          python3 release.py quality --gate || code=$?
+          test "$code" -eq 2

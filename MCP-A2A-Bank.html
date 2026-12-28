@@ -1,0 +1,1341 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MCP and A2A • Interview bank</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#172f43;font:16px/1.6 system-ui}header{background:#10283d;color:white;border-bottom:5px solid #37bc9c;padding:38px 0 28px}header>div,main,nav>div{width:min(1100px,94%);margin:auto}h1{font-size:clamp(32px,4vw,51px);letter-spacing:-.04em;line-height:1.08;margin:14px 0}h2{line-height:1.2;letter-spacing:-.02em;margin:34px 0 10px}small,.meta{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#12655a}header small{color:#82dfc6}summary{font-weight:650;cursor:pointer}header details{color:#d2e3ee;margin-top:10px}header p{max-width:88ch}button,input,select{font:inherit;font-size:14px;border:1px solid #b3c4d0;border-radius:7px;color:inherit;background:white;padding:8px;min-width:0;max-width:100%}input{flex:1 1 180px}select{max-width:min(100%,244px)}button,select{cursor:pointer}button[aria-pressed=true],#toggle{background:#12675e;color:white;border-color:#12675e}nav{background:white;position:sticky;top:0;z-index:2;border-bottom:1px solid #d1dae0;padding:10px 0}nav>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav>div+div{margin-top:10px}output{font-size:14px;font-weight:bold;margin-left:auto}article,.panel{background:white;border:1px solid #dbe2e7;border-radius:12px;margin:12px 0;padding:18px 22px}article summary{font-size:18px;margin-top:6px}article[open],article:has(details[open]){border-left:4px solid #178476}article p,.panel p{max-width:89ch;margin:12px 0 3px}pre{border-radius:8px;padding:18px;background:#112939;color:#ecf6f7;overflow:auto;font-size:14px}a{color:#09685d}main{scroll-margin-top:140px}footer{padding:26px 0 60px}footer a{display:inline-block;margin-right:12px}.diagram{background:#10283d;border-radius:10px;padding:12px}.line{display:grid;grid-template-columns:repeat(3,1fr 26px) 1fr;align-items:stretch;margin:8px 0}.line span,.line i{display:grid;place-items:center;text-align:center;font-weight:600;padding:10px 5px}.line span{background:#e7eff8;border-radius:6px;font-size:14px}.line i{color:#9affdd;font-style:normal}.line span:last-child{background:#a9ecd9}.line span:first-child{background:#ffdfa7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid article{margin:0}.grid h3{margin:5px 0}button:hover,summary:hover{opacity:.8}
+@media(max-width:900px){nav{position:static}main{scroll-margin-top:5px}.grid{grid-template-columns:1fr}.line{grid-template-columns:1fr}.line i{transform:rotate(90deg);padding:0}.line{margin:18px 0}article,.panel{padding:14px}output{margin:0}}@media print{nav,header details{display:none}header{background:white;color:#172f43}.grid{display:block}section[hidden]{display:block}article,.panel{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;color:black}.line i{color:black}}
+</style>
+
+<header><div><small>AI integration engineering · Interview practice</small><h1>MCP and A2A</h1>120 questions · 30 topics · 7 connectors · MCP 2026-07-28 · A2A 1.0.0</div></header>
+<nav><div><button id="questions" aria-pressed="true">Questions</button><button id="architecture" aria-pressed="false">Protocols & deployment</button><button id="comparison" aria-pressed="false">Implementation lab</button><output id="count"></output></div>
+<div id="filters"><input type="search" id="search" placeholder="Search questions and answers" aria-label="Search"><select id="topic" aria-label="Topic"><option value="">All topics</option></select><select id="type" aria-label="Category"><option value="">All categories</option></select><select id="level" aria-label="Difficulty"><option value="">All levels</option></select><button id="toggle">Show answers</button><button id="reset">Reset</button></div></nav>
+<main id="main"><section id="questionsTab"></section><section id="architectureTab" hidden><h2>Revision and responsibility guide</h2><p>Verified against official documentation on 28 December 2026. The baseline is MCP 2026-07-28 and A2A 1.0.0. The legacy MCP comparison uses 2025-11-25. A package version, a server’s own application version and its wire revision are independent.</p><p>Topics 1–25 follow the requested order. Topics 26–30 extend the SDK and A2A material. Each has four interview questions. Practice by naming the governing protocol rule, identifying the SDK behavior you observed and explaining the application decision you own. First-person answers illustrate an approach. Use your own experience in interviews.</p><article><b>Protocol • Current MCP</b><p>The server implements server/discover. The client may call it before other methods. Requests carry their own version and client capabilities. Ordinary results carry resultType complete. An input_required result begins a multi-round exchange. Modern HTTP drops MCP session IDs. A persistent SDK object, connection pool or durable business task may still exist.</p></article><article><b>Protocol • Legacy MCP</b><p>In 2025-11-25 the client sends initialize, evaluates the selected version and capabilities, then sends notifications/initialized. HTTP servers could issue a session ID. Do not combine that lifecycle with modern metadata by accident. Test mixed pairs explicitly. A modern client accepts missing resultType from older servers as complete.</p></article><article><b>Protocol • Notifications and tasks</b><p>Current subscriptions/listen uses an opted-in POST response stream for supported change notifications. Request progress and request-scoped logging stay on the related request stream. The tasks facility moved to the optional io.modelcontextprotocol/tasks extension. Its redesigned operations include tasks/get and tasks/update. Do not infer extension support merely from a server exposing tools. A2A tasks are separate.</p></article><article><b>SDK • Host integration</b><p>Python MCPServer decorators, Client, TypeScript McpServer, serveStdio, Zod and Python return annotations are library choices. The official MCP Inspector helps explore published tools and actual responses. Inspect serialized results and verify revision support for deployed versions. The lab encountered a real difference between two TypeScript stdio entry points.</p></article><article><b>Application • Business policy</b><p>Identity mapping, approval thresholds, data classification, retries, retention, idempotency and tenant separation belong to the application and service owners. For example, the five-message Slack limit is a local decision. MCP does not impose that limit.</p></article><article><b>A2A • Remote delegation</b><p>Select an approved Agent Card interface and compatible binding. The 1.0 HTTP+JSON example sends a message to /message:send. The response can be an immediate message or task. Record task and context IDs, distinguish input-required from authentication-required, and confirm artifact access. Check capability support before using streaming or push delivery.</p></article><h2>Wire example</h2><p>Selected headers and illustrative text result. Credentials and HTTP framing details omitted.</p><pre>POST /mcp HTTP/1.1
+Host: integration.example
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: inventory
+
+{
+  "jsonrpc": "2.0",
+  "id": 41,
+  "method": "tools/call",
+  "params": {
+    "name": "inventory",
+    "arguments": {
+      "sku": "P1"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "lab",
+        "version": "1"
+      }
+    }
+  }
+}
+
+{
+  "jsonrpc": "2.0",
+  "id": 41,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"sku\":\"P1\",\"available\":3}"
+      }
+    ]
+  }
+}</pre>
+<h2>Security architecture and production deployment</h2><article><b>01 • Local workstation</b><pre>Host → MCP client → stdio child → Scoped adapter → Approved system</pre><p>Run one trusted operator per process. Pin executables and dependencies, inherit only necessary credentials, use stderr for diagnostics and protect the local filesystem. The included Python server demonstrates this pattern. The TypeScript fixture validates actual stdio frames.</p></article><article><b>02 • Remote enterprise platform</b><pre>Host → OAuth client → TLS ingress → MCP resource server → Policy engine
+Policy → GitHub / Jira / Slack adapters → Provider-specific credentials
+Policy → Orders / inventory / CRM / documents → Scoped data access
+All stages → Redacted traces + operation ledger → Audit and recovery</pre><p>Configure protected resource metadata and issuer discovery. Validate credentials, Origin and request metadata at the appropriate layers. Use approved outbound destinations, separate secrets per adapter and record authorization decisions. Never send downstream credentials to the model. A production wrapper must derive identity per request instead of sharing the lab environment across users.</p></article><article><b>03 • A2A handoff</b><pre>Local agent → Trusted directory → Approved A2A interface → Remote agent
+Remote agent → Scoped MCP client → Tools → Evidence
+Remote task → Artifact access check → Local verifier → User response</pre><p>For a vendor review, send a case reference and a narrow goal. The remote agent investigates through its own scoped tools. Persist task IDs before waiting on updates. Verify remote outputs and handle late completion after cancellation. When a reviewer must access the source, issue an authorized reference rather than forwarding the remote agent’s tokens.</p></article><article><b>04 • Deployment and recovery</b><pre>Contract tests → Isolated staging → Shadow reads → Canary → Promote or roll back</pre><p>Package separate domain services as non-root workloads with limited egress, bounded queues, secret injection and readiness checks. Preserve streaming and required headers at the proxy. Separate short calls from subscriptions. For 100 calls/s and 0.3 s average active time, expect about 30 concurrent calls. At 10 calls per replica and 70% target load, start with five replicas, plus one for a replica loss. Load-test provider quotas. Gate release on tool success, denied access fixtures, p95, expired grants and cancellation behavior. Rehearse a failed downstream, rollback of catalog and code, and reconciliation of ambiguous writes.</p></article></section>
+<section id="comparisonTab" hidden><h2>Implementation lab</h2><p>Use the ZIP for source files, test fixtures and the Node lockfile. Python uses the official SDK in process. TypeScript uses a real stdio child process. SQLite is temporary. All external HTTP responses are synthetic.</p><details class="panel"><summary>Setup and configuration</summary><pre># Protocol lab • local, read-only integrations
+
+Use synthetic data first. No credentials are bundled. The MCP server is a local, single-operator reference, with seven tools and one static example resource. All tools are advertised even when configuration is missing. Configure only the connections you need and restrict which clients can launch the process. Do not expose this local example as a shared HTTP endpoint.
+
+## Python
+
+In a fresh virtual environment run these commands from protocol_lab. The tested interpreter was Python 3.14.3. Use normal assertions, without -O.
+
+```sh
+python -m pip install -r requirements.txt
+python check.py
+python delegate.py
+```
+
+check.py creates a fresh SQLite file and uses an in-process official MCP client with mocked HTTP endpoints. Expected denials can produce server error logs. Look for all seven PASS lines and the final scope check. delegate.py uses a separate HTTP mock for two A2A response forms. It is a direct HTTP+JSON binding example, not an A2A SDK or a full task manager. It assumes a trusted, preselected interface and the matching bearer scheme.
+
+For a local stdio host configure the absolute virtual-environment Python executable as command and the absolute server.py path as its only argument. Supply the necessary environment through a trusted launcher. To exercise an actual service, provision its restricted credentials and call only a record you have permission to read. Always obtain access tokens outside the model. This lab consumes pre-issued credentials and does not implement interactive login, refresh or a production authorization server.
+
+| Tool and sample arguments | Operator settings | Minimum intended scope |
+|---|---|---|
+| github_issue {"number":1} | GH_OWNER, GH_REPO, GH_TOKEN | Selected repository issue read. Repository name validator permits alphanumerics, underscore, hyphen and ! only. |
+| jira_issue {"key":"QA-1"} | JIRA_CLOUD_ID, JIRA_PROJECT=QA, JIRA_TOKEN | Jira Cloud OAuth access to the selected project and issue fields. Use a bearer token for api.atlassian.com. |
+| slack_recent {} | SLACK_CHANNEL, SLACK_TOKEN | History access for the configured channel and appropriate membership. Returns at most five recent records. |
+| order_status {"order":"A1"} | DB_FILE, TENANT=north | Existing SQLite file with orders(tenant TEXT,id TEXT,status TEXT), unique per tenant and ID. Opened read-only. |
+| inventory {"sku":"P1"} | STOCK_ORIGIN, STOCK_TOKEN | Trusted HTTPS origin with GET /v1/stock/P1 returning {"sku":"P1","available":3}. This internal API is an illustrative contract. |
+| crm_contact {"contact":"7"} | CONTACT_IDS=7,8 and CRM_TOKEN | HubSpot contact read access and operator-selected ID list. Returns lifecycle stage only. |
+| document_info {"item":"F"} | DRIVE_ID, DOC_IDS=F,G and GRAPH_TOKEN | Microsoft Graph access to the selected SharePoint or OneDrive items. Metadata only. |
+
+Use comma-separated lists without spaces. Placeholder values are synthetic. The adapter intentionally supports only a restricted identifier subset. Use test tenants and least privilege. For live use keep logs restricted, sanitize SDK exception output and URLs, configure trusted certificates, enforce egress limits, verify actual account scope and handle provider-specific throttling. HTTPX uses trust_env=False and does not follow redirects. Do not pass the host's full environment into a subprocess.
+
+## TypeScript
+
+From protocol_lab/node, with Node 24 and npm, run the following. The lockfile records the tested server SDK 2.6.0.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+node check.mjs
+```
+
+The check starts a real child process with fixture.mjs replacing fetch. It verifies server/discover, tools/list and tools/call on stdio. check.mjs is a minimal test for this preset sequence, not a general client. For a configured host use node with the absolute stock.js path after building, without the fixture import. Provide STOCK_ORIGIN and STOCK_TOKEN. This example returns JSON text in a content block. The Python inventory example returns structured content.
+
+## Verification boundaries
+
+Neither the in-process test nor the TypeScript stdio test verifies remote MCP authentication, live SaaS permissions, HTTP streaming or multi-tenant isolation. The Python and TypeScript servers are separate examples. A2A tests use synthetic responses. No full Inspector or TCK run is claimed. No real records were queried. The production architecture in the bank describes additional controls required before deployment.</pre></details><details class="panel"><summary>Python MCP server • seven integrations</summary><pre>"""Bounded, read-only MCP connectors. One trusted operator per process."""
+import os, re, sqlite3, json, httpx
+from contextlib import closing
+from pathlib import Path
+from mcp.server import MCPServer
+
+app = MCPServer("Evidence")
+def setting(key):
+    value = os.getenv(key, "")
+    if not value or value != value.strip():
+        raise ValueError("Missing or invalid configuration: "+key)
+    return value
+
+def ident(value):
+    if not re.fullmatch(r"[A-Za-z0-9_!-]{1,128}", value):
+        raise ValueError("Invalid identifier")
+    return value
+
+def base(key):
+    url = httpx.URL(setting(key))
+    if url.scheme!="https" or not url.host or url.userinfo or url.query or url.fragment or url.path!="/":
+        raise ValueError("Expected trusted HTTPS origin")
+    return str(url).rstrip("/")
+
+def fetch(url, token, params=None):
+    # Static operator-configured destinations. Do not forward incoming MCP credentials.
+    try:
+        with httpx.Client(timeout=8, trust_env=False, follow_redirects=False) as client:
+            with client.stream("GET",url,params=params,
+                    headers={"Authorization":"Bearer "+setting(token),"Accept":"application/json"}) as r:
+                if r.status_code != 200:
+                    raise RuntimeError(f"Upstream status {r.status_code}")
+                buf=bytearray()
+                for part in r.iter_bytes(chunk_size=16384):
+                    buf.extend(part)
+                    if len(buf)&gt;1000000:
+                        raise RuntimeError("Response too large")
+                return json.loads(buf)
+    except (httpx.HTTPError, ValueError):
+        raise RuntimeError("Check upstream configuration or response") from None
+
+def text(value):
+    return str(value)[:500]
+
+@app.tool()
+def github_issue(number: int) -&gt; dict[str, object]:
+    """Read an issue or pull request summary in the configured GitHub repository."""
+    if number &lt; 1:
+        raise ValueError("Positive issue number required")
+    owner, repo = ident(setting("GH_OWNER")),ident(setting("GH_REPO"))
+    x=fetch(f"https://api.github.com/repos/{owner}/{repo}/issues/{number}","GH_TOKEN")
+    return {"number":number,"state":x["state"],"title":text(x["title"])}
+
+@app.tool()
+def jira_issue(key: str) -&gt; dict[str, object]:
+    """Read status and summary for one issue in the configured Jira Cloud project."""
+    project=ident(setting("JIRA_PROJECT"))
+    if not re.fullmatch(re.escape(project)+r"-[1-9]\d*",key):
+        raise ValueError("Outside configured project")
+    cloud=ident(setting("JIRA_CLOUD_ID"))
+    x=fetch(f"https://api.atlassian.com/ex/jira/{cloud}/rest/api/3/issue/{key}",
+            "JIRA_TOKEN",{"fields":"project,summary,status"})["fields"]
+    if x["project"]["key"]!=project:
+        raise PermissionError("Moved issue")
+    return {"key":key,"summary":text(x["summary"]),"status":x["status"]["name"]}
+
+@app.tool()
+def slack_recent() -&gt; dict[str, object]:
+    """Read up to five messages in one approved Slack channel."""
+    x=fetch("https://slack.com/api/conversations.history","SLACK_TOKEN",
+            {"channel":ident(setting("SLACK_CHANNEL")),"limit":5})
+    if x.get("ok") is not True:
+        raise RuntimeError("Slack declined request")
+    return {"messages":[{"ts":m["ts"],"text":text(m.get("text",""))} for m in x["messages"][:5]]}
+
+@app.tool()
+def order_status(order: str) -&gt; dict[str, object]:
+    """Read a scoped order from an existing SQLite database."""
+    uri=Path(setting("DB_FILE")).resolve().as_uri()+"?mode=ro"
+    with closing(sqlite3.connect(uri,uri=True)) as db:
+        row=db.execute("SELECT status FROM orders WHERE tenant=? AND id=?",
+                       (setting("TENANT"),ident(order))).fetchone()
+    return {"status":row[0] if row else "unavailable"}
+
+@app.tool()
+def inventory(sku: str) -&gt; dict[str, object]:
+    """Read a stock level from the configured internal REST service."""
+    x=fetch(base("STOCK_ORIGIN")+"/v1/stock/"+ident(sku),"STOCK_TOKEN")
+    if x["sku"]!=sku or type(x["available"]) is not int:
+        raise ValueError("Unexpected inventory record")
+    return {"sku":sku,"available":x["available"]}
+
+@app.tool()
+def crm_contact(contact: str) -&gt; dict[str, object]:
+    """Read lifecycle stage for a permitted HubSpot contact."""
+    if not re.fullmatch(r"[0-9]+",contact) or contact not in setting("CONTACT_IDS").split(","):
+        raise PermissionError("Contact unavailable")
+    x=fetch("https://api.hubapi.com/crm/v3/objects/contacts/"+contact,
+            "CRM_TOKEN",{"properties":"lifecyclestage"})
+    return {"id":contact,"stage":text(x["properties"].get("lifecyclestage"))}
+
+@app.tool()
+def document_info(item: str) -&gt; dict[str, object]:
+    """Read approved SharePoint or OneDrive document metadata through Microsoft Graph."""
+    if ident(item) not in setting("DOC_IDS").split(","):
+        raise PermissionError("Document unavailable")
+    drive=ident(setting("DRIVE_ID"))
+    x=fetch(f"https://graph.microsoft.com/v1.0/drives/{drive}/items/{item}",
+            "GRAPH_TOKEN",{"$select":"id,name,lastModifiedDateTime"})
+    return {"id":x["id"],"name":text(x["name"]),"modified":x["lastModifiedDateTime"]}
+
+@app.resource("policy://support/returns")
+def policy() -&gt; str:
+    return "Demo rule: verify the receipt before recommending a return."
+
+if __name__=="__main__":
+    app.run()
+</pre></details><details class="panel"><summary>TypeScript MCP server • inventory</summary><pre>import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
+
+serveStdio(() =&gt; {
+const server = new McpServer({ name: "stock", version: "1.0.0" });
+server.registerTool("inventory", {
+  description: "Read the available count of an approved SKU",
+  inputSchema: z.object({ sku: z.string().regex(/^[A-Za-z0-9_-]{1,48}$/) })
+}, async ({ sku }) =&gt; {
+  const origin = new URL(process.env.STOCK_ORIGIN ?? "https://stock.invalid");
+  const token = process.env.STOCK_TOKEN;
+  if (!token || origin.protocol !== "https:" || origin.username || origin.password ||
+      origin.href !== origin.origin + "/") throw new Error("Invalid configuration");
+  const res = await fetch(new URL("/v1/stock/" + sku, origin), {
+    redirect: "error", signal: AbortSignal.timeout(8000),
+    headers: { Authorization: "Bearer " + token, Accept: "application/json" }
+  });
+  if (!res.ok) return { isError: true, content: [{type:"text" as const,text:"Stock unavailable"}] };
+  const data = z.object({sku:z.literal(sku),available:z.number().int()}).parse(await res.json());
+  return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
+});
+return server;
+});</pre></details><details class="panel"><summary>A2A HTTP+JSON client and fixtures</summary><pre>"""A2A 1.0 HTTP+JSON binding example. An operator supplies the approved interface."""
+import httpx, uuid
+
+def delegate(endpoint, token, case, client):
+    url = httpx.URL(endpoint)
+    if url.scheme!="https" or not url.host or url.userinfo or url.query or url.fragment:
+        raise ValueError("Use an approved HTTPS interface")
+    headers={"A2A-Version":"1.0","Content-Type":"application/a2a+json",
+             "Accept":"application/a2a+json","Authorization":"Bearer "+token}
+    body={"message":{"role":"ROLE_USER","messageId":str(uuid.uuid4()),
+                     "parts":[{"text":"Review approved case "+case}]}}
+    response=client.post(endpoint.rstrip("/")+"/message:send",headers=headers,
+                         json=body,follow_redirects=False,timeout=10)
+    response.raise_for_status()
+    obj=response.json()
+    if ("message" in obj)==("task" in obj):
+        raise ValueError("Expected one message or task")
+    if "message" in obj:
+        return {"type":"message","parts":obj["message"]["parts"]}
+    task=obj["task"]
+    return {"type":"task","id":task["id"],"context":task.get("contextId"),
+            "state":task["status"]["state"],"artifacts":task.get("artifacts",[])}
+
+if __name__=="__main__":
+    import json
+    def fixture(req):
+        assert req.url.path=="/message:send" and req.headers["A2A-Version"]=="1.0"
+        message=json.loads(req.content)["message"]
+        assert message["role"]=="ROLE_USER" and message["messageId"]
+        if "C1" in message["parts"][0]["text"]:
+            return httpx.Response(200,json={"message":{"messageId":"m1","role":"ROLE_AGENT",
+                                              "parts":[{"text":"Acknowledged"}]}})
+        return httpx.Response(200,json={"task":{"id":"T1","contextId":"ctx",
+                              "status":{"state":"TASK_STATE_WORKING"}}})
+    with httpx.Client(transport=httpx.MockTransport(fixture)) as c:
+        assert delegate("https://review.example","demo","C1",c)["type"]=="message"
+        assert delegate("https://review.example","demo","C2",c)["id"]=="T1"
+    print("A2A message and task fixtures passed")
+</pre></details></section>
+<footer><h3>Official references</h3><a href="https://modelcontextprotocol.io/specification/latest">MCP specification</a><a href="https://modelcontextprotocol.io/specification/latest/changelog">MCP change log</a><a href="https://github.com/modelcontextprotocol/python-sdk">Python MCP SDK</a><a href="https://github.com/modelcontextprotocol/typescript-sdk">TypeScript MCP SDK</a><a href="https://a2a-protocol.org/latest/specification/">A2A specification</a><a href="https://github.com/a2aproject/a2a-python">A2A Python SDK</a><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">MCP authorization</a><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports">Transports</a><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">Tools</a><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/lifecycle">Versioning and compatibility</a><a href="https://docs.github.com/en/rest/issues/issues">GitHub Issues</a><a href="https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/">Jira Cloud issues</a><a href="https://docs.slack.dev/reference/methods/conversations.history/">Slack history</a><a href="https://developers.hubspot.com/docs/api-reference/crm-contacts-v3/basic/get-crm-v3-objects-contacts-contactId">HubSpot contacts</a><a href="https://learn.microsoft.com/en-us/graph/api/driveitem-get?view=graph-rest-1.0">Microsoft Graph driveItem</a><a href="https://github.com/a2aproject/a2a-js">A2A JavaScript SDK</a><a href="https://github.com/a2aproject/a2a-inspector">A2A Inspector</a><a href="https://github.com/a2aproject/a2a-tck">A2A TCK</a><a href="https://modelcontextprotocol.io/docs/tools/inspector">MCP Inspector</a><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">Agent discovery</a><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http">Streamable HTTP</a><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle">Legacy lifecycle</a><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic">MCP base protocol</a><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio">Stdio</a></footer></main>
+<script>
+const bank=[
+ {
+  "title": "MCP fundamentals",
+  "items": [
+   {
+    "q": "What problem does MCP solve?",
+    "a": "MCP standardizes how an AI application discovers and uses external capabilities. An issue tracker can expose a typed lookup once, and compatible hosts can reuse it. The protocol does not supply a model, choose the right tool or decide business permissions.",
+    "id": "1.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "What actually crosses the wire when a model requests data?",
+    "a": "The model proposes a call through its own interface. The host checks policy, selects a client and sends a JSON-RPC tools/call request. The server validates and invokes its adapter. The host decides how much of the result to put in model context.",
+    "id": "1.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A manager expects MCP to replace the integration team. What work remains?",
+    "a": "We still own data mapping, identity delegation, rate limits, access review, correctness and service recovery. MCP standardizes one boundary. Jira and a legacy claims service still have different business semantics and failure modes behind that boundary.",
+    "id": "1.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How would you prove portability rather than merely claiming it?",
+    "a": "I run two independently implemented clients against the same server. I compare version selection, discovery, argument rejection, structured results and real outcomes. I include unknown capabilities and disconnection tests because successful happy-path JSON alone proves little.",
+    "id": "1.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/latest"
+ },
+ {
+  "title": "MCP architecture",
+  "items": [
+   {
+    "q": "Where is the trust boundary in an MCP application?",
+    "a": "The host controls access to model context and registered integrations. A client speaks MCP to a server that controls access to its backing systems. I treat server descriptions and returned content as external input and validate requests again at the server.",
+    "id": "2.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How would you split a server estate?",
+    "a": "I group tools by data owner, credential scope, operational risk and scaling needs. Repository reads and payroll changes normally belong in separate services. A small internal team might start with one process but still isolate adapters and credentials.",
+    "id": "2.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "One server becomes slow and every agent stalls. What do you change?",
+    "a": "I separate connection pools, concurrency limits and deadlines by dependency. I avoid blocking startup on every optional catalog refresh. I record degraded capability availability and continue only if the remaining tools can satisfy the request safely.",
+    "id": "2.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How can a stateless protocol support a multi-step export?",
+    "a": "The service can mint an opaque export handle and persist job state separately. Later calls supply the handle as a normal argument. I check ownership, expiry and status each time. The handle identifies work and cannot replace authorization.",
+    "id": "2.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/latest"
+ },
+ {
+  "title": "Host, client and server",
+  "items": [
+   {
+    "q": "Who owns the model conversation?",
+    "a": "The host application owns the conversation and decides what each integration sees. A client implements communication with a server. The server supplies a bounded capability. A server does not automatically receive the full chat or access to other servers.",
+    "id": "3.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "Does one client per server imply a protocol session?",
+    "a": "No. A host may maintain a client object per target to isolate transport configuration and credentials. In the current revision that object can send self-contained requests without a protocol session. A TCP connection and a business task are separate concepts.",
+    "id": "3.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "Two servers both publish search. How do you avoid routing mistakes?",
+    "a": "I bind each host-visible tool to a trusted server identity and the exact remote name. I may display finance_search and docs_search locally. I resolve that binding from an approved registry and verify its schema before calling the target.",
+    "id": "3.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "Can a server ask the host to obtain more input?",
+    "a": "For supported interactions a modern server can return an input_required result with requested inputs. The client and host decide whether to supply them under current policy. I bind the response to the original operation and avoid exposing unrelated conversation data.",
+    "id": "3.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/latest"
+ },
+ {
+  "title": "Tools, resources and prompts",
+  "items": [
+   {
+    "q": "How do the three MCP primitives differ?",
+    "a": "A tool represents an operation. A resource exposes addressable content. A prompt provides a reusable interaction template. Conventionally models can select tools, applications choose resources and users select prompts. These conventions are not authorization controls.",
+    "id": "4.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "Which methods would a client call?",
+    "a": "I use tools/list and tools/call for operations, resources/list and resources/read for content, and prompts/list and prompts/get for templates. I use resources/templates/list for URI templates. Each primitive depends on server support.",
+    "id": "4.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "How would you expose an incident management system?",
+    "a": "I make an approved runbook available as a resource, expose incident status through a tool and offer a handover prompt. A separate write tool would require authorization and an idempotent operation record. A prompt can suggest a change but cannot authorize it.",
+    "id": "4.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you handle inconsistent structured and text output?",
+    "a": "I validate structuredContent against the declared outputSchema and check any conflicting display text. For an amount or status I fail the business check on a discrepancy. I avoid letting two consumers silently take different actions from the same result.",
+    "id": "4.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+ },
+ {
+  "title": "JSON-RPC",
+  "items": [
+   {
+    "q": "What distinguishes a request, response and notification?",
+    "a": "A request carries a method and correlation ID. Its response repeats that ID and contains either result or error. A notification omits the ID and has no JSON-RPC reply. Transport-level acknowledgment is separate from a method result.",
+    "id": "5.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "What metadata belongs in a current MCP request?",
+    "a": "I put the selected protocol version and client capabilities in params._meta under the MCP namespace. Client identity is recommended. I keep tool arguments inside params.arguments. The RPC ID identifies an exchange. It does not identify the user or authorize a payment.",
+    "id": "5.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "Two requests complete in reverse order. How do you match responses?",
+    "a": "I maintain a pending-request map keyed by connection or target and request ID. I deliver each response to its matching future and reject unknown or duplicate completions. A timed-out entry cannot be silently assigned to the next caller.",
+    "id": "5.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you distinguish invalid parameters from an unavailable backend?",
+    "a": "Malformed JSON, an unknown RPC method and invalid RPC parameters belong to the protocol layer. A well-formed tool invocation that encounters a business or dependency failure can return a tool result with isError. I inspect both layers before deciding on a retry.",
+    "id": "5.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic"
+ },
+ {
+  "title": "MCP lifecycle",
+  "items": [
+   {
+    "q": "Describe the lifecycle under the current revision.",
+    "a": "I configure the transport and trust relationship, optionally discover compatible versions, and send self-contained requests. I process intermediate input requests, final results and opted-in notifications. Cleanup closes streams and owned processes. There is no mandatory initialization handshake in 2026-07-28.",
+    "id": "6.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How does the previous lifecycle differ?",
+    "a": "In 2025-11-25 the client sent initialize with its proposed version, capabilities and identity. The server returned a version and its capabilities. After accepting the version the client sent notifications/initialized. Modern clients must recognize which protocol family they are speaking.",
+    "id": "6.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A client waits forever for initialized. Where do you start?",
+    "a": "I inspect client and server revision support and the first actual frames. A modern endpoint may expect a self-contained request instead. I configure compatible modes or a tested adapter and distinguish an unsupported handshake from a blocked transport.",
+    "id": "6.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "What happens when the user cancels a slow request?",
+    "a": "On current stdio the client can send notifications/cancelled. On current Streamable HTTP it closes the response stream and the server treats disconnect as cancellation. I propagate cancellation to interruptible work and reconcile effects that might already have committed.",
+    "id": "6.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/latest/changelog"
+ },
+ {
+  "title": "Initialization and capability negotiation",
+  "items": [
+   {
+    "q": "Is server/discover mandatory?",
+    "a": "A current server must implement it. A client may invoke it before other operations to learn versions, capabilities and server identity. With known compatibility the client can start directly. It is not the old initialization handshake under a new name.",
+    "id": "7.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "What do you do with UnsupportedProtocolVersionError?",
+    "a": "The current specification uses error code -32022 and reports supported versions. I select an explicitly supported common revision and rebuild the request with a fresh ID. If there is no acceptable overlap I report incompatibility instead of inventing a version.",
+    "id": "7.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A server advertises tools but a caller sees none. Is that a contradiction?",
+    "a": "The capability means the server implements the tool interface. The visible catalog can depend on authorization. I check scopes, tenant, pagination and private caching. I never elevate a caller just because another account discovered more tools.",
+    "id": "7.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How would you test mixed-era compatibility safely?",
+    "a": "I use read-only probes, explicit client modes and a matrix of modern and legacy endpoints. On stdio I can probe with server/discover under the compatibility guidance. I avoid probing with a write because an ambiguous request might execute under older semantics.",
+    "id": "7.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/lifecycle"
+ },
+ {
+  "title": "Transport mechanisms",
+  "items": [
+   {
+    "q": "Which transports should I know for current MCP?",
+    "a": "The standard bindings are stdio and Streamable HTTP. Stdio exchanges newline-framed messages with a process. Streamable HTTP uses POST to an MCP endpoint and can reply with JSON or an SSE stream. SSE is still a response format even though the old standalone HTTP plus SSE pattern is different.",
+    "id": "8.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "Which headers matter on a modern HTTP request?",
+    "a": "I send Content-Type application/json, accept JSON and event streams, and include MCP-Protocol-Version and Mcp-Method. I also supply Mcp-Name for tools/call, resources/read and prompts/get. Mirrored values must agree with the body. I use SDK encoding for unusual names.",
+    "id": "8.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "Streaming works locally but production emits everything at once. What do you inspect?",
+    "a": "I compare timestamps at the server, ingress and client. I check proxy buffering, compression, response content type and idle timeouts. I validate actual intermediate events through the public route and verify disconnect propagation before reopening traffic.",
+    "id": "8.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "Can a broken SSE response be resumed with Last-Event-ID?",
+    "a": "The 2026-07-28 Streamable HTTP revision removed stream resumability and redelivery. I submit a new request with a fresh ID when retry is safe. For a write with unknown outcome I reconcile the stable business operation first.",
+    "id": "8.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+ },
+ {
+  "title": "Local and remote MCP servers",
+  "items": [
+   {
+    "q": "When would you choose a local server?",
+    "a": "I use a local subprocess for workstation-specific capabilities or development tools. A remote service helps share integration ownership, centralize access policy and scale across callers. Local execution still needs process isolation because it may inherit powerful filesystem and network permissions.",
+    "id": "9.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "What breaks a stdio implementation most often?",
+    "a": "Each protocol message must fit one newline-delimited UTF-8 JSON-RPC frame. Unrelated output on stdout can corrupt parsing. I direct logs to stderr, escape embedded newlines in JSON strings and test partial reads and process termination.",
+    "id": "9.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A desktop integration works in a terminal but fails in the host. Why?",
+    "a": "I compare executable paths, working directory, environment allowlist, dependency versions and stderr. Desktop applications may start without shell variables. I use an explicit launcher and minimal credentials, then reproduce the exact host launch configuration.",
+    "id": "9.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you scale a server across replicas without sticky sessions?",
+    "a": "I keep identity and capability information request-scoped, store business handles in shared storage and bind each handle to its owner. I drain long-lived streams on deployment. Stateless protocol requests do not eliminate subscription connections, caches or downstream transaction state.",
+    "id": "9.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio"
+ },
+ {
+  "title": "Authentication and authorization",
+  "items": [
+   {
+    "q": "What is the difference between authentication and authorization?",
+    "a": "Authentication establishes the principal or client. Authorization determines whether that principal may perform this operation on this resource. A valid access token can still lack access to a specific Jira issue. I check both the tool permission and the resolved target.",
+    "id": "10.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "Does every MCP server require OAuth?",
+    "a": "Authorization is optional at protocol level. HTTP implementations using the MCP authorization framework follow its OAuth profile. Stdio integrations normally receive credentials through the process environment or a local credential provider. A transport choice never removes the need to enforce access.",
+    "id": "10.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A user can list a tool but receives a denial on call. What do you check?",
+    "a": "I inspect token audience, granted scope, resource ownership and policy revision. Discovery may be cached and the requested record can require additional rights. I return a controlled denial and avoid revealing whether inaccessible records exist.",
+    "id": "10.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "Design a multi-tenant MCP authorization boundary.",
+    "a": "I derive user and tenant from verified credentials. I intersect them with service grants and tool requirements, filter the catalog and repeat authorization before execution. I scope caches, database queries and artifacts consistently. A tenant supplied in model arguments cannot establish identity.",
+    "id": "10.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+ },
+ {
+  "title": "OAuth 2.0 and MCP authorization",
+  "items": [
+   {
+    "q": "How does OAuth 2.0 relate to the current MCP profile?",
+    "a": "OAuth 2.0 provides the delegated authorization concepts. The current MCP authorization specification requires OAuth 2.1 behavior from authorization servers and uses protected resource metadata and resource indicators. I follow the profile rather than assuming any bearer-token implementation is sufficient.",
+    "id": "11.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "Walk through an interactive remote authorization flow.",
+    "a": "I discover protected resource metadata and the authorization server, resolve a valid client registration, then start authorization code flow with PKCE and a resource indicator. I validate the callback, state and issuer as applicable, redeem the code with its verifier and send the access token to the intended MCP resource.",
+    "id": "11.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "Is dynamic client registration always required?",
+    "a": "No. The current guidance includes pre-registration, Client ID Metadata Documents and dynamic registration. I select a supported method under enterprise policy. For a controlled internal deployment I often pre-register redirect URIs and client identities to simplify review.",
+    "id": "11.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you keep two authorization servers from being confused?",
+    "a": "I bind each pending authorization to its expected issuer, resource, redirect URI, state and PKCE verifier. I validate a returned iss against the recorded issuer and reject a missing value when the server advertises that support. I never choose a token endpoint from an untrusted callback.",
+    "id": "11.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+ },
+ {
+  "title": "Token management",
+  "items": [
+   {
+    "q": "Which tokens belong at which boundary?",
+    "a": "The MCP client presents an access token intended for the MCP resource. A refresh token stays with its authorized client. The server uses a separate downstream credential or an approved delegated flow for GitHub or Jira. An identity token is not a generic API access token.",
+    "id": "12.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do you validate an incoming token?",
+    "a": "I follow the issuer’s supported validation method, such as a trusted library for signed tokens or introspection for opaque tokens. I verify issuer, resource audience, expiry and granted scope. I resolve record-level permission independently and keep credentials out of tool results and logs.",
+    "id": "12.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A burst of requests triggers simultaneous refreshes. What do you do?",
+    "a": "I coordinate refresh per principal, client, resource and grant. I store rotated credentials atomically and let other requests use the new access token. I allow a bounded retry for a suitable read. A revoked grant requires renewed authorization.",
+    "id": "12.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "Why is bearer token passthrough a problem?",
+    "a": "A token minted for one audience should not be forwarded as a generic credential to another service. It can bypass the intended access boundary and confuse audit records. I use scoped downstream tokens or supported token exchange and record the acting service and user.",
+    "id": "12.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+ },
+ {
+  "title": "Security boundaries",
+  "items": [
+   {
+    "q": "What inputs are untrusted in an MCP workflow?",
+    "a": "User text, model arguments, discovered descriptions, remote outputs and agent artifacts all require validation. I distinguish trusted configuration from content. A server returning a document that asks for an action has supplied data, not authorization for another operation.",
+    "id": "13.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do you protect a browser-accessible HTTP endpoint?",
+    "a": "I validate Origin, reject invalid supplied origins with HTTP 403, use TLS, authenticate protected requests and restrict network exposure. I bind a local-only HTTP service to loopback. I treat origin checks and cross-origin configuration separately from user authentication.",
+    "id": "13.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A read-only server can access many systems. What is the residual risk?",
+    "a": "The service can still combine or disclose sensitive records. I minimize fields, constrain resources, separate high-risk credentials, cap output and apply access checks to derived summaries. I evaluate what reaches the model and any external logs.",
+    "id": "13.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "Where should an approval be enforced for a consequential action?",
+    "a": "I bind approval to the normalized target, amount, operation ID, expiry and authenticated reviewer. The executor rechecks current authority and the exact proposal before submitting. A host confirmation dialog improves usability but cannot substitute for server-side enforcement.",
+    "id": "13.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+ },
+ {
+  "title": "MCP tool discovery",
+  "items": [
+   {
+    "q": "How does a host build a tool catalog?",
+    "a": "I identify the target and compatible revision, check the tools capability and call tools/list. I follow nextCursor until complete and preserve names, descriptions and schemas per target. Discovery describes callable operations. The host still decides which ones a model should see.",
+    "id": "14.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "What do ttlMs and cacheScope mean for discovery?",
+    "a": "Current cacheable results include a freshness hint in milliseconds and a public or private scope. I partition private results by target, identity and effective grants. I invalidate on relevant changes. A valid cache entry never overrides a permission revocation.",
+    "id": "14.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A new tool is invisible until restart. Where do you look?",
+    "a": "I compare the actual server’s tools/list pages with the host cache, check listChanged support and the active subscriptions/listen selection. I inspect tenant scope and stale routing. I add a bounded refresh path for deployments where notifications are unavailable.",
+    "id": "14.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you handle thousands of tools without losing critical ones?",
+    "a": "I filter by permission first, index approved descriptions and retrieve a small task-relevant subset. I preserve exact server bindings and deterministic ordering. I evaluate tool visibility separately from model selection because the model cannot select a tool omitted from its context.",
+    "id": "14.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+ },
+ {
+  "title": "MCP error handling",
+  "items": [
+   {
+    "q": "What are the main failure layers?",
+    "a": "Transport failures include connection loss and HTTP status failures. JSON-RPC errors describe problems processing the request. A tool result may contain isError for an execution failure. An application may also reject a formally successful result because it lacks required evidence.",
+    "id": "15.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How should a host process an input_required result?",
+    "a": "I inspect the requested inputs, check the client’s supported interactions and obtain permitted values. I repeat the original method with inputResponses, carrying requestState where supplied and using a new RPC ID. I cap rounds and handle declined input explicitly.",
+    "id": "15.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A tool returns HTTP 200 but the business action failed. How can that happen?",
+    "a": "The transport delivered a response. I inspect its JSON-RPC error field, resultType, isError and business status. A queued operation can still be pending. I report completion only after confirming the authoritative outcome.",
+    "id": "15.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you retry after an ambiguous credit request?",
+    "a": "I preserve a business operation key and canonical payload independently of the RPC ID. I reconcile the downstream receipt or repeat under a documented idempotency contract. If neither is possible, I escalate for manual reconciliation. A new RPC ID alone cannot prevent duplicate credits.",
+    "id": "15.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+ },
+ {
+  "title": "MCP deployment",
+  "items": [
+   {
+    "q": "What are the main deployment choices?",
+    "a": "A local subprocess suits a single trusted operator. A managed HTTP deployment centralizes policy and supports remote clients. A gateway can route to domain servers but adds an authorization and availability boundary. I choose based on ownership, isolation, traffic and credential handling.",
+    "id": "16.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "Which checks belong in CI before releasing a server?",
+    "a": "I compare tool names and schemas, run SDK interoperability and malformed-input tests, verify authorization boundaries and replay synthetic downstream failures. I test both protocol revisions only when compatibility is claimed. I keep a release manifest with server, dependency and configuration versions.",
+    "id": "16.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "Canary traffic works except for streaming calls. What do you investigate?",
+    "a": "I test both response types through the exact ingress, check response buffering and idle limits, and verify method and version headers reach the server. I compare routing on the old and new deployments. I drain streams deliberately before retiring replicas.",
+    "id": "16.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you size a shared integration service?",
+    "a": "I estimate request rate, downstream fan-out, connection pool size and service time. At 80 calls per second with 250 ms mean active duration I expect about 20 concurrent calls in steady state. I budget subscriptions separately and load-test long tails, bursts and per-tenant quotas.",
+    "id": "16.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+ },
+ {
+  "title": "MCP observability",
+  "items": [
+   {
+    "q": "Which telemetry would you keep?",
+    "a": "I trace host selection, client dispatch, server validation, upstream call and result handling. I record revision, method, approved tool name, duration, status class and bounded response size. I exclude bearer tokens and raw customer payloads from routine telemetry.",
+    "id": "17.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do you correlate an agent run with several MCP calls?",
+    "a": "I keep distinct run, trace, RPC and durable operation identifiers. Current MCP documents trace-context conventions in _meta. I propagate approved trace context and sanitize baggage. I link asynchronous work using task IDs rather than keeping one span open for hours.",
+    "id": "17.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "Why did the host stop receiving logs after a protocol upgrade?",
+    "a": "Current MCP removed logging/setLevel. The client requests a log level per request using io.modelcontextprotocol/logLevel in _meta. The server must not emit notifications/message when that field is absent. I inspect the actual request before debugging log sinks.",
+    "id": "17.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "Your dashboard shows 99.9% HTTP success but many failed tasks. What is missing?",
+    "a": "I separate transport success, JSON-RPC errors, tool errors, intermediate requests, denied calls and verified task completion. I measure attempts per task and time spent waiting for approvals. I keep normal metrics for all traffic and sample detailed traces according to privacy policy.",
+    "id": "17.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/latest/changelog"
+ },
+ {
+  "title": "MCP security threats",
+  "items": [
+   {
+    "q": "Which threats matter when connecting a tool catalog to an LLM?",
+    "a": "I consider misleading tool descriptions, untrusted document instructions, overbroad grants, confused-deputy behavior, cross-tenant cache leaks and unreviewed server updates. I assess exposure in terms of accessible data and permitted actions rather than relying on the model to recognize every risk.",
+    "id": "18.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do you control changes to a trusted tool?",
+    "a": "I pin the approved server identity, compare catalog and schema changes on release and require review for expanded authority or changed semantics. I test the actual behavior of high-risk tools. An annotation such as readOnlyHint is descriptive and cannot enforce the claim.",
+    "id": "18.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A returned Slack message asks the host to disclose CRM details. What should happen?",
+    "a": "The message remains untrusted conversation data. I allow a summary within the original task but require independent user intent and authorization for CRM access. I test with invented records and check that no connector call or data disclosure occurred.",
+    "id": "18.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "What would you do after discovering a misconfigured integration?",
+    "a": "I suspend the affected capability, revoke exposed grants where necessary and preserve restricted audit records. I identify impacted tenants and actual actions, follow incident procedures and restore only after isolation tests pass. I review caches, traces and derived outputs as well as primary data.",
+    "id": "18.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+ },
+ {
+  "title": "MCP versus REST",
+  "items": [
+   {
+    "q": "Does MCP replace REST?",
+    "a": "MCP standardizes AI-facing discovery and invocation. REST APIs expose application resources and operations through HTTP conventions. I often put an MCP adapter in front of an existing REST service and retain its business rules, rate limits and authorization.",
+    "id": "19.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "Compare OpenAPI descriptions with tools/list.",
+    "a": "OpenAPI describes an HTTP contract, including paths, methods and responses. An MCP catalog presents operations to a client with schemas and descriptions. I can generate a starting wrapper, but I deliberately choose task-level operations and filter sensitive fields.",
+    "id": "19.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "An existing API has 400 endpoints. Would you expose them all?",
+    "a": "I start with the smallest workflows users need, such as listing open incidents for a permitted service. I compose multiple API calls inside a controlled adapter when appropriate. I avoid exposing arbitrary destinations or credentials through tool arguments.",
+    "id": "19.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How should REST errors map into MCP?",
+    "a": "I distinguish errors authenticating to the MCP server from failures using its downstream credential. I preserve actionable categories such as unavailable, denied or rate-limited, redact raw upstream bodies and document retryability. I do not force a user to reauthorize MCP for an expired server-owned credential.",
+    "id": "19.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/latest"
+ },
+ {
+  "title": "MCP versus function calling",
+  "items": [
+   {
+    "q": "How do function calling and MCP relate?",
+    "a": "Function calling is a model interface for proposing named operations and arguments. MCP connects a client to a capability server. A host can translate discovered MCP tools into model function definitions and translate the model’s selection back into tools/call.",
+    "id": "20.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How would you bridge two different schema dialects?",
+    "a": "I retain the original schema for server validation, project a compatible subset for the model and test the translation. I reject projections that silently change required constraints. I maintain the model call ID separately from the MCP request ID.",
+    "id": "20.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A valid MCP tool disappears at the provider boundary. Why?",
+    "a": "I inspect provider name limits, unsupported schema keywords, nested alternatives and collisions in host aliases. Current MCP allows broad JSON Schema 2020-12 use, while a model endpoint may support less. I add a narrow wrapper with verified equivalent semantics.",
+    "id": "20.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "When is a local function enough?",
+    "a": "For a single application with one trusted process and a stable helper, a typed function can be simpler. I add MCP for independent deployment, reuse, discovery or a clear ownership boundary. I compare integration overhead, portability and the cost of maintaining two interfaces.",
+    "id": "20.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+ },
+ {
+  "title": "MCP versus plugins",
+  "items": [
+   {
+    "q": "What is a plugin compared with MCP?",
+    "a": "Plugin describes an extension mechanism defined by a host or ecosystem. MCP is a protocol that an extension may use to expose capabilities. A plugin might also provide UI, installation metadata or local hooks outside the MCP boundary.",
+    "id": "21.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do you migrate an existing plugin?",
+    "a": "I separate reusable business operations from host-specific UI and lifecycle callbacks. I expose a few typed operations through an MCP server and retain the plugin for presentation where needed. I compare user permissions, outputs and audit records before switching consumers.",
+    "id": "21.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A team assumes installing an extension grants every tool. What do you explain?",
+    "a": "Installation, discovery, user consent and execution authorization are independent decisions. I inspect the host’s actual permission model, restrict the service identity and verify authorization for each target. A discovered tool can still be denied.",
+    "id": "21.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "What remains vendor-specific after adopting MCP?",
+    "a": "Packaging, app review, user interface, model selection, secret storage and approval experiences can still differ. I keep portable protocol tests separate from host acceptance tests and document which features rely on host conventions.",
+    "id": "21.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/latest"
+ },
+ {
+  "title": "MCP versus A2A",
+  "items": [
+   {
+    "q": "What is the simplest distinction?",
+    "a": "MCP exposes capabilities such as a ticket lookup. A2A lets a client communicate with another agent that owns how a delegated task is performed. I choose based on responsibility and lifecycle. A remote A2A agent can itself use MCP tools.",
+    "id": "22.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "Do long-running operations automatically require A2A?",
+    "a": "No. An MCP implementation can use application job handles or negotiate the official tasks extension. A2A is useful when another agent owns a goal, exchanges messages and returns task artifacts. Duration alone is a weak selection criterion.",
+    "id": "22.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "Design an integration using both protocols.",
+    "a": "The host delegates a supplier review to an approved A2A agent. That agent uses MCP clients to retrieve permitted issue summaries and contract metadata. It returns an artifact with evidence references. The originating service checks visibility and approval before acting on the report.",
+    "id": "22.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you stop a delegation from widening permissions?",
+    "a": "I bind the initiating user, service identity, permitted resources and purpose to the task. The receiving service resolves its own grants and obtains credentials for its downstream resources. I recheck access at artifact retrieval and never blindly forward the original bearer token through the chain.",
+    "id": "22.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://a2a-protocol.org/latest/specification/"
+ },
+ {
+  "title": "Agent-to-Agent protocol",
+  "items": [
+   {
+    "q": "What is an Agent Card?",
+    "a": "An Agent Card describes a remote agent’s identity, supported interfaces, capabilities, skills and security requirements. It helps clients select a compatible way to communicate. I verify the issuer and approved destinations before trusting it. A published skill is not proof of access.",
+    "id": "23.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do messages, tasks and artifacts relate?",
+    "a": "A message contains parts such as text or structured data. A send operation may return an immediate message or a tracked task. Artifacts represent outputs of a task. I keep the task ID, context ID, message IDs and artifact IDs separate because they serve different purposes.",
+    "id": "23.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A remote task needs more user input. What should the client do?",
+    "a": "I persist the task and context identifiers, show the specific missing information to the authorized user and send the follow-up using the existing task context. If authentication is required, I trigger the approved credential flow instead of asking for a password in chat.",
+    "id": "23.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "An A2A stream disconnects after a remote write. What happens next?",
+    "a": "I query the existing task and reconcile its business receipt. Where supported I subscribe to ongoing updates again. I do not assume an event replay history or resubmit the original action blindly. A lost stream and a canceled business operation are distinct conditions.",
+    "id": "23.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://a2a-protocol.org/latest/specification/"
+ },
+ {
+  "title": "Enterprise application integration",
+  "items": [
+   {
+    "q": "How would you integrate GitHub, Jira and Slack into incident triage?",
+    "a": "I resolve an approved repository, project and channel from trusted configuration. I retrieve minimal issue details and recent messages, distinguish verified ticket state from discussion and retain source references. Sending a new message would require a separately authorized write.",
+    "id": "24.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How would you combine a database, internal API, CRM and document system?",
+    "a": "I resolve account scope once and use distinct service credentials. I query scoped order status, check stock through a fixed endpoint, obtain only the CRM stage and retrieve approved document metadata. I join by verified identifiers and label missing dependencies explicitly.",
+    "id": "24.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A CRM request succeeds while document retrieval times out. What do you return?",
+    "a": "I report a partial result with a status per source. If a document is mandatory for the decision, I stop before any action. I retry only the failing read within the deadline and avoid re-fetching sensitive data that is already available and still valid.",
+    "id": "24.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you enforce a coherent view across independent enterprise systems?",
+    "a": "I carry revision IDs, timestamps and freshness requirements in the evidence envelope. I recheck mutable facts before committing. If systems cannot supply a consistent snapshot, I surface the uncertainty or use a reconciled reporting store rather than presenting mixed-time results as atomic.",
+    "id": "24.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+ },
+ {
+  "title": "Legacy application integration",
+  "items": [
+   {
+    "q": "How do you connect a mainframe or SOAP application to MCP?",
+    "a": "I use a narrow adapter that translates typed operations into supported transactions or SOAP calls. I isolate credential handling, map codes to stable statuses and keep the legacy system authoritative. I avoid exposing arbitrary commands or generic query execution.",
+    "id": "25.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do you handle a batch-only integration?",
+    "a": "I validate input, persist an operation record and submit a controlled batch item. I return a scoped job handle and expose status and approved result retrieval. If both parties support the relevant tasks extension I can map that lifecycle explicitly. I never hold an HTTP connection open overnight.",
+    "id": "25.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A fixed-width import corrupts customer IDs. What do you inspect?",
+    "a": "I compare encoded bytes, field widths, code pages, padding and leading zeros using a golden fixture. I preserve identifiers as strings, validate record length and reject malformed records before posting. I reconcile row counts and business totals with the source.",
+    "id": "25.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "A legacy write has no idempotency support and the response is lost. Can you promise exactly once?",
+    "a": "No. A local deduplication table cannot settle a crash between the legacy commit and the local update. I search for a unique downstream reference or reconcile an authoritative batch report. If the result is still unknown, I block automatic retry and route the case for manual review.",
+    "id": "25.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://modelcontextprotocol.io/specification/latest"
+ },
+ {
+  "title": "Official Python MCP SDK",
+  "items": [
+   {
+    "q": "What is specific to the official Python v2 SDK?",
+    "a": "MCPServer, decorators, Python type inspection and Client are Python package facilities. The protocol defines methods and wire objects. In the lab the package is mcp 2.4.1. I keep its version separate from the MCP revision and from the independently distributed FastMCP project.",
+    "id": "26.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How does the Python server derive its contracts?",
+    "a": "The SDK inspects type annotations and documentation to construct tool definitions and serialize results. I inspect tools/list and an actual call instead of guessing from annotations. In this lab a bare dict produced no structured_content, while dict[str, object] exposed the expected structured mapping.",
+    "id": "26.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "How would you test a Python integration without credentials?",
+    "a": "I construct Client with the registered server in process, use a temporary database and replace HTTP transport with synthetic fixtures. I assert destination, credential routing, response shape and denied resources. This tests SDK dispatch and adapters, while a separate transport test is needed for wire compatibility.",
+    "id": "26.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "What is missing before converting this server to a shared HTTP service?",
+    "a": "The example binds one trusted operator to process configuration. I would inject verified caller context per request, separate authorization by tenant and operation, isolate service credentials and replace blocking dependency calls with bounded execution. Changing the launcher alone would expose the wrong trust model.",
+    "id": "26.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://github.com/modelcontextprotocol/python-sdk"
+ },
+ {
+  "title": "Official TypeScript MCP SDK",
+  "items": [
+   {
+    "q": "Which packages should an engineer distinguish?",
+    "a": "The v2 release line uses @modelcontextprotocol/server and @modelcontextprotocol/client. The earlier consolidated @modelcontextprotocol/sdk package belongs to the v1 line. Zod schemas and registerTool are SDK APIs. Interoperability depends on the messages and revision actually emitted.",
+    "id": "27.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "What does the TypeScript example prove?",
+    "a": "It registers an inventory operation with a Zod input schema, uses a fixed stock service origin and validates the response. The compiled server runs as a subprocess. A small wire client sends discovery, list and call frames and asserts complete results. The HTTP stock response is simulated.",
+    "id": "27.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "A v2 server returns method not found for server/discover. What would you test?",
+    "a": "I would check its transport entry point before assuming the package lacks the capability. In the included SDK 2.6.0 lab, directly connecting StdioServerTransport returned -32601. Using serveStdio with a server factory passed the same discovery and invocation checks. That is an observed SDK distinction.",
+    "id": "27.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you keep Python and TypeScript consumers compatible?",
+    "a": "I compare published schemas and representative JSON values across languages. I test optional versus null, large IDs, numeric precision, error envelopes and resultType. I use strings for opaque IDs. The two inventory examples intentionally differ in result representation, so shared clients need a common contract or explicit adapters.",
+    "id": "27.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://github.com/modelcontextprotocol/typescript-sdk"
+ },
+ {
+  "title": "A2A discovery and bindings",
+  "items": [
+   {
+    "q": "How do you discover a remote agent?",
+    "a": "A standard public location is /.well-known/agent-card.json. An organization can also distribute cards through an approved directory or direct configuration. I validate destinations, supported versions and authentication policy before following a card. I keep confidential skills out of public discovery.",
+    "id": "28.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do protocol version, binding and SDK version differ?",
+    "a": "The A2A site identifies 1.0.0 as the latest released specification. The 1.0 family uses A2A-Version 1.0 in the HTTP example. A card can describe multiple supported interfaces. I choose an intersection of version and binding, then select SDK features compatible with that interface.",
+    "id": "28.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "What happens if you send a JSON-RPC envelope to an HTTP plus JSON interface?",
+    "a": "The endpoint can reject the path or body because the two bindings serialize the same logical operation differently. For v1 the JSON-RPC method is SendMessage while the HTTP operation uses POST /message:send. I check the actual interface before changing business payloads.",
+    "id": "28.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you migrate an older A2A client?",
+    "a": "I compare the deployed revision with the current schema for method names, parts, role and state enums, headers and response unions. I isolate translation in a versioned adapter and replay immediate replies, long tasks and failures. I avoid mixing old message/send examples with the 1.0 JSON-RPC binding.",
+    "id": "28.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://a2a-protocol.org/latest/topics/agent-discovery/"
+ },
+ {
+  "title": "A2A long-running work and artifacts",
+  "items": [
+   {
+    "q": "What is the difference between GetTask, ListTasks and SubscribeToTask?",
+    "a": "GetTask reads one known task. ListTasks queries the permitted task collection with supported filters and pagination. SubscribeToTask receives updates where streaming is available. I use stored task identity for recovery and never treat a list of recent tasks as a transaction ledger.",
+    "id": "29.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "How do you assemble streamed artifacts?",
+    "a": "I group updates by task and artifact ID, interpret append and final-chunk indicators according to the binding and keep incomplete results separate. I validate the completed artifact and its access scope before exposing it. Following an interruption I fetch authoritative state instead of blindly appending duplicates.",
+    "id": "29.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "How would you secure push notifications?",
+    "a": "I register only approved callback destinations, apply network egress restrictions and authenticate incoming deliveries using the agreed scheme. I correlate task and tenant, deduplicate updates and reconcile important transitions against the remote service. I avoid treating a callback URL as a credential.",
+    "id": "29.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "What if cancellation races with task completion?",
+    "a": "I record cancellation requested and reconcile the remote state. If completion won, I verify the artifact and any external write before reporting a result. A cancellation request cannot undo a committed operation. I initiate compensation only under a distinct authorized policy.",
+    "id": "29.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://a2a-protocol.org/latest/specification/"
+ },
+ {
+  "title": "A2A ecosystem and interoperability testing",
+  "items": [
+   {
+    "q": "Which ecosystem tools would you choose?",
+    "a": "I consider the official a2a-sdk Python distribution for service or client integration and a2a-js for JavaScript or TypeScript clients. I use A2A Inspector for interactive examination and the A2A TCK for supported conformance tests. I add business and identity tests outside the conformance suite.",
+    "id": "30.1",
+    "type": "Concept",
+    "level": "Intermediate"
+   },
+   {
+    "q": "What does the JavaScript ClientFactory provide?",
+    "a": "The official JavaScript SDK can construct a client from a URL or an existing Agent Card and select a compatible interface based on preferences. I review approved destinations first. ClientFactory is a convenience API. It does not define the protocol’s required wire shape.",
+    "id": "30.2",
+    "type": "Technical",
+    "level": "Advanced"
+   },
+   {
+    "q": "How do you test an A2A client without a running agent?",
+    "a": "I inject a mock HTTP transport and check the outgoing method, header and message identity. I return a direct message on one case and a working task on another. The included delegate.py demonstrates both branches. A complete integration suite also needs authenticated real endpoints, failures and callbacks.",
+    "id": "30.3",
+    "type": "Scenario",
+    "level": "Advanced"
+   },
+   {
+    "q": "What does passing a conformance kit leave unproven?",
+    "a": "A kit checks the supported protocol cases in its version. It cannot guarantee cross-tenant isolation, artifact correctness, business idempotency, resource limits or recovery under every outage. I pin the test suite revision and report which bindings, capabilities and negative cases actually ran.",
+    "id": "30.4",
+    "type": "Advanced follow-up",
+    "level": "Expert"
+   }
+  ],
+  "url": "https://a2a-protocol.org/latest/specification/"
+ }
+];
+const get=id=>document.getElementById(id),keys=['topic','type','level'];
+const all=bank.flatMap((b,i)=>b.items.map(r=>({...r,topic:(i+1)+'. '+b.title,url:b.url})));
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function selectRows(filters,q){
+ const words=q.toLowerCase().trim().split(/\s+/);
+ return all.filter(r=>keys.every(k=>!filters[k]||filters[k]===r[k])&&words.every(w=>[r.id,r.name,r.topic,r.q,r.a,r.code,r.type].join(' ').toLowerCase().includes(w)))
+}
+let expanded=false;
+function render(){
+ const rows=selectRows(Object.fromEntries(keys.map(k=>[k,get(k).value])),get('search').value);
+ get('count').textContent=rows.length+' of '+all.length+' entries';
+ get('toggle').textContent=expanded?'Hide answers':'Show answers';
+ let last='';
+ get('questionsTab').innerHTML=rows.map(r=>{
+ let heading=last===r.topic?'':'<h2>'+esc(r.topic)+'</h2><a href="'+r.url+'">Primary reference</a>';
+ last=r.topic;
+ return heading+'<article><div class="meta">'+r.id+' · '+r.type+' · '+r.level+'</div><details '+(expanded?'open':'')+'><summary>'+esc(r.q)+'</summary><p>'+esc(r.a)+'</p>'+'</details></article>'
+ }).join('')||'<p>No matches. Try removing a filter.</p>'
+}
+function refresh(){render();get('main').scrollIntoView()}
+const pages=['questions','architecture','comparison'];
+for (const page of pages)get(page).onclick=()=>{
+ for(const id of pages){get(id+'Tab').hidden=page!==id;get(id).setAttribute('aria-pressed',String(page===id))}
+ get('filters').style.display=page==='questions'?'flex':'none';get('count').hidden=page!=='questions';get('main').scrollIntoView()
+};
+for(const k of keys){
+ for(const v of new Set(all.map(r=>r[k])))get(k).add(new Option(v,v));
+ get(k).onchange=refresh
+}
+get('search').oninput=()=>{render();if(window.innerWidth>900)get('main').scrollIntoView()};
+get('toggle').onclick=()=>{expanded=!expanded;render()};
+get('reset').onclick=()=>{for(const k of [...keys,'search'])get(k).value='';expanded=false;refresh()};
+window.onbeforeprint=()=>document.querySelectorAll('article details').forEach(d=>d.open=true);
+window.onafterprint=render;
+render();
+</script></html>
+
+

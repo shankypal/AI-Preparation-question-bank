@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!api.py
+!worker.py
+!model.py
+!smoke.py
+!mcp_service.py

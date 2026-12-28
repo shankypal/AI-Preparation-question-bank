@@ -1,0 +1,767 @@
+[
+ {
+  "group": "1.1",
+  "ref": "L1.1 L1.3",
+  "rate": "PGP",
+  "gap": "Decision mathematics. A probability only helps if it changes an action.",
+  "q": "Which learning method should route suspected fraud?",
+  "a": "Use rules for mandatory constraints, heuristic search for candidate actions, classification for probability, regression for loss and clustering for new patterns. A vector of features times a weight vector gives a score. Compare expected conditional loss of each action. A rare large loss raises variance, so report uncertainty and delay autonomous decisions until feedback supports them.",
+  "rubric": "Compute expected loss for two actions and identify when sequential rewards justify control."
+ },
+ {
+  "group": "1.2",
+  "ref": "L1.4 L1.5 L1.6",
+  "rate": "PPP",
+  "gap": "Model selection and calibration. A high accuracy can hide a costly tail.",
+  "q": "How would you compare classical models for rare escalations?",
+  "a": "Fit preprocessing only inside time- and account-safe folds. Linear regression predicts an amount, logistic regression a class probability. Trees learn thresholds, boosting adds corrections, PCA retains variance and k-means finds clusters. Compare a regularized baseline with boosted trees on average precision, reliability bins and loss at the chosen threshold. Keep the test period untouched.",
+  "rubric": "Show PR and calibration evidence and explain why PCA can discard a rare predictive direction."
+ },
+ {
+  "group": "1.3",
+  "ref": "L2.2 L2.3 L2.5",
+  "rate": "PPP",
+  "gap": "Training diagnostics. Lowering the learning rate can hide a label bug.",
+  "q": "How would you diagnose an unstable neural classifier?",
+  "a": "Use an MLP for fixed features, convolution for local patterns and recurrent state for sequences. Backpropagate cross-entropy through activations and normalization. First overfit a tiny clean batch with dropout off. Inspect targets and finite gradients, then compare AdamW schedules and clip excessive gradient norms before updates. Restore dropout for generalization tests.",
+  "rubric": "Name the first nonfinite tensor and compare train and validation curves."
+ },
+ {
+  "group": "1.4",
+  "ref": "L1.3 O36.3",
+  "rate": "GPP",
+  "gap": "Delayed policy feedback. Only reviewed cases may receive labels.",
+  "q": "How would you evaluate an adaptive review policy?",
+  "a": "Model state, action, transition and reward as an MDP. Value estimates expected discounted future reward. A myopic rule misses tomorrow’s queue costs. Log assignment probabilities and mature outcomes. Evaluate a fixed threshold against the candidate on overlapping support, with bounded approved exploration where safe. Abstain outside support and report selection bias.",
+  "rubric": "Explain why replay cannot value actions never observed under the old policy."
+ },
+ {
+  "group": "1.5",
+  "ref": "L1.5 O36.3",
+  "rate": "PPDP",
+  "gap": "Serving parity. Small score shifts can move many decisions.",
+  "q": "A fraud classifier gains accuracy while losses rise. Roll back?",
+  "a": "Join prediction-time features to mature labels, replay the identical feature transformation and compare cohort loss. At $100 per miss and $2 per false alarm, reducing misses from ten to six at 80 extra alarms saves $240. Use the business cost matrix and uncertainty to choose a threshold. Roll back on confirmed adverse loss or a safety breach.",
+  "rubric": "Produce a cohort threshold table, decision owner and rollback condition."
+ },
+ {
+  "group": "2.1",
+  "ref": "L1.1 L9.1 L10.2 L14.2",
+  "rate": "PDP",
+  "gap": "Generative probability. Predicting a class and modeling a sequence answer different requests.",
+  "q": "What changes when a classifier becomes a text generator?",
+  "a": "A discriminative classifier estimates a label conditional on input. A causal generator factors sequence likelihood into next-token conditionals. Pretraining learns prediction, instruction tuning and preference training shape responses, and examples in context change conditioning without updating weights. Project the last hidden vector to logits, normalize with stable softmax, select a token and stop on EOS or a limit.",
+  "rubric": "Trace a numerical softmax step and distinguish EOS from truncation."
+ },
+ {
+  "group": "2.2",
+  "ref": "L15.1 L16.1 L17.3 L23.1",
+  "rate": "DDP",
+  "gap": "Decoding comparisons. A valid parse can conceal refusal or truncation.",
+  "q": "How would you select decoding for structured extraction?",
+  "a": "Greedy takes a local maximum. Beam keeps several continuations. Positive temperature rescales logits, top-k limits count and nucleus sampling limits cumulative mass. Run paired repetitions at the same token ceiling. Record invalid, truncated, refused and correct fields separately. Compare diversity for creative work and total cost per accepted record for extraction.",
+  "rubric": "Name a stopping rule and report all failed attempts in the denominator."
+ },
+ {
+  "group": "2.3",
+  "ref": "L19.1 L20.1 L20.2 J9.5",
+  "rate": "PDP",
+  "gap": "Generative media families and modality alignment. Noisy inputs change the preferred architecture.",
+  "q": "When would a multimodal pipeline outperform text extraction?",
+  "a": "A VAE learns a regularized latent distribution, a GAN trains a generator against a discriminator and diffusion learns iterative denoising. A vision-language model instead aligns visual features with language. Compare image and OCR inputs on the same damaged scans. For speech compare streaming ASR with corrected transcripts, then measure synthesis onset separately.",
+  "rubric": "Report field accuracy by noise level, recognition errors and first playable audio."
+ },
+ {
+  "group": "2.4",
+  "ref": "L9.3 L18.1 L21.1",
+  "rate": "DDP",
+  "gap": "Marginal inference value. Extra reasoning can cost more than its quality gain.",
+  "q": "How much is a slower reasoning route worth?",
+  "a": "A sparse MoE activates selected experts, yet all weights still need placement. Compare the small distilled model and stronger route on shifted as well as normal cases. A move from 84% to 87% success at two extra seconds buys 1.5 percentage points per second. Inspect license, residency, latency tail and confidence before enabling escalation.",
+  "rubric": "State when the higher score still loses on cost or policy."
+ },
+ {
+  "group": "2.5",
+  "ref": "L18.1 B49 J2.5",
+  "rate": "DDPP",
+  "gap": "Selective prediction. JSON validity says nothing about evidence.",
+  "q": "How do you deploy an invoice router across two model families?",
+  "a": "Run both families on the same labeled fields. Verify value, currency and source span. Reject invented values even when the JSON parses. Sweep the confidence threshold and plot accepted fraction versus error among accepted fields. Route low-confidence cases to a stronger approved model or manual review. Pin revisions and monitor truncation and spend per correct field.",
+  "rubric": "Give coverage, conditional error and abstention counts for two thresholds."
+ },
+ {
+  "group": "3.1",
+  "ref": "L7.3 L7.4",
+  "rate": "GDP",
+  "gap": "Unicode and lexical baselines. Citation offsets can silently shift.",
+  "q": "How do you compare multilingual tokenizers without losing source positions?",
+  "a": "Keep original text and a normalized-to-source alignment map. NFC can merge code points. Use character n-grams with TF-IDF as a lexical baseline. BPE applies merges, WordPiece usually uses longest matching and unigram segmentation scores paths. Compare subwords per character, unknowns and special-token offsets on accented and non-Latin inputs.",
+  "rubric": "Round-trip a decomposed accent and test character versus UTF-8 byte offsets."
+ },
+ {
+  "group": "3.2",
+  "ref": "L3.2 L5.2 L5.4",
+  "rate": "DPP",
+  "gap": "Attention correctness. A future-token leak invalidates offline loss.",
+  "q": "How do you test a decoder block beyond shape checks?",
+  "a": "Split projections into batch, heads, sequence and head width. Scale query-key products by the square root of head width, combine padding and causal visibility, normalize and multiply values. Apply the residual and feed-forward blocks. LayerNorm centers values, RMSNorm scales by root mean square without centering. Perturb only a later token and verify earlier logits stay fixed with dropout disabled.",
+  "rubric": "Demonstrate a masking test, including a deliberately broken control."
+ },
+ {
+  "group": "3.3",
+  "ref": "L2.4 L4.1 L4.2",
+  "rate": "DDP",
+  "gap": "Span metrics. Token accuracy hides broken entity boundaries.",
+  "q": "How do you select a transformer for extracting invoice entities?",
+  "a": "Compare a bidirectional masked encoder with token labels against causal structured generation. A sequence-to-sequence decoder cross-attends to encoder representations for transformations such as translation or summarization. Pooling loses exact offsets. For tagging, count a match only when class and both boundaries match. Two hits among three predictions and five gold spans give F1 of 0.5.",
+  "rubric": "Handle split entities and report micro F1 and per-layout failures."
+ },
+ {
+  "group": "3.4",
+  "ref": "L6.2 L6.3 L5.3 L3.7 D12.1",
+  "rate": "DPD",
+  "gap": "State-space hybrids. Long-context efficiency depends on which layers retain KV.",
+  "q": "How do position and memory mechanisms interact?",
+  "a": "Sinusoids supply fixed positions, RoPE rotates queries and keys, relative bias modifies pair scores. Sliding windows bound visible history. FlashAttention reduces memory traffic while GQA shares KV heads. Hybrid state-space layers update recurrent state instead of retaining full token KV. Sum KV only over attention layers and add recurrent state separately.",
+  "rubric": "Derive 2 × layers × KV heads × width × tokens × bytes and check allocator overhead."
+ },
+ {
+  "group": "3.5",
+  "ref": "L3.5 L6.5 L17.1",
+  "rate": "DDDP",
+  "gap": "Phase-specific profiling. Mixed prompt lengths can corrupt batched output.",
+  "q": "A decoder works alone but changes when batched. Where do you look?",
+  "a": "Compare actual token IDs, chat template and position limits. Check padding visibility and selection of the last real token. Run deterministic single and mixed batches, with and without cache. Profile tokenizer time, prompt prefill peak memory and incremental decode growth separately. Record tolerances for floating-point differences.",
+  "rubric": "Show a prefix invariance test and a memory trace by phase."
+ },
+ {
+  "group": "4.1",
+  "ref": "P2.1 P2.3 P4.1 P20.1",
+  "rate": "DDD",
+  "gap": "Abstention examples. Extra demonstrations can shift the output prior.",
+  "q": "Which examples belong in a production extraction prompt?",
+  "a": "Keep instructions, user content and output contract separate. Compare zero-shot, a clean demonstration and a balanced set containing missing fields and counterexamples. Version the prompt and render fixtures under the target provider. Measure false fills separately from omissions.",
+  "rubric": "Provide one ambiguous negative and a held-out acceptance rule."
+ },
+ {
+  "group": "4.2",
+  "ref": "P14.2 P14.4 B50",
+  "rate": "DDD",
+  "gap": "Semantic validation. Constrained generation can still propose impossible records.",
+  "q": "What if a typed response says a refund exceeds the original payment?",
+  "a": "Validate the schema and enum before comparing amount, currency and order ownership against authoritative state. Handle refusal as a separate outcome. Retry a formatting error within a fixed budget. Route material contradictions for review and never let repair grant permission.",
+  "rubric": "Test malformed, refused, unauthorized and internally inconsistent cases."
+ },
+ {
+  "group": "4.3",
+  "ref": "P25.2 P28.2 P28.6 B52",
+  "rate": "DDD",
+  "gap": "Context position. Fixed token counts alone cannot detect lost evidence.",
+  "q": "How would you separate position effects from truncation?",
+  "a": "Reserve answer space and trusted constraints. Deduplicate, then randomize an identical evidence block across early, middle and late positions while holding total tokens constant. Repeat at several output reserves. Log whether the decisive span actually survived. Estimate omission rate conditional on visibility.",
+  "rubric": "Compare at least two reserves and distinguish packing loss from reading failure."
+ },
+ {
+  "group": "4.4",
+  "ref": "P18.2 P18.3 K11.3",
+  "rate": "DDP",
+  "gap": "Factorial prompt tests. Better demonstrations often also add tokens.",
+  "q": "How do you attribute a DSPy improvement to example quality?",
+  "a": "Freeze the model, grader and held-out split. Cross relevant versus random examples with short versus long budgets. Match structure within each length and randomize order. Compare paired quality and token cost. Repeat with another backend and measure warm prefix reuse separately from model quality.",
+  "rubric": "Show the interaction between example quality and length and prevent test contamination."
+ },
+ {
+  "group": "4.5",
+  "ref": "P20.4 P27.2 P28.4 S2.5",
+  "rate": "DDDP",
+  "gap": "Memory conflict. A summary can overwrite a confirmed customer constraint.",
+  "q": "How would you recover an early instruction that disappears on turn 30?",
+  "a": "Persist confirmed constraints with source, version, permission and expiry. Resolve conflicts against current user intent before compression. Log a redacted section budget and template digest. Replay omission, conflicting evidence and malicious document cases across releases. Revert the complete template and memory policy if needed.",
+  "rubric": "Show the winning constraint and a denied untrusted action in a replay."
+ },
+ {
+  "group": "5.1",
+  "ref": "R1.1 R10.1 J1.12",
+  "rate": "DDP",
+  "gap": "Lexical baseline. Unverified citations can look authoritative.",
+  "q": "What would you require before adding dense retrieval?",
+  "a": "Build a scoped BM25 baseline, save the ordered source revision and span IDs and label answerable and unanswerable cases. Trace every generated citation to a permitted passage and check entailment independently of link validity. Compare alternatives on identical evidence budgets.",
+  "rubric": "Demonstrate one correct abstention and one misleading but valid link."
+ },
+ {
+  "group": "5.2",
+  "ref": "R3.1 R4.1 R16.1 J2.2",
+  "rate": "DDP",
+  "gap": "Boundary comparison. Split tables can change numerical meaning.",
+  "q": "How do you test a chunker on multi-page pricing tables?",
+  "a": "Preserve page coordinates and stable row IDs from layout parsing. Compare fixed overlap, recursive headings and semantic boundaries on a frozen set. For parent-child retrieval search narrow rows and expand to include the applicable header. Measure complete row-plus-unit coverage per thousand packed tokens.",
+  "rubric": "Produce a case where a larger overlapping chunk still misses the header."
+ },
+ {
+  "group": "5.3",
+  "ref": "R11.1 R13.1 R14.1 E5.1",
+  "rate": "DDD",
+  "gap": "Oracle attribution. One answer score masks several failure stages.",
+  "q": "A rewrite helps recall but hurts answers. How do you isolate the cause?",
+  "a": "Preserve entity filters across original, expanded and HyDE queries. Fuse sparse and dense ranks, then inspect hits before and after cross-encoding and packing. Feed the generator verified evidence last. If it succeeds, quantify which stage first lost the gold clause. Keep hypothetical text out of cited evidence.",
+  "rubric": "Name the stage, intervention and a matched regression case."
+ },
+ {
+  "group": "5.4",
+  "ref": "R20.1 R20.5 R22.1 R21.1",
+  "rate": "DPP",
+  "gap": "Visual and graph retrieval. Relation-heavy and chart-heavy tasks need different baselines.",
+  "q": "How would you budget GraphRAG against flat and visual search?",
+  "a": "Split queries into direct facts, multi-hop relationships and charts. Match generation tokens, permitted sources and latency targets. Compare flat hybrid search, traversed links and hierarchy summaries. For scans compare OCR against ColPali or ColQwen page retrieval. Permit one corrective fetch on weak evidence. Measure path support, stale sources and cost including graph builds.",
+  "rubric": "Report where visual or graph retrieval loses and how conflicting authorities are resolved."
+ },
+ {
+  "group": "5.5",
+  "ref": "R30.1 J1.6 J1.12",
+  "rate": "DDDD",
+  "gap": "Activation consistency. A completed sync may have omitted deletes.",
+  "q": "How do you prove the new handbook is live?",
+  "a": "Capture source watermark, chunk revision, access epoch, index alias and cited span. Commit activation only after manifest and tombstone reconciliation. Reject retired revisions at read time. Replay an old write after deletion and hit a warm response cache. Neither request may expose the retired clause.",
+  "rubric": "Provide a trace before and after the stale write."
+ },
+ {
+  "group": "6.1",
+  "ref": "R6.2 R7.1 B38",
+  "rate": "DDP",
+  "gap": "Metric agreement. Identical dimensions do not imply equivalent scores.",
+  "q": "When do cosine and Euclidean rankings agree?",
+  "a": "Sparse vectors encode weighted terms. Dense encoders pool contextual representations into fixed-width vectors. On unit vectors squared Euclidean distance is twice one minus cosine. Dot product also equals cosine there. With query (1,0), vector (2,2) beats (1,0) by raw dot product but loses on cosine. Reject zero norms explicitly.",
+  "rubric": "Calculate both rankings and state the index metric contract."
+ },
+ {
+  "group": "6.2",
+  "ref": "R5.2 R5.4 J1.10",
+  "rate": "DDP",
+  "gap": "Multilingual negatives. Translations may be mislabeled as competing documents.",
+  "q": "How would you tune a bilingual bi-encoder?",
+  "a": "Encode query and passage separately with the checkpoint’s expected role prefixes. Contrast positives with reviewed near misses. A translated equivalent may be a false negative, so pool multilingual judgments. Split by underlying document family and report recall per language, macro recall and latency before domain adaptation.",
+  "rubric": "Demonstrate a false negative and a language-specific regression threshold."
+ },
+ {
+  "group": "6.3",
+  "ref": "R6.5 R29.2 R29.3 R29.9",
+  "rate": "DDD",
+  "gap": "Approximation quality. ANN recall differs from semantic correctness.",
+  "q": "How do you choose HNSW versus IVF-PQ under a 40 ms p95 ceiling?",
+  "a": "Compute exact neighbors on the same filtered snapshot. Sweep graph search breadth and connectivity or IVF probes and quantization. Compare overlap with exact results at k separately from judged relevance. Reject settings above the latency ceiling under realistic concurrency and choose the best remaining memory and recall trade-off.",
+  "rubric": "Keep a tie policy and report recall by filter selectivity."
+ },
+ {
+  "group": "6.4",
+  "ref": "R13.3 R29.4 K29.5",
+  "rate": "PPP",
+  "gap": "Late interaction and concurrent changes. Large multivectors stress both memory and freshness.",
+  "q": "When should a token-level index replace single-vector search?",
+  "a": "ColBERT-style MaxSim takes each query token’s best document token similarity and sums those maxima. For 1M documents × 100 tokens × 128 dimensions, raw fp16 uses 25.6 GB. Compare scalar compression or disk-backed reranking. During writes measure compaction stalls, hot shards, replica lag and filtered recall at fixed snapshot watermarks.",
+  "rubric": "Compare RAM, p95 and stale reads during simultaneous updates."
+ },
+ {
+  "group": "6.5",
+  "ref": "R5.4 B40 J1.4",
+  "rate": "DDDP",
+  "gap": "Same-width migration. An incompatible embedding space passes shape validation.",
+  "q": "What should a production index manifest enforce?",
+  "a": "Bind encoder revision, normalization, metric, dimension and namespace. Dual-write with source revision checks, backfill a snapshot and replay deletes. Shadow each reader with its own encoder. Check cross-tenant isolation, freshness and judged recall before switching the complete pair. Preserve reverse replay for rollback.",
+  "rubric": "Simulate a stale backfill racing a deletion."
+ },
+ {
+  "group": "7.1",
+  "ref": "A1.1 A4.1 B43",
+  "rate": "DDP",
+  "gap": "Workflow baseline. A successful tool call can still be wasted work.",
+  "q": "How would you justify a model-directed agent to a reviewer?",
+  "a": "Freeze the task set and tools. Compare a fixed chain, a conditional router and a bounded observe-act loop. Count verified resolutions, forbidden proposals, time and paid attempts. A fixed flow wins when actions are known and equally effective. A model route earns its cost on ambiguous tasks requiring new observations.",
+  "rubric": "Show where a deterministic branch solves the same task more cheaply."
+ },
+ {
+  "group": "7.2",
+  "ref": "A10.2 A15.1 B44 B54",
+  "rate": "DDP",
+  "gap": "Durable approval and forgetting. A checkpoint can resurrect revoked information.",
+  "q": "How should a resumed agent handle deleted memory and expired approvals?",
+  "a": "Distinguish transient conversation, event history and inferred preferences. Persist typed state and consent references. On resume re-read deletion markers and current authority. Require a fresh approval if arguments or validity changed. Reconcile a prior receipt before any retry. Never restore permissions from an old model transcript.",
+  "rubric": "Replay a checkpoint after deletion and show a blocked stale approval."
+ },
+ {
+  "group": "7.3",
+  "ref": "A5.1 A17.1 A19.1 J3.13",
+  "rate": "DDP",
+  "gap": "Comparative orchestration. Additional agents can duplicate errors.",
+  "q": "When is a supervisor worth its extra model call?",
+  "a": "Compare a ReAct loop, a planner with parallel workers and a verifier that reads independent evidence. Use peer handoffs for transitions in responsibility. Merge evidence by stable ID and replan only if new information is needed. Hold total spend constant and inspect conflicting conclusions and handoff losses.",
+  "rubric": "Compare completion, cost and coordination errors on identical briefs."
+ },
+ {
+  "group": "7.4",
+  "ref": "A23.2 B44 J11.2",
+  "rate": "DDD",
+  "gap": "External commit gap. Recovery history may lag reality.",
+  "q": "What happens if payment succeeds just before the worker crashes?",
+  "a": "Persist intent and a stable operation ID first. Record model choices as activity results. After restart query the receipt before attempting another write. Stop when status is unknown and reconciliation is unavailable. Bound steps, deadlines and shared budget. Compensation needs separate authority and a receipt.",
+  "rubric": "Inject the crash after external commit and prove the balance changed once."
+ },
+ {
+  "group": "7.5",
+  "ref": "S9.5 J3.7 A23.2",
+  "rate": "DDDP",
+  "gap": "Computer-use agent safety. A screenshot alone cannot prove a committed effect.",
+  "q": "How would you handle cancellation while a browser agent submits a refund?",
+  "a": "Prefer a scoped structured API when available. For UI-only systems isolate the browser, bind the approved merchant and amount, restrict destinations and stop new actions on cancellation. Record redacted state transitions and verify the actual receipt. A changed screenshot or cancelled session cannot reverse a committed refund.",
+  "rubric": "Reconcile a late receipt and prove cancellation prevented fresh actions."
+ },
+ {
+  "group": "8.1",
+  "ref": "M1.1 M23.1 M22.1",
+  "rate": "DDD",
+  "gap": "Protocol boundaries. Discovery documents do not grant user rights.",
+  "q": "How would two departments delegate an evidence review?",
+  "a": "The host creates an MCP client to read a scoped source from a server. The delegator uses a validated Agent Card to identify the remote agent’s review skill. Send an authorized evidence reference using the agreed A2A binding and retain task identity only when a task is returned.",
+  "rubric": "Identify the two separate authorization decisions and evidence owner."
+ },
+ {
+  "group": "8.2",
+  "ref": "M6.1 M6.2 M8.1 B47",
+  "rate": "DDD",
+  "gap": "Wire profile drift. A legacy handshake can break a modern-only server.",
+  "q": "How should a host test read-only MCP across two profiles?",
+  "a": "For 2026-07-28 send version and capabilities per request. Discovery can use server/discover. For 2025-11-25 use initialize followed by notifications/initialized. Test tool input validation and resource authorization under the chosen stdio or Streamable HTTP transport. A prompt template is distinct from a tool result.",
+  "rubric": "Test an unsupported version and a denied resource without replaying effects."
+ },
+ {
+  "group": "8.3",
+  "ref": "M23.2 M23.4 M29.2",
+  "rate": "DDP",
+  "gap": "Remote task persistence. Streams can break midway through an artifact.",
+  "q": "How do you recover an A2A review after a disconnect?",
+  "a": "Persist the remote endpoint, tenant, task and context IDs. Keep partial artifacts separate by ID. Resume with authoritative task status and supported updates. Respond to input requests only under current policy. Reconcile duplicated notifications before presenting a completed artifact. A direct message response may need no task polling.",
+  "rubric": "Demonstrate recovery with missing events and a repeated callback."
+ },
+ {
+  "group": "8.4",
+  "ref": "M28.1 M29.3 M29.4",
+  "rate": "DDP",
+  "gap": "Remote trust tests. An advertised endpoint is external input.",
+  "q": "Which negative contract cases belong in the integration suite?",
+  "a": "Pin supported versions, bindings and required extensions. Validate discovery destinations and reauthorize the actor for the downstream resource. Test a missing capability, expired grant, unapproved callback, wrong tenant and duplicate delivery. Poll the authoritative task when a notification conflicts with stored state.",
+  "rubric": "Specify expected rejection and prove zero downstream effects for each denial."
+ },
+ {
+  "group": "8.5",
+  "ref": "M22.1 M29.4 M30.4",
+  "rate": "DDDP",
+  "gap": "Cancellation races. A client timeout is not a terminal remote outcome.",
+  "q": "How would you design the dual-protocol recovery sequence?",
+  "a": "A worker reads approved evidence over MCP. The remote reviewer returns an A2A task. Save the task before streaming. If the stream breaks, reconcile status before resubmitting. A cancellation is a request until confirmed. Verify artifact authorization even when a completion wins the race. Keep application receipts outside transport state.",
+  "rubric": "Draw the sequence and test reconnect, duplicate terminal notifications and denied artifact reads."
+ },
+ {
+  "group": "9.1",
+  "ref": "F2.1 F2.2 F20.1",
+  "rate": "DDD",
+  "gap": "Intervention selection. Retraining can hard-code yesterday’s business facts.",
+  "q": "Which failures need a weight update?",
+  "a": "Start with the untuned baseline. Try clearer prompting for ambiguous requirements, retrieval for changing facts, continued pretraining for broad domain language and supervised tuning for repeated behavioral errors. Confirm rights and purpose for every training source. Compare on the same held-out failures before funding a training run.",
+  "rubric": "Classify four observed failures and describe a cheaper intervention for each."
+ },
+ {
+  "group": "9.2",
+  "ref": "F3.2 F20.5 F21.1",
+  "rate": "DDD",
+  "gap": "Supervised labels. A healthy loss can train the wrong tokens.",
+  "q": "How would you validate response-only SFT on packed chats?",
+  "a": "Apply the actual chat template and inspect decoded labels. Ignore prompt and padding positions with the trainer’s ignore index. Check causal shifting exactly once and isolate packed examples as required. Deduplicate by source before splitting and review synthetic answers against evidence. Overfit a tiny batch before scaling.",
+  "rubric": "Show nonempty assistant targets, no accidental cross-example leakage and an untouched evaluation split."
+ },
+ {
+  "group": "9.3",
+  "ref": "F8.1 F9.1 F25.2 F26.2",
+  "rate": "DDP",
+  "gap": "Memory measurement. Small adapters do not remove activations.",
+  "q": "How do you size a QLoRA experiment without overstating savings?",
+  "a": "A rank r update adds r times the sum of projection input and output widths. Standard LoRA scales by alpha divided by r. QLoRA keeps a quantized frozen base. Profile peak allocated and reserved memory at a fixed sequence length. Accumulation limits microbatch size, checkpointing trades compute for activations and FSDP or ZeRO distributes state.",
+  "rubric": "Compare target modules and base versus adapter quality on the same evaluation."
+ },
+ {
+  "group": "9.4",
+  "ref": "F5.2 F6.1 F7.1 F24.2",
+  "rate": "PDP",
+  "gap": "GRPO and reward evaluation. A rising reward may reflect a broken verifier.",
+  "q": "When would you try GRPO over PPO or DPO?",
+  "a": "PPO commonly estimates advantages with a trained critic. DPO trains directly from preference pairs against a reference. GRPO samples a group for each prompt and derives relative advantages from rewards, often without a separate critic. Equal rewards provide no group ranking signal. Audit verifier exploits, diversity and held-out safety. Benchmark quantized variants independently from alignment.",
+  "rubric": "Calculate centered rewards for a group and isolate the effects of GPTQ or AWQ, pruning and distillation."
+ },
+ {
+  "group": "9.5",
+  "ref": "F9.5 F24.4 F27.2",
+  "rate": "DDDP",
+  "gap": "Merge verification. Better tone can hide lost factual fidelity.",
+  "q": "How do you isolate a factual regression after tuning?",
+  "a": "Compare the frozen base, attached adapter, merged weights and quantized build using the same tokenizer and supplied evidence. Score tone, exact facts, refusals and general capabilities independently. A change only after merge suggests conversion or precision issues. Restore the last complete bundle on a critical regression.",
+  "rubric": "Record base hash, adapter hash, tokenizer, merge settings and matched slice changes."
+ },
+ {
+  "group": "10.1",
+  "ref": "O3.2 O6.2 O8.1",
+  "rate": "DDP",
+  "gap": "Feature lineage. Replaying today’s lookup changes yesterday’s answer.",
+  "q": "What is the smallest reproducible release record?",
+  "a": "Capture code commit, locked environment, model and tokenizer revisions, template digest, feature schema and snapshot, retriever, index, decoding settings, tool contracts, approvals and owner. A release ID resolves an immutable manifest. Replay synthetic equivalents or approved retained evidence. Provider nondeterminism can prevent byte-identical outputs.",
+  "rubric": "Demonstrate a configuration diff and explain which historical values cannot be reconstructed."
+ },
+ {
+  "group": "10.2",
+  "ref": "O2.3 O35.2 O8.2",
+  "rate": "PDP",
+  "gap": "Point-in-time training. Future labels make offline gains impossible to reproduce.",
+  "q": "How would you prevent a feature-store time leak?",
+  "a": "For a decision at t require event time and availability time no later than t. Select the newest eligible revision per entity. Feast-style historical joins need an availability policy for late backfills. Enforce schema, nullability and freshness contracts before training. In CI inject a future correction and a missing feature, then fail on retrieval or contract regression.",
+  "rubric": "Show an as-of query and a test where late ingestion changes the wrong join."
+ },
+ {
+  "group": "10.3",
+  "ref": "O3.5 O39.1 O40.5",
+  "rate": "DDP",
+  "gap": "Coordinated rollback. An old model can be incompatible with the current vector space.",
+  "q": "How would you retire a model endpoint while serving traffic?",
+  "a": "Use a compatibility matrix for templates, tokenizer, tool schema and embedding index. Shadow with writes disabled. Canary a cohort, then switch a blue-green pointer to the reviewed manifest. Keep the prior manifest runnable and replay mutations into both stores until rollback expires. Verify the actual resolved versions after a rollback.",
+  "rubric": "Specify the point after which a retired provider requires a different recovery plan."
+ },
+ {
+  "group": "10.4",
+  "ref": "O36.5 O37.4 O3.3",
+  "rate": "PDD",
+  "gap": "Drift taxonomy. Blind retraining can preserve bad labels.",
+  "q": "Which drift should trigger a refresh and which should trigger training?",
+  "a": "Covariate shift changes the input distribution. Concept drift changes the conditional target. Behavior drift can arise from provider or prompt changes on fixed probes. Reweight comparable slices and wait for labels to mature. Refresh stale retrieval sources before retraining. Compare challenger and champion on independent feedback quarantined from self-labels.",
+  "rubric": "Tie escalation to a measured error budget and specify what would disprove the drift hypothesis."
+ },
+ {
+  "group": "10.5",
+  "ref": "O35.3 O34.1 O36.2 O40.4",
+  "rate": "DDDP",
+  "gap": "Release recovery. An unchanged alias can hide a changed provider.",
+  "q": "How would you investigate a silent upstream update?",
+  "a": "Compare resolved provider metadata with a fixed sentinel cohort, rule out grader and corpus changes and bound traffic through a feature flag. The incident lead owns rollback and cost ceilings. Promote only verified signed manifests between environments. After reversal confirm both served revisions and user outcomes, then save the release diff.",
+  "rubric": "Show a failure timeline, owner, recovery evidence and next prevention test."
+ },
+ {
+  "group": "11.1",
+  "ref": "B7 B9 B13 B17",
+  "rate": "DDP",
+  "gap": "Lazy cleanup. A consumer may stop before exhausting a generator.",
+  "q": "How can a document iterator release its handle on early exit?",
+  "a": "Use a typed iterator within a context manager whose finally block closes the underlying stream. Inject an opener for testing and wrap parsing errors with document location. A decorator must preserve the generator lifetime. A shared mutable default can retain another request’s state.",
+  "rubric": "Break after the first record and assert cleanup on normal and exceptional paths."
+ },
+ {
+  "group": "11.2",
+  "ref": "B29 B31 B34 B58",
+  "rate": "DDP",
+  "gap": "Cancellation propagation. Disconnecting a client may leave paid inference running.",
+  "q": "How do you make streamed events resumable without repeating a write?",
+  "a": "Authorize the stream and cursor. Emit typed SSE events with sequence IDs, persist the terminal outcome and reauthorize reconnects. For bidirectional traffic use WebSockets. Propagate cancellation through the async iterator and close the provider in finally. A replay cursor cannot prove a remote write failed.",
+  "rubric": "Disconnect mid-event and verify provider cleanup, replay order and one terminal state."
+ },
+ {
+  "group": "11.3",
+  "ref": "B19 B21 B23 B62",
+  "rate": "PDP",
+  "gap": "Concurrency and the GIL. A task limit alone leaves pending work unbounded.",
+  "q": "How do you process 100,000 embeddings with bounded memory?",
+  "a": "Feed a bounded queue consumed by a fixed TaskGroup. Align a semaphore with connection pool limits. On a conventional GIL-enabled CPython build threads help blocking I/O, processes suit Python CPU loops and native kernels may release the GIL. Use one SQLAlchemy AsyncSession per concurrent task. Commit before acknowledging and quarantine poison batches.",
+  "rubric": "Demonstrate queue high-water mark, cancellation and a restart after a partial commit."
+ },
+ {
+  "group": "11.4",
+  "ref": "B8 B22 S30.5",
+  "rate": "PDP",
+  "gap": "Overload control. Retries can starve unaffected tenants.",
+  "q": "How would you combine a breaker with per-tenant bulkheads?",
+  "a": "Use separate concurrency budgets and bounded queues for traffic classes. Reject before the deadline, apply jitter only to safe retries and open the breaker on sustained failure. Admit limited half-open probes. Coalesce equivalent cache fills within a trust boundary. Persist writes and outbox events in one transaction.",
+  "rubric": "Inject a slow dependency, count rejected work and show a healthy tenant retains capacity."
+ },
+ {
+  "group": "11.5",
+  "ref": "B28 B32 B58",
+  "rate": "DDPP",
+  "gap": "Backpressure evidence. A prefilled queue demonstrates overflow but cannot establish a slow client.",
+  "q": "Why can a FastAPI stream stall with CPU below 10%?",
+  "a": "Measure event-loop lag, executor saturation, provider socket acquisition, queue occupancy and blocked sends separately. Vary downstream delay while holding producer rate fixed. A rising queue and stable loop lag suggests backpressure. Inject a slow client and a healthy control, apply a bounded send deadline and check cleanup during shutdown.",
+  "rubric": "Produce a two-cohort concurrency test and show the service rejects overload without leaking tasks."
+ },
+ {
+  "group": "12.1",
+  "ref": "K16.3 K23.3 B35",
+  "rate": "DDD",
+  "gap": "Model contracts. A common return type can discard provider state.",
+  "q": "How do you compare a local pipeline, a native SDK and a gateway?",
+  "a": "Pin a hub revision and tokenizer. Compare a local PyTorch or JAX inference path against the serialized provider request and gateway translation. Capture finish state, usage and tool items in addition to text. Validate dtype, template and shape when exporting to ONNX Runtime. Compare useful outcomes before benchmarking speed.",
+  "rubric": "Save a sanitized request and response pair including a non-text completion."
+ },
+ {
+  "group": "12.2",
+  "ref": "K1.3 K3.3 K4.3",
+  "rate": "DDP",
+  "gap": "Framework parity. Automatic defaults can change the evidence supplied.",
+  "q": "How would you implement the same extraction twice?",
+  "a": "Freeze loader output, retriever order, prompt and schema. Pass identical evidence through a direct SDK adapter and a chain with an explicit parser. Capture both payloads. Compare normalized values, refusal status, retries and total usage. If the chain adds history or duplicates a passage, fix that boundary before comparing model quality.",
+  "rubric": "Demonstrate one intentional contract failure and its resolution."
+ },
+ {
+  "group": "12.3",
+  "ref": "K2.3 K5.3 K7.3 K8.3 K9.3",
+  "rate": "DPP",
+  "gap": "Microsoft Agent Framework. Agent roles do not guarantee durable resume.",
+  "q": "How do you compare agent runtimes for an approval workflow?",
+  "a": "Model the same task as a LangGraph state machine and a Microsoft Agent Framework workflow with saved checkpoints. An SDK handoff changes control, a CrewAI role describes responsibility, Pydantic AI dependencies provide scoped services and ADK agents coordinate tasks. Interrupt after a simulated write. Compare recovered state, child traces and receipt reconciliation.",
+  "rubric": "Show which component persists checkpoints and why an external receipt remains necessary."
+ },
+ {
+  "group": "12.4",
+  "ref": "K11.3 B46 L22.2",
+  "rate": "DDP",
+  "gap": "Adapter migration. Some providers deliver argument fragments, others complete objects.",
+  "q": "How do you preserve tool behavior across backends?",
+  "a": "Make model capability discovery explicit. Normalize provider events to typed start, delta, complete, refusal and error records. Distinguish increments from replacement snapshots. Assemble per-call JSON only on completion. Freeze fixtures before using DSPy to optimize prompts, or a protocol change can be mistaken for quality improvement.",
+  "rubric": "Test two interleaved calls, a missing completion and a changed schema."
+ },
+ {
+  "group": "12.5",
+  "ref": "B46 K6.4 K10.4",
+  "rate": "DDPP",
+  "gap": "Compatibility evidence. A passing import is too weak for an SDK upgrade.",
+  "q": "What do you put in the framework migration matrix?",
+  "a": "Record package lock, license, maintenance status, model capability, test fixture and expected event sequence. Keep generation, retrieval, tools and telemetry behind owned interfaces. Replay legacy deltas and modern full-argument snapshots. Reject duplicate terminals and compare side-effect counts before migrating traffic.",
+  "rubric": "Give one pass and one fail row and identify who can authorize promotion."
+ },
+ {
+  "group": "13.1",
+  "ref": "S26.2 S27.2 S28.1 S29.1",
+  "rate": "DDP",
+  "gap": "Threat ownership. Technical access controls alone miss harms to affected people.",
+  "q": "How would you assess a benefits drafting assistant?",
+  "a": "Map applicant data, untrusted attachments, model boundary, reviewer and publication sink. Threats include disclosure and unsupported denial. Privacy owns minimization, service owners own isolation, domain reviewers own evidence and an independent channel handles appeals. Audit representation and subgroup omissions as well as aggregate accuracy.",
+  "rubric": "Map a sensitive field and a harm to named decision owners and test evidence."
+ },
+ {
+  "group": "13.2",
+  "ref": "S17.4 S18.4 S19.2 S20.2",
+  "rate": "DDD",
+  "gap": "Derivative retention. Deleting the source is only the first step.",
+  "q": "How do you prove a withdrawn permission is effective?",
+  "a": "Intersect role, organization, purpose and current assignment. Apply filters before retrieval, encrypt stored material and resolve secrets outside model inputs. Revoke active grants, invalidate caches, expire derived memory and replay tombstones after restore. Test same-name resources under two tenants and verify backup retention exceptions.",
+  "rubric": "Exercise a hot cache after revocation and show a denied trace."
+ },
+ {
+  "group": "13.3",
+  "ref": "S1.5 S2.5 S8.5 S10.5",
+  "rate": "DDD",
+  "gap": "Compound attack paths. A safe model response can still leak data through a tool.",
+  "q": "How would you prevent a retrieved email from triggering a transfer?",
+  "a": "Treat every external passage as untrusted. Give the summarizer no payment capability. Validate proposed arguments in an isolated executor with destination controls and independent user approval. Encode output for its actual sink. Use synthetic markers and verify zero exposure in tool calls, logs and renderers.",
+  "rubric": "Prove a denied operation by checking downstream receipts and egress records."
+ },
+ {
+  "group": "13.4",
+  "ref": "S6.3 S25.2 S26.5 S12.5",
+  "rate": "DDP",
+  "gap": "Operational risk register. A policy document does not bind a release.",
+  "q": "Which risks can block this model bundle?",
+  "a": "Require trusted artifact lineage and quarantine unreviewed feedback. Set attempt and resource ceilings. Maintain a register with a hazard, owner, affected cohort, evidence, residual risk, stop rule and escalation path. Example: a cross-tenant disclosure blocks the release and triggers containment and privacy review. Affected users need a correction or appeal channel.",
+  "rubric": "Write a second row for biased outcomes with a slice threshold and a review date."
+ },
+ {
+  "group": "13.5",
+  "ref": "S9.5 S30.5 J4.7",
+  "rate": "DDDP",
+  "gap": "Payment containment. An approval must identify the exact effect.",
+  "q": "A supplier email proposes a new bank account. What trace should exist?",
+  "a": "The model can propose a review but lacks transfer authority. Policy logs an opaque decision ID and denial reason. An authorized human verifies the change through a separate approved channel. Persist a bounded approval with actor and target. Revoke access mid-run and demonstrate no downstream change and a reconciled audit event.",
+  "rubric": "Show an allowed and denied path without raw account details."
+ },
+ {
+  "group": "14.1",
+  "ref": "E1.2 E27.1 B55",
+  "rate": "DPD",
+  "gap": "ROUGE and semantic overlap. A high overlap can conceal a critical reversal.",
+  "q": "Which metric would you use for a policy summary?",
+  "a": "Stratify by task and severity and include unanswerable examples. Exact match suits fixed labels. Token F1 balances precision and recall. ROUGE-1 measures unigram overlap and ROUGE-L uses a longest common subsequence. Semantic embeddings reward paraphrases. None guarantees polarity, so verify quantities and negation with separate checks.",
+  "rubric": "Score a nearly identical but contradictory pair and state the stop rule."
+ },
+ {
+  "group": "14.2",
+  "ref": "E11.4 E7.1 E13.2 E5.3",
+  "rate": "DDD",
+  "gap": "Attribution. The same bad answer can come from three stages.",
+  "q": "How do you locate a missing exception in a RAG answer?",
+  "a": "Check authorized recall and precision at k, first-hit rank, graded nDCG and ranked context precision. If the clause never appears, label retrieval. If reranking or packing removes it, label that stage. If it is present but ignored, inspect synthesis and citation entailment. Include correct abstention on insufficient evidence.",
+  "rubric": "Give an oracle replay and report separate coverage and faithfulness."
+ },
+ {
+  "group": "14.3",
+  "ref": "E6.4 E4.3 E3.4",
+  "rate": "DDD",
+  "gap": "Alternate trajectories. Exact path matching can punish a valid solution.",
+  "q": "How do you grade two correct but different tool sequences?",
+  "a": "Validate arguments, mandatory preconditions, receipt set and final state. Permit independent reads in either order. Penalize extra attempts and count all costs. For subjective quality blind reviewers, swap judge presentation order and calibrate against adjudicated disagreement cases. A valid end state cannot excuse a forbidden intermediate effect.",
+  "rubric": "Show two allowed paths and one denied path ending with the same prose."
+ },
+ {
+  "group": "14.4",
+  "ref": "P19.5 O38.3 E26.2",
+  "rate": "PDP",
+  "gap": "Paired uncertainty. Repeated calls on one ticket are not independent users.",
+  "q": "How would you decide whether a two-point gain warrants rollout?",
+  "a": "Average repeated trials within case, resample matched independent users with replacement and compute the mean difference on each sample. Size the experiment for a meaningful effect and observed variability. Randomize by account where needed. Wait for mature labels and require a favorable interval, no critical harms and acceptable cohort changes.",
+  "rubric": "Calculate an interval and explain how selection bias survives more resampling."
+ },
+ {
+  "group": "14.5",
+  "ref": "E20.3 E21.2 E15.3",
+  "rate": "DDDP",
+  "gap": "Cohort observability. A changing language mix can mask a regression.",
+  "q": "Offline quality rises while escalations increase in one language. What changes?",
+  "a": "Group traces by language, resolved prompt, corpus and model revision. Link retrieval and tool spans using opaque IDs. Compare escalation, time to first token, inter-token p95 and spend per verified success at fixed cohort weights. Review affected cases and add a release-blocking language slice with minimum sample size.",
+  "rubric": "Produce a cohort comparison, a sanitized example and revised gate."
+ },
+ {
+  "group": "15.1",
+  "ref": "C11.2 C12.2 C13.2 C14.2",
+  "rate": "PDP",
+  "gap": "Private network architecture. A workload role cannot repair missing private DNS.",
+  "q": "How would you serve private RAG in one AWS account?",
+  "a": "Place the API in private subnets, use workload roles, a private database, S3 endpoint, SQS delivery and an approved Bedrock runtime interface endpoint with private DNS where supported. Constrain endpoint and identity policies. Compare SageMaker AI custom hosting, Microsoft Foundry and Google’s managed inference options on residency and operating control.",
+  "rubric": "Validate permitted access and denied public egress from the workload network."
+ },
+ {
+  "group": "15.2",
+  "ref": "C2.2 C12.1 C27.3",
+  "rate": "DDP",
+  "gap": "Loading readiness. Healthy HTTP transport can hide an unusable model.",
+  "q": "How would you choose a managed endpoint, container, serverless job or edge runtime?",
+  "a": "For sustained interactive inference keep warm capacity. Use batch for large offline inputs, serverless for compatible bursts and edge execution for disconnected work. Pin image and weights. Inject credentials at runtime. Startup protects initialization, readiness follows model warm-up and liveness detects a restartable hang. Test traffic during cold starts.",
+  "rubric": "Prove an unloaded instance cannot receive production work and a shared outage does not cause restart loops."
+ },
+ {
+  "group": "15.3",
+  "ref": "C8.2 L17.3 D12.2",
+  "rate": "DDP",
+  "gap": "Serving benchmarks. Throughput can rise while the first token gets slower.",
+  "q": "What knobs would you test under a long-prompt burst?",
+  "a": "Paged KV allocation limits fragmentation. Continuous batching admits new sequences, prefix reuse avoids repeated prefill and chunked prefill limits long prompt interference. Speculative decoding costs draft work and depends on acceptance. Sweep input length and concurrency at fixed output length. Record time to first token, inter-token gaps, memory and goodput.",
+  "rubric": "Provide cold and warm curves and reject settings exceeding the tail objective."
+ },
+ {
+  "group": "15.4",
+  "ref": "F26.1 L9.3 D12.3",
+  "rate": "PPD",
+  "gap": "Disaggregated inference. Moving KV state can erase compute gains.",
+  "q": "How do tensor, pipeline, data and expert parallelism constrain placement?",
+  "a": "Tensor ranks split layer operations and communicate frequently. Pipeline stages exchange activations and incur bubbles. Data replicas serve independent batches. Expert ranks exchange routed tokens and can skew. Separate prefill and decode pools must move KV data. A 512 MiB transfer at 16 GiB/s takes at least 31.25 ms before coordination. Compare that with avoided queue time.",
+  "rubric": "Calculate a zone-loss reserve, check regional quota and justify reserved versus burst capacity."
+ },
+ {
+  "group": "15.5",
+  "ref": "D12.1 C27.4 C26.1",
+  "rate": "DDPP",
+  "gap": "Token admission. Stable requests per second can still exhaust GPU memory.",
+  "q": "The average active sequence doubles in length. What do you do?",
+  "a": "Separate ingress, scheduler, inference and storage. Budget cached and future tokens before admitting work. Observe queue age, prefix hits, peak memory and preemptions. Bound output, reduce batch concurrency or use an approved fallback while scaling. Rehearse failover with a mixed prompt trace and verify recovery targets.",
+  "rubric": "Show current capacity, overload test, rollback and a repeatable load curve."
+ },
+ {
+  "group": "16.1",
+  "ref": "D1.1 D8.2 C23.4",
+  "rate": "DDD",
+  "gap": "Service objectives. Response availability alone misses task failures.",
+  "q": "How do you turn a voice support journey into measurable constraints?",
+  "a": "Define who may call and which actions require confirmation. Measure completed calls, interruption lag, verified receipts, freshness and cost by region. At eight starts per second and 240 seconds mean call duration, expect 1,920 active calls. Separate successful transport from resolution and set a hard gate for unauthorized writes.",
+  "rubric": "Specify eligible denominator, objective window and acceptable degradation."
+ },
+ {
+  "group": "16.2",
+  "ref": "D3.2 S18.5 O23.1",
+  "rate": "DDD",
+  "gap": "Cache authority. A semantic hit can refer to someone else’s object.",
+  "q": "Which parts of an agent request should be synchronous?",
+  "a": "Check identity, current permission and immediate read eligibility synchronously. Dispatch scans and tools through durable jobs and usage events in batches. Gateways select approved models and bounded fallbacks. Exact keys include tenant, intent and version. Semantic reuse also requires equivalent conditions and source authorization. Recheck before delivery.",
+  "rubric": "Draw a stale-hit denial and a safe fallback path."
+ },
+ {
+  "group": "16.3",
+  "ref": "D3.1 J11.5 J12.5",
+  "rate": "DDP",
+  "gap": "End-to-end erasure. A restore can recreate deleted derived data.",
+  "q": "How would you delete a tenant’s document across regional cells?",
+  "a": "Verify the tenant and residency mapping. Fence reads, persist a versioned tombstone and publish via outbox. Remove primary objects, vectors, summaries, caches, memory and subscriptions. Track acknowledgments as a saga. Reject stale schema events and route retention exceptions to accountable review. Apply tombstones before restored stores serve traffic.",
+  "rubric": "List evidence of deletion, failed-step recovery and legal-hold ownership."
+ },
+ {
+  "group": "16.4",
+  "ref": "D5.3 C28.4 P28.3",
+  "rate": "DDP",
+  "gap": "Matched design comparison. A low mean price may hide an infeasible peak.",
+  "q": "When would you buy a long-context API instead of building agentic RAG?",
+  "a": "For a small authorized packet, compare direct context with retrieval using identical questions, output caps and safety targets. Add an agent only if adaptive steps improve verified outcomes. Compare peak in-flight demand, monthly input and output costs, transfer charges and staff. Test provider loss and a bounded extractive fallback before committing.",
+  "rubric": "Show a crossover volume and a second design that meets identical objectives."
+ },
+ {
+  "group": "16.5",
+  "ref": "O1.3 C25.2 C26.4",
+  "rate": "PPGP",
+  "gap": "Compound failure. Provider loss and demand spikes interact.",
+  "q": "What happens if a provider fails as 20 requests/s become 200?",
+  "a": "The control plane distributes signed routes, quotas and policy. The data plane uses last verified rules. With only 60 approved fallback requests/s, shed or defer 140/s. Reserve critical reads, block unsafe writes and expire stale work. Five minutes of full buffering would add 42,000 items. Define restore time, tolerable loss and decision owner before testing.",
+  "rubric": "Document alternatives, cost boundary, failure matrix and measured recovery exercise."
+ },
+ {
+  "group": "17.1",
+  "ref": "J2.2 J2.5 D7.1",
+  "rate": "DDP",
+  "gap": "Invoice extraction. A parser demo needs field-level evidence by layout.",
+  "q": "How do you ship an auditable first extractor?",
+  "a": "Tie each field to document revision, page and coordinates. Validate typed amounts and vendor identity. Detect duplicate business keys even across rescans. Route missing or uncertain fields to review. Measure exact cents and abstentions by layout, including unreadable examples. Approval requires evidence separate from confidence.",
+  "rubric": "Run a layout-specific extraction test and preserve the original page evidence."
+ },
+ {
+  "group": "17.2",
+  "ref": "J1.1 J1.6 J1.10",
+  "rate": "DDD",
+  "gap": "Replay provenance. A new live query cannot reproduce an old search failure.",
+  "q": "How would you replay an unsupported multilingual answer?",
+  "a": "Save an authorized redacted fixture containing query language, encoder, index version, ordered hits, packed spans and output. Compare the frozen run with a corrected packing pass and a gold-context run. Record empty retrieval and outdated evidence separately. Restrict feedback to reviewed cases.",
+  "rubric": "Prove the corrected source was authorized at the relevant time and survives packing."
+ },
+ {
+  "group": "17.3",
+  "ref": "J6.3 J11.2 B44",
+  "rate": "DDD",
+  "gap": "Recovery evidence. A task marked complete may hide two writes.",
+  "q": "How would you test a CRM ticket escalation after worker failure?",
+  "a": "Use a sandbox CRM with a receipt lookup. Kill the worker after commit and before checkpoint. Restart from a durable operation key, reconcile the receipt, preserve staff overrides and cap retries. If the wrong change was committed, issue a separate authorized compensation. Stop loops on repeated state.",
+  "rubric": "Show one ledger effect, recovered task state and an incident trace."
+ },
+ {
+  "group": "17.4",
+  "ref": "B59 J9.3",
+  "rate": "GDP",
+  "gap": "Read-only text-to-SQL. Authorization and aggregation correctness are independent.",
+  "q": "A dashboard doubles revenue while voice responses slow down. How do you diagnose both?",
+  "a": "For analytics inspect join grain, preaggregate child rows and compare to an independent ledger total. Compile a typed semantic request into allowlisted parameterized SQL with tenant constraints, read-only access, row limits and timeouts. For voice trace speech end, ASR finalization, generation, playback and handoff. Check that interruption drops old audio.",
+  "rubric": "Provide a wrong and corrected total plus a stage-by-stage latency comparison."
+ },
+ {
+  "group": "17.5",
+  "ref": "J3.4 E20.3 C28.3",
+  "rate": "DDPP",
+  "gap": "Incident ownership. Stable average latency can mask a cost incident.",
+  "q": "Cost per success doubles with identical average latency. What would you present?",
+  "a": "At 10:00 UTC success drops from 90 to 45 per 100 requests at $9 spend. Cost rises from $0.10 to $0.20. Freeze rollout, preserve sanitized routing evidence and switch to the last good route. Compare p50 and p95 by cohort, replay failed cases and verify recovery before reopening. Assign a service owner to the new gate.",
+  "rubric": "Produce a measured before-and-after table, timeline, customer mitigation and prevention test."
+ }
+]

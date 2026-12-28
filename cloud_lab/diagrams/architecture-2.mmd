@@ -1,0 +1,9 @@
+flowchart LR
+    A["Employee"]
+    B["Policy gateway"]
+    C["Hybrid retriever"]
+    D["Grounded answer"]
+    E["Ingestion queue"]
+    F["Index builder"]
+    A --> B --> C --> D
+    E --> F --> C

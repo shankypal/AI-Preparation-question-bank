@@ -1,0 +1,184 @@
+[
+ {
+  "id": "T1",
+  "group": "1.2",
+  "name": "scikit-learn, pandas, XGBoost",
+  "q": "A notebook classifier gains 12 points after feature joins. How do you challenge it?",
+  "a": "Check pandas joins for duplicate IDs and timestamps after the decision. Fit encoders within a scikit-learn Pipeline only on training folds. Compare logistic regression with XGBoost on the same held-out accounts. Preserve an untouched future period. A gain that disappears after enforcing point-in-time availability was leakage."
+ },
+ {
+  "id": "T2",
+  "group": "1.3",
+  "name": "TensorFlow/Keras, PyTorch, Jupyter",
+  "q": "A Keras port diverges from a PyTorch classifier in a notebook. Where do you start?",
+  "a": "Restart Jupyter and replay cells in a clean process. Compare a single batch, channel order, dtype, training versus evaluation mode, dropout, reduction and whether the loss expects logits. Match one update with fixed weights before comparing learning curves. Save the batch and both outputs for CI."
+ },
+ {
+  "id": "T3",
+  "group": "2.3",
+  "name": "Diffusers, model cards",
+  "q": "How should two diffusion pipelines be benchmarked before launch?",
+  "a": "Check the model card for license, limitations and intended inputs. Freeze scheduler, resolution, prompt set and seed set where supported. Vary denoising steps at fixed hardware and report human preference, latency, memory and unsafe failure rates. Same seed need not imply pixel parity across runtimes."
+ },
+ {
+  "id": "T4",
+  "group": "3.1",
+  "name": "spaCy, SentencePiece, tiktoken",
+  "q": "Why does an entity move after an encoder change?",
+  "a": "spaCy spans refer to text boundaries while SentencePiece may normalize input and tiktoken counts depend on the selected encoding. Keep original offsets and round-trip source substrings. Test decomposed accents and multi-byte characters. Compare a tokenizer viewer with actual serialized model input before trusting its counts."
+ },
+ {
+  "id": "T5",
+  "group": "3.5",
+  "name": "PyTorch profiler, attention visualizers",
+  "q": "An attention heat map looks correct. Can the model still use future data?",
+  "a": "Yes. A visualization covers selected tensors and heads. Perturb a suffix, compare earlier logits and profile CPU tokenization, attention kernels, cache allocations and decode steps separately. Run profiling outside throughput measurements because instrumentation can change timing."
+ },
+ {
+  "id": "T6",
+  "group": "4.1",
+  "name": "Jinja2, JSON Schema",
+  "q": "How do you protect a prompt template against missing fields and unexpected output?",
+  "a": "Treat templates as trusted code and user strings as values. Configure StrictUndefined for required variables. Serialize evidence with a real encoder and constrain response shape using JSON Schema. Verify cross-field relationships outside the schema. Test missing input, delimiter text and a valid but ungrounded record."
+ },
+ {
+  "id": "T7",
+  "group": "5.2",
+  "name": "Docling, Tesseract",
+  "q": "How do you compare two document parsers without hiding OCR errors behind the LLM?",
+  "a": "Use Docling for structure and a Tesseract OCR baseline on the same rasterized scans. Score reading order, word accuracy, retained table headers and exact field coordinates before generation. Preserve originals and route uncertain numeric fields to review. A native text PDF is a separate evaluation slice."
+ },
+ {
+  "id": "T8",
+  "group": "5.4",
+  "name": "Neo4j, ColPali, ColQwen",
+  "q": "When would you use graph traversal and visual search together?",
+  "a": "Use an authorized graph to locate the related contract and effective amendment, then retrieve chart-bearing pages using a visual late-interaction representation. Require a path and visible page span for a claim. Compare against flat OCR search at equal cost. Stop traversal on inaccessible edges and evaluate stale entity links separately."
+ },
+ {
+  "id": "T9",
+  "group": "6.3",
+  "name": "hnswlib, FAISS",
+  "q": "How do you tune a local approximate index under an update-heavy workload?",
+  "a": "Keep a frozen exact FAISS reference and compare hnswlib graph degree and construction effort separately from search breadth. Measure resident memory, build time, recall and p95 at matched metric and k. Use a tested synchronization or snapshot strategy for concurrent mutation. A static benchmark cannot prove update safety."
+ },
+ {
+  "id": "T10",
+  "group": "7.4",
+  "name": "Temporal, sandbox runtimes",
+  "q": "When should a browser action be replaced with a connector?",
+  "a": "Prefer a structured connector with scoped authorization and idempotent receipts. If UI work is unavoidable, isolate the browser, restrict destinations, authorize the exact action and verify the resulting object independently. In Temporal keep browser I/O in an activity. A retry must reconcile an earlier commit before acting."
+ },
+ {
+  "id": "T11",
+  "group": "8.2",
+  "name": "MCP Python SDK, FastMCP, MCP Inspector",
+  "q": "Two packages both expose decorators. Are they interchangeable?",
+  "a": "Check the installed distribution and import path. The separately distributed FastMCP library and the official SDK follow independent version schedules. Use MCP Inspector or a fixture client to compare wire revision, declared input schema, structured result and error behavior. A matching decorator name proves no protocol compatibility."
+ },
+ {
+  "id": "T12",
+  "group": "8.4",
+  "name": "A2A SDKs, gRPC",
+  "q": "Can an HTTP-only client use every skill advertised by a gRPC service?",
+  "a": "A skill describes a capability. The client still needs a mutually supported interface and protocol profile with compatible authorization. Verify the Agent Card, negotiate a supported binding or use an approved adapter. Test an immediate message and a long-running task including cancellation and authorized artifact retrieval."
+ },
+ {
+  "id": "T13",
+  "group": "9.3",
+  "name": "Weights & Biases, Axolotl, Accelerate",
+  "q": "Two adapter runs use the same rank but consume different memory. What do you log?",
+  "a": "Record resolved Axolotl configuration, distributed launch settings, base revision, target layers, sequence length distribution, packing and precision. Use Weights & Biases or equivalent tracking for peaks and step timing without raw private examples. Compare actual trainable count, optimizer state and activation peaks."
+ },
+ {
+  "id": "T14",
+  "group": "10.2",
+  "name": "Airflow, Dagster, Kubeflow",
+  "q": "Which scheduler owns retraining after a corpus refresh?",
+  "a": "Airflow fits dependency-based scheduled tasks. Dagster can express data assets and freshness. Kubeflow Pipelines suits containerized ML steps on Kubernetes. Choose one authoritative run identity, persist input versions and make partition writes idempotent. Reprocess the same partition twice and check for a single artifact promotion."
+ },
+ {
+  "id": "T15",
+  "group": "10.2",
+  "name": "Feast, DVC, lakeFS",
+  "q": "Why is a versioned training snapshot insufficient for feature parity?",
+  "a": "DVC or lakeFS can identify the training data revision. A feature store such as Feast links historical retrieval and online features. An event timestamp alone misses late corrections. Compare feature availability time, source revision and transform version for a sampled historical prediction. Refuse backfills that import future knowledge."
+ },
+ {
+  "id": "T16",
+  "group": "10.3",
+  "name": "Argo CD, Helm",
+  "q": "Why does the cluster revert a manual emergency rollback?",
+  "a": "A reconciliation controller can restore the declared Git state. Correct the desired manifest, pin image and model artifacts, render Helm values and confirm the live workload reflects the approved revision. An emergency pause needs an owner, expiration and reconciliation plan. Inspect both image digest and served model ID."
+ },
+ {
+  "id": "T17",
+  "group": "11.3",
+  "name": "SQLAlchemy, Celery",
+  "q": "A Celery job performs work twice after losing its database connection. How do you respond?",
+  "a": "Give each task a fresh transaction scope, avoid sharing an AsyncSession across concurrent coroutines and make the business key unique. Confirm the external receipt before retrying uncertain writes. Test a crash between commit and acknowledgment. Broker retry settings alone do not coordinate the remote system."
+ },
+ {
+  "id": "T18",
+  "group": "11.5",
+  "name": "pytest, Ruff, mypy, uv",
+  "q": "Which checks belong in the Python upgrade pipeline?",
+  "a": "Use uv to resolve and lock an environment for each target interpreter. Run Ruff for lint rules, mypy for interface drift and pytest for behavioral contracts. Mock provider responses separately from integration tests. Test cancellation and concurrent access because static checks do not establish ordering or cleanup."
+ },
+ {
+  "id": "T19",
+  "group": "12.1",
+  "name": "JAX, Hugging Face Hub, ONNX Runtime",
+  "q": "A converted encoder is faster but retrieval quality drops. How do you find the regression?",
+  "a": "Pin the hub revision and pooling contract. Compare tokenizer outputs and masks, then numerical outputs of a reference JAX or PyTorch path and the exported runtime. Inspect precision and operator placement. Re-run judged retrieval including multilingual inputs. Faster kernels cannot repair incorrect pooling."
+ },
+ {
+  "id": "T20",
+  "group": "12.3",
+  "name": "Microsoft Agent Framework",
+  "q": "What persists when an enterprise approval workflow pauses?",
+  "a": "Persist workflow checkpoint state to a suitable durable backend and retain the run identity outside the process. Resume on compatible code with fresh authorization. Compare crash recovery with a LangGraph checkpointer using the same side-effect fixture. Validate business receipt reconciliation separately from graph recovery."
+ },
+ {
+  "id": "T21",
+  "group": "13.2",
+  "name": "Presidio, OPA, Vault",
+  "q": "Can a team use a PII detector as a permission engine?",
+  "a": "No. Presidio can detect candidate identifiers and apply masking. OPA can evaluate an explicit access policy with trusted attributes. Vault can manage credential access. Redact before export, deny if the policy service is unavailable for high-risk actions and verify a synthetic marker never reaches traces. Detection misses remain possible."
+ },
+ {
+  "id": "T22",
+  "group": "13.3",
+  "name": "NeMo Guardrails, Guardrails AI, Garak",
+  "q": "How do you evaluate a guardrail stack without confusing a filter with a security boundary?",
+  "a": "Use conversation policies for allowed flows and validation for output structure. Evaluate representative and adverse synthetic cases in an approved isolated fixture. Review authorized Garak assessment findings alongside false refusals. Enforce permissions at the resource service regardless of model or guardrail verdict. Record harmful effects and blocked proposals separately."
+ },
+ {
+  "id": "T23",
+  "group": "14.3",
+  "name": "Inspect AI, Fairlearn",
+  "q": "How do you evaluate a tool-using assistant across user groups?",
+  "a": "Define an Inspect AI task with isolated tools, test cases and a scorer tied to receipts. Export one scored outcome per independent unit. Use Fairlearn MetricFrame or matched grouping to compare rates and counts under approved attribute policies. Report missing labels, uncertainty and delayed outcomes before selecting a release."
+ },
+ {
+  "id": "T24",
+  "group": "15.3",
+  "name": "TensorRT-LLM, NVIDIA DCGM, KServe, Ray Serve",
+  "q": "When should you optimize GPU kernels rather than add replicas?",
+  "a": "Compare serving-engine throughput with the same precision and quality floor. Correlate DCGM device utilization and memory signals with queue age and prefill time. A TensorRT-LLM runtime affects model execution. KServe or Ray Serve can manage routing and deployment. Fix CPU starvation before buying accelerators."
+ },
+ {
+  "id": "T25",
+  "group": "16.2",
+  "name": "OpenAPI, gRPC, Kafka clients",
+  "q": "How do you migrate a synchronous endpoint to queued execution?",
+  "a": "Version the OpenAPI acceptance response and expose a status resource. Use gRPC for internal bounded calls with deadlines where appropriate. A Kafka event carries a stable operation key, schema revision and permitted identity reference. Enforce idempotency beyond broker delivery. Test a timeout followed by a successful late receipt."
+ },
+ {
+  "id": "T26",
+  "group": "17.5",
+  "name": "Locust, OpenTelemetry",
+  "q": "Why might a load test understate a production regression?",
+  "a": "A closed-loop user test can issue fewer requests as responses slow. Compare intended and achieved arrivals while controlling concurrency, prompt lengths, warm cache and provider quotas. Use correlated spans to isolate queue delay. Report rejection rate, task goodput and recovery time after the load stops."
+ }
+]

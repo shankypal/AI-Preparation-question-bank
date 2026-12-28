@@ -1,0 +1,41 @@
+x-runtime: &runtime
+  image: cloud-interview-api:demo
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+services:
+  api:
+    <<: *runtime
+    build: .
+    ports: ["127.0.0.1:18080:8000"]
+    depends_on:
+      model: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+  model:
+    <<: *runtime
+    command: ["uvicorn","model:app","--host","0.0.0.0","--port","8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+  worker:
+    <<: *runtime
+    command: ["python","worker.py"]
+    depends_on:
+      redis: {condition: service_healthy}
+    restart: on-failure
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10

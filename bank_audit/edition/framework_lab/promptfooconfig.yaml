@@ -1,0 +1,15 @@
+prompts:
+  - "{{ticket}}"
+providers:
+  - file://f38.py
+tests:
+  - vars:
+      ticket: Invoice issue
+    assert:
+      - type: equals
+        value: billing
+  - vars:
+      ticket: Delivery time
+    assert:
+      - type: equals
+        value: general

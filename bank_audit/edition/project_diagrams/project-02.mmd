@@ -1,0 +1,12 @@
+flowchart LR
+    A["Reader UI"]
+    B["Question API"]
+    C["Page retriever"]
+    D["Cited response"]
+    E["File intake"]
+    F["OCR workers"]
+    G["Page index"]
+    H["Quality review"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    G -->|evidence| C

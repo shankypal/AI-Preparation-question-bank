@@ -1,0 +1,20 @@
+name: Cloud interview lab
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: docker compose config --quiet
+      - run: docker compose build api
+      - run: docker compose up --wait --wait-timeout 90 --no-build
+      - run: docker compose exec -T api python smoke.py
+      - run: docker build -f Dockerfile.mcp -t interview-mcp:test .
+      - run: docker run --rm --network none interview-mcp:test python mcp_service.py --check
+      - if: always()
+        run: docker compose down --volumes

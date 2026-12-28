@@ -1,0 +1,12 @@
+flowchart LR
+    A["Clinical system"]
+    B["Identity checks"]
+    C["Evidence bundle"]
+    D["Draft engine"]
+    E["Clinical review"]
+    F["Attestation"]
+    G["EHR adapter"]
+    H["Audit events"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    D -->|draft only| E

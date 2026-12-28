@@ -1,0 +1,9 @@
+flowchart LR
+    A["Chat clients"]
+    B["Quota gate"]
+    C["Model router"]
+    D["GPU replicas"]
+    E["Batch queue"]
+    F["Capacity planner"]
+    A --> B --> C --> D
+    E --> F --> C

@@ -1,0 +1,306 @@
+AI|Artificial intelligence. Software that performs tasks such as recognizing speech or planning actions.
+ML|Machine learning. Learning patterns from examples to make decisions about new inputs.
+deep learning|Learning through multiple layers of calculations that each build on earlier results.
+NLP|Natural language processing. Software working with human speech or writing.
+LLM|Large language model. A system trained on large amounts of text to predict pieces of language.
+model|A learned calculation that turns inputs into predictions or generated content.
+inference|Using a trained model to make a prediction.
+training|Changing the model’s learned numbers by practicing on examples.
+parameter|A setting. In a trained model it usually means a number learned from data.
+weight|A learned number controlling how much a signal affects the result.
+vector|An ordered list of numbers, such as [2, 5, 1].
+matrix|Numbers arranged in rows and columns.
+tensor|An array of numbers that may have several dimensions.
+embedding|A list of learned numbers representing something such as a word, image or paragraph.
+tokenizer|Software that splits text into pieces and assigns each piece a numeric ID.
+token|In language models, a piece of text. In security, a credential presented to a service.
+prompt|Instructions and information given to a model.
+context|The information available when the model produces its answer.
+context window|Maximum number of text pieces a model can process together, including space needed for the answer.
+transformer|A neural network design that uses attention to connect relevant parts of the input.
+attention|A calculation that gives more influence to some pieces of input than others.
+encoder|A component that turns input into a numerical representation.
+decoder|A component that produces output pieces using the information available so far.
+logit|An unscaled score for a possible output. Higher means more favored.
+softmax|A calculation that turns a set of scores into probabilities adding to one.
+temperature|A setting that changes how strongly generation favors higher scores.
+BPE|Byte pair encoding. A way to learn text pieces by merging frequent neighboring pairs.
+vocabulary|The set of pieces the model can read or generate.
+loss|A number measuring how far a prediction is from the desired result.
+gradient|How the error would change if we slightly adjusted each learned number.
+optimizer|The procedure that adjusts learned numbers to reduce error.
+backpropagation|Working backward through calculations to find how each learned number affected the error.
+activation|An intermediate value produced as information passes through a model.
+batch|A set of examples or requests processed together.
+epoch|One pass through the training examples.
+validation|Checking against requirements. During training this usually means testing choices on separate examples.
+overfitting|Doing well on familiar examples but poorly on new ones.
+classifier|A model that chooses a category, such as billing or shipping.
+threshold|A cutoff for making a decision. A score above 0.8 might trigger a review.
+precision|In classification or search, how many selected items are right divided by all selected items. In computing it can mean how finely numbers are represented.
+recall|The fraction of all relevant items that were found.
+false positive|An item incorrectly flagged, such as a normal email marked spam.
+false negative|An item missed, such as spam allowed into the inbox.
+baseline|A starting result used to judge whether a change helps.
+fine-tuning|Training an existing model further on examples of a particular task.
+pretraining|Initial training on broad data before adapting the model to a narrower task.
+SFT|Supervised fine-tuning. Teaching a model with examples of inputs and desired replies.
+RLHF|Reinforcement learning from human feedback. Human preferences help define what replies to reward.
+DPO|Direct preference optimization. Training with pairs of preferred and rejected answers.
+PPO|Proximal policy optimization. Learning from rewards while discouraging excessively large behavior changes.
+LoRA|Low-rank adaptation. Learn a small pair of tables that adjust a larger frozen table.
+QLoRA|Train small adjustments while keeping the original model fixed in a lower-precision representation.
+PEFT|Parameter-efficient fine-tuning. Update only a small fraction of a model’s numbers.
+quantization|Representing numbers using fewer possible values to reduce storage and sometimes speed up calculation.
+distillation|Training a smaller model to imitate a stronger one.
+DDP|Distributed data parallel training. Multiple model copies learn from different examples and combine updates.
+FSDP|Fully sharded data parallel training. Devices share responsibility for storing model and training state.
+GPU|Graphics processing unit. A chip that can do many similar calculations at once.
+CPU|Central processing unit. The general-purpose processor in a computer.
+RAM|Working memory used by running programs.
+KV cache|Saved key and value calculations from earlier text so a model can reuse them as it writes.
+RAG|Retrieval-augmented generation. Look up relevant information first and give it to the model to support its answer.
+retrieval|Finding information relevant to a question.
+chunk|One section of a larger document, often stored separately for search.
+metadata|Extra facts about a record, such as its date, owner or source page.
+index|A structure that helps find records without scanning the entire collection.
+BM25|A search scoring method that rewards matching useful words while accounting for document length.
+reranker|A second scoring step that puts the most useful search results first.
+cross-encoder|A model that reads a question and candidate passage together to judge their match.
+cosine similarity|A measure of how closely two lists of numbers point in the same direction.
+ANN|In vector search, approximate nearest neighbors. Find likely close matches quickly while risking some misses.
+HNSW|A search structure that connects nearby vectors in layers, allowing large jumps followed by finer searches.
+OCR|Optical character recognition. Reading text from pictures of pages.
+hallucination|A generated claim that sounds plausible but is invented or unsupported.
+groundedness|Whether claims are supported by the evidence given to the model.
+faithfulness|Whether a response sticks to the supplied information without adding unsupported claims.
+agent|Software that can choose actions, observe results and decide what to do next.
+workflow|An organized sequence of tasks, decisions and handoffs.
+tool call|A request to run a program, such as a database lookup.
+state|Information the application keeps about what has happened so far.
+checkpoint|A saved point from which work or training can resume.
+idempotency|Repeating the same request has the same intended effect as doing it once.
+idempotent|Safe to repeat in the sense that the intended effect does not multiply.
+MCP|Model Context Protocol. Shared rules for applications to discover and use tools and information.
+A2A|Agent-to-Agent protocol. Shared rules for agents to exchange messages and manage delegated work.
+API|Application programming interface. Agreed rules for asking another program to do something.
+SDK|Software development kit. Ready-made code and tools for working with a service.
+HTTP|Rules used to send web requests and receive responses.
+REST|A style of web service that represents resources such as orders at addresses and uses standard operations.
+JSON|A text format for exchanging data, for example {"amount":20}.
+JSON-RPC|A message format for naming a remote operation, supplying inputs and matching a response to its request.
+schema|A description of what data fields are allowed and what kind of value each should contain.
+endpoint|The address where an application accepts a particular request.
+OAuth|A framework for granting limited access to a service without sharing a user’s password with the requesting app.
+authentication|Checking who a person or program is.
+authorization|Checking what an identified person or program may do.
+tenant|One customer or organization using a shared service.
+PII|Personally identifiable information. Data that can identify a person directly or in combination.
+RBAC|Role-based access control. Permissions depend on assigned roles.
+ABAC|Attribute-based access control. Permissions depend on facts such as department, location or record owner.
+prompt injection|Untrusted text attempts to steer a model away from the intended task.
+guardrail|A check or limit around what a system can accept, produce or do.
+SQL|Structured query language. A language for reading and updating database tables.
+cache|A saved result or calculation reused to avoid repeated work.
+latency|Elapsed time between a request and a response.
+throughput|Work completed per unit of time, such as 20 requests per second.
+p95|The 95th percentile. About 95 out of 100 measurements are at or below this value.
+timeout|The point when a caller stops waiting. Work on the other side may still finish.
+retry|Trying a failed operation again.
+fallback|A backup option used when the first choice fails.
+queue|A waiting list of work.
+concurrency|Having several tasks in progress during the same period.
+replica|Another running copy of a service or stored copy of data.
+shard|One part of a larger collection divided across devices or machines.
+trace|A connected record of the steps taken for one request.
+span|In tracing, the timed record of one operation within a request.
+metric|A number used to measure behavior or performance.
+SLO|Service level objective. A measurable target such as answering 99% of requests within two seconds.
+CI/CD|Continuous integration and delivery or deployment. Automatically testing changes and preparing or releasing them.
+rollback|Returning to a previously working version.
+canary|A limited release to a small part of traffic before expanding to everyone.
+drift|A change over time in incoming data, model behavior or their relationship.
+container|A way to run an application with its dependencies in an isolated environment.
+Kubernetes|Software for running, replacing and scaling groups of containers across machines.
+pod|A unit Kubernetes schedules, containing one or more containers.
+Docker|Tools for building and running container images.
+Terraform|A tool that creates and updates infrastructure from configuration files.
+async|A style of programming that lets a task yield while it waits so other work can run.
+streaming|Sending output in pieces as it becomes available.
+WebSocket|A long-lived connection that allows either side to send messages.
+complexity|How time or memory use grows as input size increases.
+O(n)|Work or space grows roughly in proportion to the number of input items.
+ID|Identifier. A label that distinguishes one item from another.
+GB|Gigabyte. One billion bytes when using decimal units.
+PDF|A file format that preserves the layout of pages, sometimes as images.
+XML|A format that surrounds data with named tags to show its structure.
+UI|User interface. The controls and information a person sees.
+CRM|Customer relationship management system. Software that stores customer details and interactions.
+HTML|The markup language used to structure a web page.
+FAISS|A library that finds items with similar lists of numbers.
+POST|A web request method commonly used to submit data or start work.
+ADK|Agent Development Kit. Tools for building applications whose agents can use services and coordinate tasks.
+IVF|Inverted file index. It groups vectors into buckets so a search can visit selected buckets.
+TRL|Transformer Reinforcement Learning. A library for training language models using examples or feedback.
+GPTQ|A method of reducing the precision of existing model weights while limiting changes to layer outputs.
+SSE|Server-sent events. A way for a server to keep sending updates over one web response.
+KL|A measure of how one probability distribution differs from another. The order matters.
+URL|The address of a resource, such as a web page.
+SKU|Stock keeping unit. A code for a particular product variant.
+DNS|Domain name system. The service that looks up network addresses for names.
+GGUF|A file format that stores model numbers and information needed to read them.
+AWS|Amazon Web Services, a provider of computing and storage services.
+ACL|Access control list. A record of who can perform which actions on an item.
+MRR|Mean reciprocal rank. Average of one divided by the position of the first correct result, with zero for no match.
+URI|A string that identifies a resource.
+PKCE|An authorization safeguard that ties redeeming a temporary code to the client that began the process.
+TLS|A protocol for protecting data in transit between network peers.
+AWQ|Activation-aware weight quantization. A way to compress model weights using information from sample inputs.
+CSV|A text table in which commas usually separate fields.
+RRF|Reciprocal rank fusion. Combine ranked lists by giving more points to items near the top.
+NF4|A four-bit format designed for values distributed roughly like a bell curve.
+NIST|US National Institute of Standards and Technology. It publishes technical guidance and standards.
+HPA|Horizontal Pod Autoscaler. A Kubernetes controller that changes the number of running copies based on measurements.
+MLP|Multilayer perceptron. A neural network that passes numbers through a sequence of connected layers.
+ASR|Automatic speech recognition. Converting speech into text.
+F1|A score combining precision and recall. It falls when either is poor.
+CRAG|Corrective retrieval-augmented generation. Check whether search results are useful and take corrective action when needed.
+YAML|A readable text format often used for settings. Indentation shows how items are grouped.
+TTL|Time to live. How long an item may remain valid before it expires.
+GIL|Global interpreter lock. In standard GIL-enabled Python, only one thread executes Python bytecode at a time per interpreter.
+CLI|Command line interface. A way to run software by typing commands.
+ROUGE|A family of scores measuring word or sequence overlap with reference text.
+S3|Amazon’s service for storing files as objects under named keys.
+UTC|Coordinated Universal Time, a common reference for comparing timestamps across regions.
+BERT|A transformer encoder trained to read clues on both sides of a word.
+GPT|Generative pre-trained transformer. A family of models trained to continue sequences.
+T5|A model that treats tasks as converting one piece of text into another.
+DOCX|A document format used by Microsoft Word.
+PQ|In vector search, product quantization. Store compact codes for parts of a vector.
+GRPO|Group relative policy optimization. Adjust a model using comparisons among rewards for several responses to the same prompt.
+RTO|Recovery time objective. Target time to restore a service after disruption.
+RPO|Recovery point objective. How far back recovered data can be allowed to fall.
+SLA|Service level agreement. A commitment about service quality made to customers.
+IDE|Integrated development environment. Software that brings editing, running and debugging code together.
+ERP|Enterprise resource planning software. A system for business records such as stock, payments and orders.
+PCA|Principal component analysis. Represent data using fewer directions while preserving as much variation as possible.
+dictionary|In Python, a structure mapping unique keys to values, such as a word to its count.
+Unicode|A standard that assigns numbers to text characters across languages.
+case folding|Converting text into a form suitable for matching without regard to capitalization.
+denominator|The number below the line in a fraction. In 3/5 it is 5.
+feature|An input used to make a prediction, such as the time a ticket arrived.
+label|The correct category or expected answer attached to a training example.
+supervised|Learning from examples paired with known target answers.
+unsupervised|Finding patterns in data without being given a target answer for each example.
+reinforcement learning|Learning how to choose actions by observing rewards over time.
+clustering|Grouping examples by similarity without starting with fixed category labels.
+neural network|A set of connected calculations that learns by adjusting its numbers.
+bias|In evaluation, a systematic tendency toward some outcomes. In a mathematical layer, it can also mean an added constant.
+ReAct|A pattern where a model decides what information it needs, takes an action and uses the result to decide what to do next.
+chain-of-thought|A sequence of intermediate reasoning steps. A generated explanation may not accurately describe the model’s internal calculations.
+self-consistency|Sampling multiple answers and combining them, often by voting.
+Tree of Thoughts|Exploring several possible solution paths and deciding which branches to continue.
+Graph of Thoughts|Organizing partial solutions so branches can share, revisit and combine intermediate results.
+template|Reusable text or code with spaces for values supplied later.
+jailbreak|An attempt to make a model ignore its intended restrictions.
+compression|Representing information in less space, sometimes at the cost of lost detail.
+instruction|A direction describing what the model should do.
+memory|In an assistant, information kept between steps. In hardware, space used by active programs.
+tool|A function or service the assistant can ask the application to run.
+function|A named block of code that performs a task when called.
+loop|A set of actions that repeats until a stopping rule is met.
+worker|A program or agent assigned part of a larger job.
+supervisor|A component that assigns work, checks results and decides what happens next.
+handoff|Transferring responsibility for a task to another agent or person.
+protocol|Agreed rules for exchanging messages between programs.
+transport|The mechanism that carries messages between programs.
+client|A program that makes requests to another program.
+server|A program or machine that handles requests.
+scope|The boundary of what a permission, request or stored item covers.
+permission|An action that a particular user or service is allowed to perform.
+credential|Information a program presents to prove its identity or access rights.
+audit|A review of records and controls to determine what happened and whether requirements were met.
+masking|Hiding information. In attention, blocking access to certain positions. In privacy, obscuring sensitive details.
+evaluation|Checking how well a system meets defined requirements.
+benchmark|A repeatable test that allows comparison under the same conditions.
+rubric|Written rules describing how to score an answer.
+judge|A human or model that scores a response against criteria.
+cohort|A group sharing a characteristic, such as language or sign-up month.
+sample|A selected portion of a larger collection, or a generated choice drawn from probabilities.
+query|The question or search request submitted to a system.
+document|A unit of source content, such as a policy or web page.
+sparse|Mostly empty or zero. In a model, it can mean only a subset of components runs at once.
+dense|Using most numerical positions or connections, rather than selecting only a few.
+knowledge graph|A representation of things and their relationships, such as a supplier making a particular part.
+GraphRAG|Using a network of linked facts or summaries to find evidence for generated answers.
+entity|An identifiable thing such as a person, organization or product.
+pipeline|A connected series of processing steps.
+adapter|In training, a small set of added weights. In integration, code that translates one interface to another.
+routing|Choosing which model, service or worker should handle a request.
+version|A particular saved edition of a model, file or program.
+deployment|Making a program or model available to serve users.
+monitoring|Collecting and checking signals that show how a live service is working.
+incident|An event that disrupts expected service or creates a risk requiring action.
+database|An organized store of records that programs can read and update.
+transaction|A group of database changes that succeed or fail together.
+event|A recorded occurrence such as an order being accepted.
+request|A message asking a service to do something.
+session|A period of related interactions tracked by the application.
+artifact|A saved output such as a report, trained model or generated file.
+resource|Something a program can access or use, such as a file or computing capacity.
+argument|A value supplied to a function when it is called.
+serialization|Turning data into a form that can be stored or transmitted.
+SDKs|Software development kits, collections of code and examples for connecting to a service.
+structured output|A reply organized into specified fields that another program can read.
+decomposition|Breaking a large task into smaller tasks with clearly defined inputs and outputs.
+long-context|Handling large amounts of input, such as an entire contract.
+executable plan|A list of actions with enough detail for software to carry them out and check the results.
+Qdrant|A database designed to search by numerical similarity while filtering by stored facts.
+CrewAI|A framework for organizing multiple AI agents into roles and assigned tasks.
+Ragas|Tools for measuring the quality of retrieval and model answers.
+DeepEval|A framework for testing language model applications against defined quality checks.
+TruLens|Tools for recording and assessing the steps in an AI application.
+misinformation|Incorrect claims that may sound convincing even when the source is missing or wrong.
+policy|A rule or set of rules. In learning systems, a way to choose actions given the current situation.
+encryption|Transforming readable data into protected data that requires an appropriate key to read.
+regression testing|Rerunning checks after a change to find behavior that used to work and now fails.
+disaster recovery|Restoring service and data after a major failure.
+cost optimization|Reducing spending while still meeting the required level of service.
+extractor|A program that pulls selected facts from a source such as a report.
+translation|Converting text from one language into another while trying to preserve its meaning.
+intake layer|The first part of a system that receives and classifies incoming work.
+coding assistant|Software that proposes code or tests based on instructions and available project information.
+stock availability|Whether enough units can actually be sold after reservations and recent orders.
+importer|A program that reads data from an external source and converts it into local records.
+silence detection|Using pauses in sound to estimate when a speaker has finished a turn.
+dot product|Multiply corresponding entries in two lists of numbers and add the results.
+Euclidean distance|Straight-line distance. Square the differences between corresponding coordinates, sum them and take the square root.
+reranking|Sorting a short list of search results again using a more detailed comparison.
+top-k|Keep the k highest-scoring choices. With k equal to three, all lower choices are excluded.
+top-p|Keep the smallest set of highest-probability choices whose total reaches the specified probability.
+greedy decoding|Always picking the next piece with the highest score.
+attention head|One of several separate calculations that compare positions and combine relevant information.
+dropout|A training technique that randomly switches off some intermediate values to reduce reliance on them.
+RoPE|Rotary position embeddings. Rotating pairs of numbers in attention so the model can use relative positions.
+prefill|The first stage of generation, when the model processes the supplied input.
+FP16|A way of storing a number in 16 bits or two bytes.
+MoE|Mixture of experts. A model that chooses a few specialized blocks to process each input piece.
+scaling|Changing the amount of work a system can handle by adjusting its resources.
+topology|How components of a system are connected.
+hybrid search|Combining two search methods, usually keyword matching and matching by meaning.
+semantic search|Finding content based on meaning even when the exact words differ.
+vector database|A system that stores lists of numbers and searches for similar ones.
+normalization|Putting values or text into a consistent form for comparison.
+API gateway|A shared entry point that checks and routes incoming application requests.
+rate limiting|Restricting how many requests are allowed during a period.
+microservice|An independently operated program responsible for one part of a larger application.
+Redis|A fast data store often used for saved results, counters and queues.
+Kafka|A system for storing ordered streams of events that multiple programs can read.
+RabbitMQ|A service that receives messages and delivers them to programs for processing.
+FastAPI|A Python framework for building web services.
+Pydantic|A Python library that checks whether incoming data fits declared types and rules.
+LangGraph|A library that represents application steps as nodes connected by possible transitions.
+LangChain|A toolkit for connecting model calls, external tools and application logic.
+DSPy|A framework for expressing language tasks as programs and improving them with examples and scores.
+LLMOps|The work of testing, releasing, monitoring and improving applications built with language models.
+MLOps|The engineering practices used to train, deploy and maintain machine learning systems.

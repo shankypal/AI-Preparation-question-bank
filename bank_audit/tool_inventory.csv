@@ -1,0 +1,147 @@
+﻿Domain,Category,Syllabus wording,Literal hits in original blocks,Example IDs only,Supplement references
+1,Frameworks and libraries,scikit-learn,0,,T1
+1,Frameworks and libraries,PyTorch,2,L12.2 F25.5,Round 12.1 T2 T5 T19
+1,Frameworks and libraries,XGBoost,0,,T1
+1,Frameworks and libraries,TensorFlow/Keras,0,,T2
+1,Tools and technologies,NumPy,3,R6.4 K26.3 K30.3,
+1,Tools and technologies,pandas,0,,T1
+1,Tools and technologies,Jupyter,0,,T2
+1,Tools and technologies,MLflow,9,O6.2 O9.3 K32.4 K37.1 K37.2 K37.3,
+2,Frameworks and libraries,Hugging Face Transformers,6,F1.6 K16.1 K16.2 K16.3 K16.4 K16.5,
+2,Frameworks and libraries,Diffusers,0,,T3
+2,Frameworks and libraries,provider SDKs,0,,
+2,Tools and technologies,Ollama,6,K21.1 K21.2 K21.3 K21.4 K21.5 K22.4,
+2,Tools and technologies,model cards,0,,T3
+2,Tools and technologies,tokenizer viewers,0,,
+3,Frameworks and libraries,Transformers,11,L2.3 R13.6 F1.6 K16.1 K16.2 K16.3,
+3,Frameworks and libraries,tokenizers,3,F18.3 K16.1 S25.1,Round 3.1
+3,Frameworks and libraries,spaCy,0,,T4
+3,Frameworks and libraries,SentencePiece,0,,T4
+3,Tools and technologies,PyTorch profiler,0,,T5
+3,Tools and technologies,tiktoken,0,,T4
+3,Tools and technologies,attention visualizers,0,,T5
+4,Frameworks and libraries,Jinja2,0,,T6
+4,Frameworks and libraries,Pydantic,16,P14.2 P14.7 P14.9 AF6.1 AF6.4 B25,Round 12.3
+4,Frameworks and libraries,DSPy,10,P18.2 P18.6 AF11.1 AF11.3 K11.1 K11.2,Round 4.4 Round 12.4
+4,Frameworks and libraries,Instructor,9,P14.2 P14.8 K8.4 K39.4 K40.1 K40.2,
+4,Tools and technologies,JSON Schema,2,P14.9 M20.3,T6
+4,Tools and technologies,promptfoo,9,P19.3 P19.7 K11.4 K34.4 K38.1 K38.2,
+4,Tools and technologies,token counters,0,,
+5,Frameworks and libraries,LlamaIndex,8,AF9.1 AF9.3 K3.1 K3.2 K3.3 K3.4,
+5,Frameworks and libraries,Haystack,10,P28.5 AF10.1 AF10.2 AF10.3 K3.4 K4.1,
+5,Frameworks and libraries,LangChain,12,P5.2 P5.7 P30.7 AF2.1 AF2.3 K1.1,
+5,Frameworks and libraries,Docling,0,,T7
+5,Tools and technologies,Tesseract,0,,T7
+5,Tools and technologies,OpenSearch,1,R11.8,
+5,Tools and technologies,Neo4j,0,,T8
+5,Tools and technologies,object storage,1,C15.1,
+6,Frameworks and libraries,Sentence Transformers,1,R13.6,
+6,Frameworks and libraries,FAISS,7,R29.6 K26.1 K26.2 K26.3 K26.4 K26.5,T9
+6,Frameworks and libraries,hnswlib,0,,T9
+6,Frameworks and libraries,ColBERT,1,R13.3,Round 6.4
+6,Tools and technologies,pgvector,9,R12.8 K24.4 K25.4 K28.4 K30.1 K30.2,
+6,Tools and technologies,Qdrant,8,R12.7 K26.4 K27.1 K27.2 K27.3 K27.4,
+6,Tools and technologies,Milvus,6,R29.7 K29.1 K29.2 K29.3 K29.4 K29.5,
+6,Tools and technologies,Weaviate,6,R11.6 K28.1 K28.2 K28.3 K28.4 K28.5,
+6,Tools and technologies,Pinecone,6,R26.6 K24.1 K24.2 K24.3 K24.4 K24.5,
+7,Frameworks and libraries,LangGraph,15,A15.5 AF1.1 AF2.3 K1.2 K1.4 K2.1,Round 12.3 T20
+7,Frameworks and libraries,Google ADK,6,AF7.1 K9.1 K9.2 K9.3 K9.4 K9.5,
+7,Frameworks and libraries,OpenAI Agents SDK,6,AF5.1 K7.1 K7.2 K7.3 K7.4 K7.5,
+7,Frameworks and libraries,CrewAI,6,AF3.1 K5.1 K5.2 K5.3 K5.4 K5.5,Round 12.3
+7,Tools and technologies,Temporal,2,L20.3 E13.4,T10
+7,Tools and technologies,Redis,5,R29.8 B61 B62 C16.1 C16.4,
+7,Tools and technologies,PostgreSQL,3,R12.8 K30.1 K30.3,
+7,Tools and technologies,sandbox runtimes,0,,T10
+8,Frameworks and libraries,MCP Python SDK,0,,T11
+8,Frameworks and libraries,FastMCP,1,M26.1,T11
+8,Frameworks and libraries,A2A SDKs,0,,T12
+8,Tools and technologies,MCP Inspector,0,,T11
+8,Tools and technologies,JSON-RPC,9,M1.2 M5.1 M9.2 M15.1 M15.3 M17.4,
+8,Tools and technologies,HTTP,38,AF13.2 M6.4 M8.1 M8.2 M8.4 M10.2,Round 8.2 T12
+8,Tools and technologies,OAuth,3,M10.2 M11.1 S16.1,
+8,Tools and technologies,JSON Schema,2,P14.9 M20.3,T6
+9,Frameworks and libraries,PEFT,9,F10.1 F10.6 F26.6 K17.1 K17.2 K17.3,
+9,Frameworks and libraries,TRL,7,F3.6 K17.4 K18.1 K18.2 K18.3 K18.4,
+9,Frameworks and libraries,Accelerate,3,F17.1 F26.7 K18.3,T13
+9,Frameworks and libraries,DeepSpeed,1,F26.6,
+9,Frameworks and libraries,bitsandbytes,1,F9.6,
+9,Tools and technologies,Weights & Biases,1,O9.3,T13
+9,Tools and technologies,Axolotl,1,F20.6,T13
+9,Tools and technologies,llama.cpp,7,F16.1 K19.4 K22.1 K22.2 K22.3 K22.4,
+10,Frameworks and libraries,MLflow,9,O6.2 O9.3 K32.4 K37.1 K37.2 K37.3,
+10,Frameworks and libraries,Kubeflow,0,,T14
+10,Frameworks and libraries,Airflow,0,,T14
+10,Frameworks and libraries,Dagster,0,,T14
+10,Frameworks and libraries,Feast,0,,Round 10.2 T15
+10,Tools and technologies,DVC,0,,T15
+10,Tools and technologies,lakeFS,0,,T15
+10,Tools and technologies,GitHub Actions,0,,
+10,Tools and technologies,Argo CD,0,,T16
+11,Frameworks and libraries,FastAPI,4,B27 C1.2 C15.2 C27.2,Round 11.5
+11,Frameworks and libraries,Starlette,0,,
+11,Frameworks and libraries,Pydantic,16,P14.2 P14.7 P14.9 AF6.1 AF6.4 B25,Round 12.3
+11,Frameworks and libraries,SQLAlchemy,0,,Round 11.3 T17
+11,Frameworks and libraries,asyncio,0,,
+11,Tools and technologies,pytest,0,,T18
+11,Tools and technologies,Ruff,0,,T18
+11,Tools and technologies,mypy,0,,T18
+11,Tools and technologies,uv,0,,T18
+11,Tools and technologies,HTTPX,3,K13.3 K21.3 K22.3,
+11,Tools and technologies,Redis,5,R29.8 B61 B62 C16.1 C16.4,
+11,Tools and technologies,Celery,0,,T17
+12,Frameworks and libraries,PyTorch,2,L12.2 F25.5,Round 12.1 T2 T5 T19
+12,Frameworks and libraries,JAX,0,,Round 12.1 T19
+12,Frameworks and libraries,Transformers,11,L2.3 R13.6 F1.6 K16.1 K16.2 K16.3,
+12,Frameworks and libraries,LangChain,12,P5.2 P5.7 P30.7 AF2.1 AF2.3 K1.1,
+12,Frameworks and libraries,LlamaIndex,8,AF9.1 AF9.3 K3.1 K3.2 K3.3 K3.4,
+12,Frameworks and libraries,Haystack,10,P28.5 AF10.1 AF10.2 AF10.3 K3.4 K4.1,
+12,Tools and technologies,LiteLLM,5,K23.1 K23.2 K23.3 K23.4 K23.5,
+12,Tools and technologies,Hugging Face Hub,0,,T19
+12,Tools and technologies,ONNX Runtime,0,,Round 12.1 T19
+12,Tools and technologies,LangSmith,9,P20.3 P30.7 K31.1 K31.2 K31.3 K31.4,
+13,Frameworks and libraries,NeMo Guardrails,0,,T22
+13,Frameworks and libraries,Guardrails AI,0,,T22
+13,Frameworks and libraries,Presidio,0,,T21
+13,Frameworks and libraries,Fairlearn,0,,T23
+13,Tools and technologies,OWASP GenAI guidance,0,,
+13,Tools and technologies,NIST AI RMF,1,S26.2,
+13,Tools and technologies,OPA,0,,T21
+13,Tools and technologies,Vault,0,,T21
+13,Tools and technologies,Garak,0,,T22
+14,Frameworks and libraries,Ragas,8,O13.3 K34.1 K34.2 K34.3 K34.4 K34.5,
+14,Frameworks and libraries,DeepEval,7,K35.1 K35.2 K35.3 K35.4 K35.5 K36.4,
+14,Frameworks and libraries,Inspect AI,0,,T23
+14,Frameworks and libraries,Phoenix,7,K31.4 K33.1 K33.2 K33.3 K33.4 K33.5,
+14,Frameworks and libraries,Langfuse,9,P20.3 P20.6 K32.1 K32.2 K32.3 K32.4,
+14,Tools and technologies,OpenTelemetry,4,K31.4 K33.2 ET5 ET9,T26
+14,Tools and technologies,Prometheus,4,O33.4 E25.4 ET10 ET11,
+14,Tools and technologies,Grafana,2,E25.3 ET11,
+14,Tools and technologies,promptfoo,9,P19.3 P19.7 K11.4 K34.4 K38.1 K38.2,
+15,Frameworks and libraries,vLLM,8,K16.4 K19.1 K19.2 K19.3 K19.4 K19.5,
+15,Frameworks and libraries,SGLang,5,K20.1 K20.2 K20.3 K20.4 K20.5,
+15,Frameworks and libraries,TensorRT-LLM,0,,T24
+15,Frameworks and libraries,Ray Serve,0,,T24
+15,Frameworks and libraries,KServe,0,,T24
+15,Tools and technologies,Docker,1,ET11,
+15,Tools and technologies,Kubernetes,4,O4.3 C1.2 C6.3 C22.1,T14
+15,Tools and technologies,Helm,0,,T16
+15,Tools and technologies,Terraform,1,C21.1,
+15,Tools and technologies,NVIDIA DCGM,0,,T24
+16,Frameworks and libraries,FastAPI,4,B27 C1.2 C15.2 C27.2,Round 11.5
+16,Frameworks and libraries,Temporal,2,L20.3 E13.4,T10
+16,Frameworks and libraries,Kafka clients,0,,T25
+16,Frameworks and libraries,gRPC,1,K28.3,T12 T25
+16,Tools and technologies,PostgreSQL,3,R12.8 K30.1 K30.3,
+16,Tools and technologies,Redis,5,R29.8 B61 B62 C16.1 C16.4,
+16,Tools and technologies,API gateways,0,,
+16,Tools and technologies,OpenAPI,1,M19.2,T25
+16,Tools and technologies,Mermaid,0,,
+17,Frameworks and libraries,FastAPI,4,B27 C1.2 C15.2 C27.2,Round 11.5
+17,Frameworks and libraries,LangGraph,15,A15.5 AF1.1 AF2.3 K1.2 K1.4 K2.1,Round 12.3 T20
+17,Frameworks and libraries,LlamaIndex,8,AF9.1 AF9.3 K3.1 K3.2 K3.3 K3.4,
+17,Frameworks and libraries,pytest,0,,T18
+17,Frameworks and libraries,Ragas,8,O13.3 K34.1 K34.2 K34.3 K34.4 K34.5,
+17,Tools and technologies,Locust,0,,T26
+17,Tools and technologies,OpenTelemetry,4,K31.4 K33.2 ET5 ET9,T26
+17,Tools and technologies,Grafana,2,E25.3 ET11,
+17,Tools and technologies,Docker Compose,1,ET11,

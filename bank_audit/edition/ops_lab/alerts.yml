@@ -1,0 +1,24 @@
+groups:
+  - name: llm_service
+    rules:
+      - alert: TaskFailureRateHigh
+        expr: |
+          (
+            sum by (service, release) (rate(ai_tasks_total{outcome="bad"}[5m]))
+            / sum by (service, release) (rate(ai_tasks_total[5m])) > 0.05
+          )
+          and on (service, release)
+          (sum by (service, release) (increase(ai_tasks_total[5m])) >= 100)
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "High verified task failure rate for {{ $labels.service }}"
+      - alert: TaskTelemetryMissing
+        expr: absent_over_time(ai_tasks_total{service="support"}[10m])
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No support task counter samples"
+

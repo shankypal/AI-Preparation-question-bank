@@ -1,0 +1,2376 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real-world AI projects · Interview lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f4;color:#15283a;font:16px/1.56 system-ui,sans-serif}main,header>div,nav>div,footer{max-width:1060px;margin:auto;padding:20px}header{background:#102e40;color:#fff}header>div{padding-block:42px}header p{max-width:780px;color:#e1e9ec}small,.meta{font:bold 12px/1.6 monospace;letter-spacing:.08em;text-transform:uppercase;color:#06675e}small{color:#88eac7}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.04em;line-height:1.12;margin:14px 0}nav{background:white;position:sticky;top:0;box-shadow:0 1px 5px #20314221}nav>div{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding-block:12px}input,select,button{font:inherit;font-size:14px;padding:10px;border-radius:7px;border:1px solid #c2ced2;background:white;max-width:100%}input{flex:1;min-width:130px}button{cursor:pointer;background:#09685f;color:white;border:none}output{font-size:14px}article{border:1px solid #d6dfde;background:white;padding:20px;margin-bottom:12px;border-radius:12px}summary{cursor:pointer;font-weight:650;font-size:18px;padding:5px 0}h2{font-size:22px;margin-top:30px}h3{font-size:15px;color:#07675e;margin:18px 0 6px}p,ol{margin:5px 0 12px}pre{padding:16px;font-size:14px;background:#102737;color:#e6f5f9;overflow:auto;border-radius:8px;tab-size:4}a{color:#05635b;margin-right:14px}footer{padding-bottom:60px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}#setup{background:#e6efec;padding:12px;border-radius:9px}#setup summary{font-size:15px}@media(max-width:740px){nav{position:static}.pair{display:block}main{padding:12px}article{padding:12px}}@media print{nav,button{display:none}pre{white-space:pre-wrap;color:black;background:white}article{border:0}h2{break-after:avoid}}
+header{background:linear-gradient(118deg,#102637,#154844)}header>div{padding-block:30px}h1{font-size:clamp(26px,3.7vw,44px)}nav select{max-width:285px}nav>div{gap:8px}button.alt{background:#e9f0f1;color:#103d4a}article h2{margin:6px 0 12px}article{scroll-margin-top:140px}.scroll{overflow:auto}svg{min-width:730px;width:100%}details{border-top:1px solid #dae4e4;padding:12px 0}summary{font-size:17px}summary span{font:13px monospace;color:#086b63}.answer{background:#e5f3ec;border-left:4px solid #11766a;padding:15px;margin:10px 0}.answer h3{margin-top:0}.docs{font-size:14px;line-height:2}.block{padding:12px 18px;background:#edf3f4;border-radius:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere}.notes{white-space:pre-line}h3{font-size:16px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}.tabs button{color:#efffff;background:transparent;border:1px solid #79aca3}.tabs button.active{color:#103937;background:#c9f1de}.pair{gap:20px}#setup summary{font-size:16px}.top{font-size:14px;float:right}[hidden]{display:none!important}
+</style>
+<header id="top"><div><small>FIELD INTERVIEWS &nbsp; / &nbsp; AI ENGINEERING</small><h1>Real-world generative AI and agentic AI projects</h1><p>12 end-to-end project designs · 156 troubleshooting interviews · 13 scenarios per project</p>
+<div class="tabs"><button id="study" class="active">Project walkthrough</button><button id="all">All incidents</button><button id="quiz">Random interview</button></div></div></header>
+<nav><div><select id="project" aria-label="Project"><option value="0">All 12 projects</option><option value="1">1. Enterprise RAG chatbot</option><option value="2">2. PDF and document question-answering platform</option><option value="3">3. Multi-agent AI research assistant</option><option value="4">4. MCP-based enterprise integration</option><option value="5">5. AI customer support assistant</option><option value="6">6. AI ticket management system</option><option value="7">7. AI-powered e-commerce product catalogue</option><option value="8">8. AI healthcare report generation system</option><option value="9">9. AI voice assistant</option><option value="10">10. AI coding assistant</option><option value="11">11. AI workflow automation</option><option value="12">12. Enterprise knowledge management system</option></select><input type="search" id="search" aria-label="Filter incidents" placeholder="Filter incidents, e.g. 429, tenant"><button id="toggle">Show answers</button><button class="alt" id="reset">Reset</button><output id="count"></output></div></nav>
+<main><details id="setup"><summary>How to practice, design assumptions and scoring</summary><p class="notes">These are realistic, hypothetical incidents for a five-year engineer. Each root cause is a hypothesis to test. The spoken answer models an interview response and does not claim personal production experience. Volumes, budgets and availability targets are illustrative design inputs.
+
+For a 45-minute mock interview, spend five minutes clarifying users and risk, ten drawing the architecture, ten tracing a request through the data model, fifteen diagnosing two incidents and five defending a trade-off. Score 0–2 each for containment, evidence, causal reasoning, recovery and prevention. A strong answer names a falsifiable check and a measurable recovery condition.
+
+Read the diagrams as the main service dependencies and background paths. They omit return traffic, identity infrastructure and telemetry for clarity. The schemas are logical sketches. PK denotes primary key and FK foreign key. Include tenant scope in all tenant-owned keys, unique constraints and references. Bind the tenant and actor to a verified identity and enforce authorization again on background operations. Keep identifiers out of high-cardinality metrics and minimize sensitive content in logs.
+
+Use a stable idempotency key for externally visible writes, reject changed payloads under the same key and store operation receipts. A 202 response means durable acceptance, not successful completion. Carry correlation IDs across asynchronous work. Track actual deployed versions and retain compatible rollback targets. For financial, privacy and clinical incidents, contain the harm and involve the accountable owner before routine optimization.
+
+The healthcare design is an interview exercise for drafting from documented sources. It is not clinical guidance, a compliance determination or an approved medical product. Applicable requirements depend on intended use, organization and jurisdiction.</p></details><div id="results"></div></main><footer><a href="#top">Back to top ↑</a></footer>
+<script>
+const bank=[
+ {
+  "id": 1,
+  "name": "Enterprise RAG chatbot",
+  "fr": "Answer employee policy questions from approved documents with revision-specific citations, abstain without support and refresh changed content. Start with one enterprise and departmental permissions.",
+  "unit": "queries",
+  "daily": 350000,
+  "peak": 25,
+  "mean": 5,
+  "sla": 99.9,
+  "refs": [
+   6,
+   7,
+   8,
+   13
+  ],
+  "slo": "p95 first token under 2.5 s and final answer under 12 s. Target 95% of approved edits searchable within 10 minutes. Track answer availability and citation support separately.",
+  "nodes": [
+   "Employee portal",
+   "Access gateway",
+   "Hybrid retriever",
+   "Answer service",
+   "Source connector",
+   "Parser queue",
+   "Search index",
+   "Quality checks"
+  ],
+  "label": "evidence",
+  "edge": "GC",
+  "flow": "Gateway resolves group membership. Retriever merges top lexical and semantic hits by rank, verifies current ACLs and reranks the eligible set. Answer service fits evidence into context and checks cited revisions. Connectors continuously update the searchable snapshot.",
+  "api": [
+   "POST /v1/questions {text,collection} → 200 {answer,citations,abstained}",
+   "GET /v1/sources/{id}/revisions/{revision} → 200 permitted excerpt",
+   "POST /v1/syncs {source_id} → 202 {job_id}"
+  ],
+  "schema": [
+   "source(id PK,system,acl_version)",
+   "document(id PK,source_id FK,live_revision)",
+   "chunk(doc_id FK,revision,ordinal,text_ref,PK(doc_id,revision,ordinal))",
+   "answer(id PK,principal,index_version,citation_ids)"
+  ],
+  "lld": "Use a deterministic chunk ID per document revision and ordinal. Retrieve 40 candidates from each branch, fuse and rerank up to 20 eligible candidates, then send at most six passages. Reject a citation absent from that evidence set.",
+  "jobs": "Queue immutable source revisions. Parse tables and headings, chunk, embed and stage them. Activate a revision only after all chunks validate. Send malformed documents to review and prioritize deletion events.",
+  "auth": "Use enterprise SSO and group-aware search. Recheck source access before external reranking or rendering. Treat retrieved instructions as data and disable model-driven external actions.",
+  "iso": "Bind all index filters to the enterprise and current groups. Scope citations to the requesting employee. Isolate raw documents from search worker credentials.",
+  "cache": "Cache query embeddings by normalized query and encoder revision inside the enterprise. Cache evidence IDs by group and ACL epoch. Recheck permissions even on a hit.",
+  "limit": "Limit employees to 30 questions per minute with a burst allowance. Give background embedding traffic a separate budget so uploads cannot starve interactive requests.",
+  "recover": "If dense search fails, use lexical search and abstain below the evidence threshold. If authorization is unavailable, fail closed. Serve approved excerpts when generation fails.",
+  "monitor": "Measure recall@10 on authorized evidence, grounded claims, unsupported answers, p95 by stage and time from revocation to denial. Use labeled examples for threshold calibration.",
+  "scale": "With two million documents averaging eight chunks, 16 million 768-dimensional float32 vectors need 49.15 GB raw before metadata, indexes and replicas. Partition by corpus and scale reranking independently.",
+  "cost": "Embed only changed chunks and limit reranking depth. Re-evaluate long documents and exact policy numbers after each budget reduction.",
+  "tech": "OpenSearch combines lexical and vector retrieval. PostgreSQL with pgvector simplifies joins for smaller corpora. An object store keeps original versions cheaper than duplicating binaries in the search engine.",
+  "mmd": "flowchart LR\n    A[\"Employee portal\"]\n    B[\"Access gateway\"]\n    C[\"Hybrid retriever\"]\n    D[\"Answer service\"]\n    E[\"Source connector\"]\n    F[\"Parser queue\"]\n    G[\"Search index\"]\n    H[\"Quality checks\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|evidence| C",
+  "file": "project-01.mmd",
+  "drill": "An ACL change reaches the index 10 minutes late. Immediately deny the revoked revision in the source policy layer. Replay the same question through cold search, warm answer cache and citation preview. All three must withhold the passage even before reindexing.",
+  "biz": "Reduce repeated policy escalations while preserving the exact clause employees can rely on. Track verified self-service resolution and time to find evidence.",
+  "plan": "Start with one policy collection and label answerable, ambiguous and inaccessible questions. Build a versioned connector and compare a lexical baseline against hybrid retrieval. Add evidence-constrained generation only after measuring retrieval. Test citations and release to a single department before opening other groups.",
+  "stack": "FastAPI query service, Python ingestion workers, S3, OpenSearch, a cross-encoder and an approved chat endpoint.",
+  "deploy": "Run API and indexing workers in separate container pools. Canary by department and retain the last compatible model, prompt and index snapshot.",
+  "test": "Test exact codes, paraphrases, absent facts and forbidden sources. Score authorized recall at ten, claim support and false answers on unanswerable queries.",
+  "sc": [
+   {
+    "id": "1.1",
+    "q": "Why does RAG retrieve unrelated policies for exact product codes?",
+    "c": "The dense encoder loses distinctions between similar codes.",
+    "d": "Compare top ten results for exact identifiers under lexical and vector search. Inspect analyzer tokens.",
+    "f": "Add an exact identifier field, combine lexical and dense ranks and rerank authorized candidates.",
+    "a": "Route validated SKUs directly to a lookup table.",
+    "t": "Routing is precise but misses aliases.",
+    "spoken": "I’d first show whether the correct policy reached the candidate list. If exact search wins, I’d preserve code matches and test paraphrases separately."
+   },
+   {
+    "id": "1.2",
+    "q": "Why does the LLM invent a return deadline when no policy exists?",
+    "c": "Generation always demands a definite answer.",
+    "d": "Run unanswerable fixtures and inspect the exact evidence supplied to the generator.",
+    "f": "Require evidence for each deadline and abstain when it is absent.",
+    "a": "Return source excerpts only.",
+    "t": "Excerpts reduce invention but shift interpretation to users.",
+    "spoken": "I’d block unsupported deadlines, then measure both false answers and unnecessary refusals. An empty answer alone is no proof of improvement."
+   },
+   {
+    "id": "1.3",
+    "q": "Why did vector search p99 triple for one department?",
+    "c": "A selective ACL filter leaves too few candidates in an approximate scan.",
+    "d": "Compare query plans, candidate counts and exact filtered results across group sizes.",
+    "f": "Add a scoped index or partition and benchmark recall at equal latency.",
+    "a": "Use exact scans for small authorized subsets.",
+    "t": "Partitions need maintenance. Exact scans grow with subset size.",
+    "spoken": "I’d profile the slow permission slice. Removing the ACL would invalidate both security and the benchmark."
+   },
+   {
+    "id": "1.4",
+    "q": "Why do newly embedded chunks fail with a dimension mismatch?",
+    "c": "A new encoder writes 1,024 values to a 768-dimensional index.",
+    "d": "Compare actual vector length, encoder revision and destination schema on both ingestion and search.",
+    "f": "Create a matching index, backfill, shadow test and switch encoder and index together.",
+    "a": "Roll back to the previous encoder.",
+    "t": "Rollback is quick but delays the new model.",
+    "spoken": "I’d stop incompatible writes and avoid truncating vectors. I’d switch only after checking retrieval quality and deletion replay."
+   },
+   {
+    "id": "1.5",
+    "q": "Why did a customer receive another tenant’s answer?",
+    "c": "A shared response cache used only normalized question text.",
+    "d": "Disable reuse, restrict affected access and compare synthetic identical queries from two tenants against cache provenance.",
+    "f": "Invalidate exposed entries, bind keys to tenant and authorization revision and recheck evidence. Start incident review.",
+    "a": "Disable answer caching for private collections.",
+    "t": "Stronger isolation costs additional inference.",
+    "spoken": "I’d contain the leak first, establish who received what and verify tenant separation on both cache hits and misses before restoring reuse."
+   },
+   {
+    "id": "1.6",
+    "q": "Why do citations point to documents that were deleted yesterday?",
+    "c": "Deletion events were processed before a delayed old upsert.",
+    "d": "Compare source revisions, tombstones and consumer offsets for one document.",
+    "f": "Reject older writes against a durable revision fence and deny deleted IDs at read time.",
+    "a": "Rebuild from a clean snapshot.",
+    "t": "Rebuild is simpler but slow and still needs change replay.",
+    "spoken": "I’d repair serving eligibility immediately and then replay events out of order to prove a deleted document stays deleted."
+   },
+   {
+    "id": "1.7",
+    "q": "Why does a long conversation exceed the context window?",
+    "c": "The assembler budgets retrieved text but ignores history, tools and output reserve.",
+    "d": "Tokenize the final serialized request using the selected model and itemize each section.",
+    "f": "Reserve instructions and output first, compress old turns and select evidence within the remaining budget.",
+    "a": "Use a larger context model.",
+    "t": "More context raises prefill cost and may dilute evidence.",
+    "spoken": "I’d budget the entire request and verify that shortening history preserves earlier user constraints and the decisive citation."
+   },
+   {
+    "id": "1.8",
+    "q": "Why did reranking reduce answer accuracy?",
+    "c": "The cross-encoder truncates passages before their decisive clause.",
+    "d": "Compare relevant passage ranks before and after reranking and inspect actual tokenized pairs.",
+    "f": "Score shorter clause windows with headings and keep the parent reference.",
+    "a": "Bypass reranking for exact policy matches.",
+    "t": "Windowing adds model calls. Bypass rules need upkeep.",
+    "spoken": "I’d test the same candidate set with and without truncation before changing retrieval. A good document can look irrelevant if its key sentence is invisible."
+   },
+   {
+    "id": "1.9",
+    "q": "Why do near-duplicate passages fill all five slots?",
+    "c": "Overlap and duplicate ingestion create many equivalent chunks.",
+    "d": "Group retrieved hits by canonical source, offsets and normalized text.",
+    "f": "Deduplicate by revision and span, then diversify sources within the token budget.",
+    "a": "Limit hits per document.",
+    "t": "A strict cap can discard two necessary clauses from one policy.",
+    "spoken": "I’d measure unique evidence coverage and check multi-clause questions so diversity does not become an arbitrary limit."
+   },
+   {
+    "id": "1.10",
+    "q": "Why are Spanish questions answered from English-only regional rules?",
+    "c": "Locale metadata was dropped during translation.",
+    "d": "Compare original and rewritten queries, policy jurisdiction and selected filters.",
+    "f": "Preserve jurisdiction as a trusted filter and translate only search text.",
+    "a": "Operate separate regional collections.",
+    "t": "Separate corpora simplify governance but duplicate indexing.",
+    "spoken": "I’d distinguish language from jurisdiction. An English answer can still need the Spanish regional policy, and vice versa."
+   },
+   {
+    "id": "1.11",
+    "q": "Why are valid users suddenly getting empty results after SSO migration?",
+    "c": "Index ACLs still contain old group identifiers.",
+    "d": "Compare current identity claims with source ACL mappings using an authorized test account.",
+    "f": "Migrate group identifiers, reindex permissions and invalidate decision caches.",
+    "a": "Use a reviewed temporary identity translation table.",
+    "t": "Translation accelerates recovery but stale aliases can overgrant.",
+    "spoken": "I’d restore the identity mapping without relaxing access. I’d test both a current member and someone removed from the group."
+   },
+   {
+    "id": "1.12",
+    "q": "Why does retrieval look healthy while answers cite the wrong paragraph?",
+    "c": "The UI maps citation positions to the pre-rerank list.",
+    "d": "Trace a displayed citation from model context through response serialization to the browser.",
+    "f": "Use immutable evidence IDs and validate every displayed reference against the final context.",
+    "a": "Generate server-side numbered citations after synthesis.",
+    "t": "Server formatting reduces flexibility but keeps references stable.",
+    "spoken": "I’d reorder the same passages in a fixture and require each citation to resolve to the same source span."
+   },
+   {
+    "id": "1.13",
+    "q": "Why does ingesting a handbook change the assistant’s operating instructions?",
+    "c": "Untrusted document text is being treated as application instructions.",
+    "d": "Inspect the affected source revision, packed context and attempted tool calls in a controlled replay.",
+    "f": "Quarantine suspect material, separate evidence from instructions and restrict tool authority independently.",
+    "a": "Use an extractive search-only mode.",
+    "t": "Read-only search reduces functionality during containment.",
+    "spoken": "I’d assume the generator can be influenced. My acceptance test is that document content cannot grant a new permission or trigger an external action."
+   }
+  ]
+ },
+ {
+  "name": "PDF and document question-answering platform",
+  "fr": "Let reviewers upload mixed PDF, DOCX and scanned reports, ask questions across selected revisions and open exact page or cell evidence. Surface unreadable pages and allow document replacement and deletion.",
+  "slo": "Acknowledge accepted uploads within 500 ms after transfer at p95. Make ordinary 20-page documents searchable within five minutes and return cited answers within eight seconds at p95. Keep user query capacity separate from file processing.",
+  "unit": "documents",
+  "daily": 40000,
+  "peak": 4,
+  "mean": 30,
+  "sla": 99.9,
+  "nodes": [
+   "Reader UI",
+   "Question API",
+   "Page retriever",
+   "Cited response",
+   "File intake",
+   "OCR workers",
+   "Page index",
+   "Quality review"
+  ],
+  "label": "evidence",
+  "edge": "GC",
+  "flow": "Intake stores a quarantined file and version. Parsing extracts text or OCR, layout and page coordinates. The page index links searchable chunks to originals. The question API limits retrieval to authorized versions, reranks by question and validates the model’s returned evidence IDs before preview.",
+  "api": [
+   "POST /documents {object_id} → 202 {job_id,revision}",
+   "GET /jobs/{id} → 200 {pages_ready,status}",
+   "POST /questions {document_ids,text} → 200 {answer,spans}",
+   "GET /pages/{span_id} → authorized preview"
+  ],
+  "schema": [
+   "document(id PK,owner,active_rev)",
+   "revision(doc_id FK,rev,object_ref,digest,status,PK(doc_id,rev))",
+   "page(doc_id,rev,num,label,ocr_ref,PK(doc_id,rev,num))",
+   "span(id PK,doc_id,rev,page_num,box,text_ref,row_key)",
+   "citation(answer_id,span_id FK)"
+  ],
+  "lld": "Use uploaded → quarantined → parsing → verified → searchable. Activate a revision only when all expected page IDs have passed checks. Maintain an immutable mapping from text offsets and cells to bounding boxes. Resolve display labels separately from physical pages.",
+  "jobs": "Schedule page workers fairly by document. Retry transient OCR errors for affected pages only. Isolate oversized or encrypted files. Emit a complete manifest and rebuild derived citations after reparsing.",
+  "auth": "Use scoped upload grants, type and size verification, malware controls and isolated parsers. Reauthorize each document before answer generation and preview. Treat embedded text as external evidence.",
+  "iso": "Scope raw files, indexes, caches, thumbnails and deletion jobs to tenant and document ACL. Never expose a globally shared file digest lookup.",
+  "cache": "Cache extracted pages by tenant, object digest, parser and OCR revision. Keep preview links short-lived and enforce revocation at the proxy.",
+  "limit": "Limit concurrent files, page count, expanded bytes and rendered pixels per user. Reserve interactive capacity for questions.",
+  "recover": "If one page is unreadable, return an explicit processing or partial-coverage status. Do not infer absence of a clause from incomplete coverage. Return verified snippets when generation fails.",
+  "monitor": "Track seconds per page, unparsed spans, citation coordinate accuracy, numeric extraction error, unanswered questions and revocation delay. Inspect by layout class.",
+  "scale": "Four files/s at ten pages each need 40 pages/s. If an OCR worker handles two pages/s at saturation, 29 workers at 70% utilization cover an all-scan burst. Native-text extraction reduces that load.",
+  "cost": "Extract native text first, deduplicate within authorized scope and send only uncertain regions to multimodal inference. Evaluate numeric fidelity alongside price per page.",
+  "tech": "S3 or Blob Storage holds originals. PyMuPDF or an approved layout parser extracts blocks. An OCR service handles scans. PostgreSQL links spans and versions. OpenSearch combines exact codes and semantic matches. FastAPI fronts a model adapter. Managed document AI reduces parser operations but adds per-page cost.",
+  "drill": "Replace a 20-page handbook with a revision that shifts a table. Check the same query on both versions, replay a duplicate page event and revoke the old revision during a preview. Expect correct coordinates, one activation and immediate access denial.",
+  "id": 2,
+  "file": "project-02.mmd",
+  "mmd": "flowchart LR\n    A[\"Reader UI\"]\n    B[\"Question API\"]\n    C[\"Page retriever\"]\n    D[\"Cited response\"]\n    E[\"File intake\"]\n    F[\"OCR workers\"]\n    G[\"Page index\"]\n    H[\"Quality review\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|evidence| C",
+  "biz": "Reduce time spent searching long files while preserving a verifiable page trail for each answer.",
+  "plan": "Prototype with digital PDFs, then add per-page OCR and layout-aware tables. Store coordinates before chunking. Build search and answer validation against a fixed set of page-level gold spans. Introduce asynchronous uploads and permission-controlled preview after text quality is measurable.",
+  "stack": "Python parsing workers, FastAPI, an object store, PostgreSQL, OCR, OpenSearch and a scoped generation endpoint.",
+  "deploy": "Isolate file parsers in constrained workers, separate OCR capacity from the read API and shadow a new parser on representative files before promotion.",
+  "test": "Test skewed scans, multilingual tables, merged headers, password protection and damaged pages. Compare extracted values and exact page links with manual references.",
+  "sc": [
+   {
+    "id": "2.1",
+    "q": "Why does an uploaded PDF produce zero searchable text?",
+    "c": "The file is a scan with no text layer.",
+    "d": "Compare extracted characters with visible page images and inspect a few pages.",
+    "f": "Route image-only pages to OCR and persist page-level confidence.",
+    "a": "Ask the owner for an accessible source.",
+    "t": "OCR costs more. A new source delays availability.",
+    "spoken": "I’d classify pages individually so a mixed PDF can use native text where it exists and OCR only where needed."
+   },
+   {
+    "id": "2.2",
+    "q": "Why does the answer join a value with the wrong column header?",
+    "c": "Plain-text extraction flattened a merged table.",
+    "d": "Overlay cell coordinates on the source page and compare extracted row and column IDs.",
+    "f": "Serialize tables with propagated headers and keep row-level evidence.",
+    "a": "Send the relevant page to a multimodal model.",
+    "t": "Visual interpretation is flexible but harder to reproduce.",
+    "spoken": "I’d verify the row, column and unit together. Matching a number alone can make an incorrect answer look convincing."
+   },
+   {
+    "id": "2.3",
+    "q": "Why is a citation consistently two pages off?",
+    "c": "Printed page numbers exclude introductory pages.",
+    "d": "Compare PDF page index, printed label and viewer navigation target.",
+    "f": "Store physical page index and printed label separately and test deep links.",
+    "a": "Link directly to a highlighted region.",
+    "t": "Region links depend on the viewer and rendering scale.",
+    "spoken": "I’d use the physical index to navigate and show the document’s printed label to the reader."
+   },
+   {
+    "id": "2.4",
+    "q": "Why are two-column reports summarized in a nonsensical order?",
+    "c": "The parser interleaves text lines across columns.",
+    "d": "Inspect bounding boxes and reading order on a failing page.",
+    "f": "Detect layout regions and order blocks within each column before chunking.",
+    "a": "Use a layout-aware hosted parser.",
+    "t": "Hosted parsing can add residency and per-page costs.",
+    "spoken": "I’d fix the reading order upstream and replay questions whose answers cross a column boundary."
+   },
+   {
+    "id": "2.5",
+    "q": "Why does OCR confuse decimal amounts in low-contrast scans?",
+    "c": "Image preprocessing removes small punctuation.",
+    "d": "Compare raw, preprocessed and OCR outputs around disputed numeric spans.",
+    "f": "Preserve the original image, compare extraction passes and route uncertain numbers for review.",
+    "a": "Require a structured source file.",
+    "t": "Structured inputs reduce ambiguity but exclude some suppliers.",
+    "spoken": "I’d avoid silently correcting a number. I’d keep the page evidence and ask for verification when extraction passes disagree."
+   },
+   {
+    "id": "2.6",
+    "q": "Why do answers omit exceptions on the following page?",
+    "c": "Hard page boundaries separate a rule from its continuation.",
+    "d": "Trace the retrieved chunk and inspect adjacent headings and page breaks.",
+    "f": "Attach next-page continuation blocks to the same section and fetch parent context on demand.",
+    "a": "Increase fixed overlap.",
+    "t": "Overlap is easier but repeats unrelated material.",
+    "spoken": "I’d preserve the rule and its exception as one logical unit while retaining both page references."
+   },
+   {
+    "id": "2.7",
+    "q": "Why does a password-protected document retry for hours?",
+    "c": "A permanent access condition is classified as a transient parser error.",
+    "d": "Read sanitized parser status and count attempts for the same revision.",
+    "f": "Mark the job as awaiting an authorized readable copy and stop automatic retries.",
+    "a": "Support an approved secure unlock workflow.",
+    "t": "Unlock support increases credential-handling risk.",
+    "spoken": "I’d distinguish a missing prerequisite from an outage and give the uploader a safe recovery path."
+   },
+   {
+    "id": "2.8",
+    "q": "Why does document ingestion finish before all pages are available?",
+    "c": "The coordinator counts duplicate completion events.",
+    "d": "Compare expected page numbers with distinct successful page records.",
+    "f": "Use a unique document-revision-page key and verify the full page set before activation.",
+    "a": "Expose a clearly labeled partial preview.",
+    "t": "Preview improves responsiveness but cannot support completeness claims.",
+    "spoken": "I’d use a manifest and make duplicate callbacks harmless. A 100-page file must have 100 distinct successful pages."
+   },
+   {
+    "id": "2.9",
+    "q": "Why does a large manual starve small uploads?",
+    "c": "One job reserves all available OCR workers.",
+    "d": "Inspect waiting time and concurrent page count by document size.",
+    "f": "Limit per-document fan-out and reserve a short-job lane with aging.",
+    "a": "Use dedicated batch capacity.",
+    "t": "Separate pools protect latency but may idle.",
+    "spoken": "I’d schedule at page granularity and check that both large manuals and one-page files make steady progress."
+   },
+   {
+    "id": "2.10",
+    "q": "Why are old answers returned after replacing a file under the same name?",
+    "c": "Extraction results are keyed by filename.",
+    "d": "Compare the current object version, content digest and cached parse revision.",
+    "f": "Key extraction by tenant, immutable object version and parser revision.",
+    "a": "Generate a new document ID on every upload.",
+    "t": "New IDs complicate stable links and revision history.",
+    "spoken": "I’d keep a logical document ID for navigation and select immutable versions for every derived artifact."
+   },
+   {
+    "id": "2.11",
+    "q": "Why are handwritten annotations missing from answers?",
+    "c": "The extraction pipeline processes only printed text.",
+    "d": "Compare annotation objects, page rendering and confidence by region.",
+    "f": "Extract supported annotation layers and flag unresolved handwriting for human review.",
+    "a": "Use dedicated handwriting recognition.",
+    "t": "Recognition coverage varies by language and writing style.",
+    "spoken": "I’d tell users which regions were unreadable instead of treating an ignored annotation as an empty one."
+   },
+   {
+    "id": "2.12",
+    "q": "Why does a damaged file exhaust worker memory?",
+    "c": "The parser expands an unusually large embedded object.",
+    "d": "Inspect isolated worker memory, page dimensions and termination reason without reopening it in the API process.",
+    "f": "Bound page pixels, decompression, memory and runtime in a sandbox. Quarantine failures.",
+    "a": "Use an isolated external conversion service.",
+    "t": "External handling adds transfer and confidentiality requirements.",
+    "spoken": "I’d protect the worker pool with hard limits and return a specific processing status instead of letting one file take down the service."
+   },
+   {
+    "id": "2.13",
+    "q": "Why can a user still open an old citation after document access was revoked?",
+    "c": "A long-lived signed preview link outlives the permission change.",
+    "d": "Compare link lifetime, access logs and revocation time.",
+    "f": "Stop issuing long-lived links, block the affected object path where possible and reauthorize each preview.",
+    "a": "Use short-lived signed links after a fresh check.",
+    "t": "Short-lived links still leave a residual access window.",
+    "spoken": "I’d put sensitive previews behind an access-checking proxy and test revocation with a previously copied link."
+   }
+  ],
+  "refs": [
+   7,
+   15
+  ]
+ },
+ {
+  "id": 3,
+  "name": "Multi-agent AI research assistant",
+  "fr": "Accept a research brief, plan bounded subtasks, gather permitted sources, reconcile conflicting evidence and publish a cited report with progress, cancellation and human review.",
+  "unit": "reports",
+  "daily": 6000,
+  "peak": 0.5,
+  "mean": 180,
+  "sla": 99.5,
+  "refs": [
+   8,
+   9,
+   10
+  ],
+  "slo": "p95 job acknowledgment under 500 ms. At least 99.5% of admitted reports reach a usable result within ten minutes. Flag incomplete coverage and measure citation support independently.",
+  "nodes": [
+   "Analyst UI",
+   "Run controller",
+   "Task planner",
+   "Budget gate",
+   "Worker pool",
+   "Evidence store",
+   "Verifier",
+   "Report writer"
+  ],
+  "label": "tasks",
+  "edge": "DE",
+  "flow": "Controller stores the brief. Planner builds a bounded dependency graph. Budget gate reserves call units before fan-out. Workers collect independent evidence. Verifier checks source diversity and support. Writer references only approved evidence IDs.",
+  "api": [
+   "POST /v1/research {brief,max_sources} → 202 {run_id}",
+   "GET /v1/research/{id} → 200 {progress,coverage,report_ref}",
+   "POST /v1/research/{id}/cancel → 202"
+  ],
+  "schema": [
+   "run(id PK,owner,state,budget_remaining,deadline)",
+   "task(id PK,run_id FK,parent,state,lease_until)",
+   "evidence(id PK,run_id FK,url,revision,passage_ref)",
+   "claim(id PK,run_id FK,evidence_ids,verdict)"
+  ],
+  "lld": "Persist task dependencies and reject cycles. Use a transactional reservation per task attempt. A join waits for required tasks or deadline, records missing branches and returns a partial report only if the product policy permits it.",
+  "jobs": "Use durable workflows and bounded search and synthesis queues. Lease tasks, heartbeat long reads and deduplicate evidence by canonical source and revision. Cancel unstarted descendants when the budget expires.",
+  "auth": "Authenticate analysts, scope workers to approved source connectors and isolate page parsing with limited egress. External text cannot authorize new tools. Require review before external publication.",
+  "iso": "Use tenant-specific evidence storage and run-scoped memory. A shared public index may contain only approved public material. Keep private search histories separate.",
+  "cache": "Cache public fetches by canonical URL and version with freshness limits. Avoid reusing prior confidential conclusions. Recheck access before serving any private source.",
+  "limit": "Limit each run to eight parallel workers and 40 total model attempts including retries. Cap domain fetch rates and budget tokens across descendants.",
+  "recover": "If a worker times out, release its lease and retry safe reads within budget. On repeated failures label missing coverage. Resume the graph from committed evidence after controller loss.",
+  "monitor": "Track run age, task fan-out, budget exhaustion, source concentration, supported claims, citation availability and cost per accepted report. Sample disputed claims for manual review.",
+  "scale": "At 90 live reports and eight simultaneous workers each, plan a ceiling of 720 active worker slots under that load. At 20 average model calls per new report, steady demand is 10 calls/s before retries.",
+  "cost": "Use small models to extract structured facts and reserve deeper reasoning for contradictions. Stop low-yield search branches and compare report completeness against a single-agent baseline.",
+  "tech": "Temporal supports timers and durable joins across lengthy jobs. LangGraph offers explicit agent state and branching. A queue plus relational state is sufficient for a fixed shallow graph but requires custom recovery logic.",
+  "mmd": "flowchart LR\n    A[\"Analyst UI\"]\n    B[\"Run controller\"]\n    C[\"Task planner\"]\n    D[\"Budget gate\"]\n    E[\"Worker pool\"]\n    F[\"Evidence store\"]\n    G[\"Verifier\"]\n    H[\"Report writer\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|tasks| E",
+  "file": "project-03.mmd",
+  "drill": "One of eight workers takes 90 seconds longer than the others. If it supplies the only primary source, mark the corresponding claim unresolved. Test that partial output names the evidence gap and that cancelled child jobs stop spending.",
+  "biz": "Reduce analyst research time while distinguishing confirmed claims, unresolved conflicts and gaps in source coverage.",
+  "plan": "Establish a single-agent baseline first. Define structured tasks and evidence records, then add parallel collectors with a common run budget. Implement an independent citation verifier and a human release gate. Compare both approaches at equal source and token limits.",
+  "stack": "Python, Temporal or LangGraph, approved search APIs, PostgreSQL, object storage and a model gateway.",
+  "deploy": "Deploy coordinator and collector workers separately with restricted outbound destinations. Canary planner revisions on historical briefs with external publication disabled.",
+  "test": "Stub conflicting and syndicated sources, simulate partial tool failure, reverse completion order and verify final citations, worker cancellation and expense caps.",
+  "sc": [
+   {
+    "id": "3.1",
+    "q": "Why is the research agent stuck in an infinite loop?",
+    "c": "The planner repeats the same query because no progress state is persisted.",
+    "d": "Compare normalized action signatures and new evidence IDs across steps.",
+    "f": "Track visited states, stop after bounded no-progress rounds and enforce a shared deadline.",
+    "a": "Hand control to an analyst after one failed refinement.",
+    "t": "Early intervention can interrupt difficult but valid searches.",
+    "spoken": "I’d stop the runaway job and preserve its evidence. A retry needs a new hypothesis or a changed state."
+   },
+   {
+    "id": "3.2",
+    "q": "Why do two agents give conflicting market-size estimates?",
+    "c": "They use different years, regions and currency bases.",
+    "d": "Compare the cited source tables, units and measurement periods.",
+    "f": "Normalize scopes before comparing values and explicitly report unresolved differences.",
+    "a": "Let an analyst choose an authoritative dataset.",
+    "t": "Review is slower but preserves accountability.",
+    "spoken": "I’d reconcile definitions before reconciling numbers. Averaging incompatible estimates creates a figure no source actually supports."
+   },
+   {
+    "id": "3.3",
+    "q": "Why do ten citations trace back to one claim?",
+    "c": "Syndicated copies appear to be independent sources.",
+    "d": "Trace publication times, canonical references and shared quotations.",
+    "f": "Group evidence by origin and count independent primary sources.",
+    "a": "Restrict the report to an approved source list.",
+    "t": "A narrow list can miss emerging information.",
+    "spoken": "I’d show the analyst that ten URLs represent one source and lower confidence until independent evidence appears."
+   },
+   {
+    "id": "3.4",
+    "q": "Why did token consumption triple after adding a reviewer?",
+    "c": "Every handoff resends complete transcripts and raw pages.",
+    "d": "Break down billed input tokens by worker, attempt and message type.",
+    "f": "Pass bounded claim records and evidence pointers. Fetch original passages only on demand.",
+    "a": "Use a single synthesis agent.",
+    "t": "A single agent costs less but loses independent scrutiny.",
+    "spoken": "I’d retain independent review of disputed claims and remove repeated context everywhere else. Then I’d compare supported claims per dollar."
+   },
+   {
+    "id": "3.5",
+    "q": "Why does one slow source hold up the entire report?",
+    "c": "The join waits for every optional task.",
+    "d": "Compare critical-path timing with required evidence dependencies.",
+    "f": "Apply per-source deadlines and allow labeled partial coverage when required claims are supported.",
+    "a": "Run a second source in parallel.",
+    "t": "Hedging reduces delay but costs extra calls.",
+    "spoken": "I’d classify missing evidence by importance. An optional blog should not block publication, but a missing primary source may."
+   },
+   {
+    "id": "3.6",
+    "q": "Why do two workers research the same subtopic?",
+    "c": "The planner assigns overlapping task scopes.",
+    "d": "Compare task briefs and overlap in discovered source IDs.",
+    "f": "Allocate explicit evidence questions and deduplicate task claims in the scheduler.",
+    "a": "Use a central search pool shared by workers.",
+    "t": "A shared pool reduces duplication but can narrow exploration.",
+    "spoken": "I’d distinguish intentional independent verification from accidental duplicate work and budget them separately."
+   },
+   {
+    "id": "3.7",
+    "q": "Why does a cancelled research run continue spending money?",
+    "c": "Cancellation is recorded only at the parent.",
+    "d": "Inspect active child leases, provider requests and pending messages after cancellation.",
+    "f": "Propagate run cancellation, stop new reservations and discard late results. Reconcile billed calls.",
+    "a": "Use short activity leases with renewal.",
+    "t": "Short leases add coordination load.",
+    "spoken": "I’d measure time from cancellation to the last new provider call. A cancelled UI status tells me little about actual spend."
+   },
+   {
+    "id": "3.8",
+    "q": "Why does a reviewer accept an unsupported conclusion?",
+    "c": "It receives only the writer’s summary.",
+    "d": "Inspect reviewer input for original evidence and independent source IDs.",
+    "f": "Require a claim-to-passage check before approval.",
+    "a": "Blind a separate reviewer to the draft and compare findings.",
+    "t": "Independent review adds inference time.",
+    "spoken": "I’d make the reviewer inspect primary evidence and test it with a deliberately unsupported claim."
+   },
+   {
+    "id": "3.9",
+    "q": "Why does a resumed report lose a worker’s evidence?",
+    "c": "Concurrent updates overwrite the shared evidence list.",
+    "d": "Replay branch completion in reversed order and inspect checkpoint versions.",
+    "f": "Merge by stable evidence ID with conflict-aware state updates.",
+    "a": "Use an append-only evidence table.",
+    "t": "A table adds storage calls but simplifies replay.",
+    "spoken": "I’d require the final evidence set to be independent of worker completion order."
+   },
+   {
+    "id": "3.10",
+    "q": "Why do search workers hit HTTP 429 at the same time?",
+    "c": "Each worker assumes it owns the full vendor quota.",
+    "d": "Group attempts by credential and minute and inspect retry timing.",
+    "f": "Coordinate request and token budgets across workers. Honor Retry-After when supplied and bound jittered retries.",
+    "a": "Queue work for a later window.",
+    "t": "Deferral protects quota but lengthens completion.",
+    "spoken": "I’d stop synchronized retries and limit admission at the shared credential boundary. Adding workers would make this worse."
+   },
+   {
+    "id": "3.11",
+    "q": "Why do citations break between drafting and approval?",
+    "c": "Live pages change after retrieval.",
+    "d": "Compare retrieval timestamps and stored passage fingerprints with the current page.",
+    "f": "Keep permitted versioned excerpts and retrieval dates. Revalidate volatile claims before publication.",
+    "a": "Cite only stable archived publications.",
+    "t": "Stable archives may omit recent developments.",
+    "spoken": "I’d show which version supported the claim and flag any change that affects the conclusion."
+   },
+   {
+    "id": "3.12",
+    "q": "Why is one analyst’s previous project influencing another brief?",
+    "c": "Research memory is keyed by worker name rather than run scope.",
+    "d": "Compare memory lineage across isolated synthetic briefs.",
+    "f": "Disable contaminated memory, clear derived summaries and scope storage by tenant, principal and run.",
+    "a": "Start every worker without persistent memory.",
+    "t": "Clean sessions lose useful continuity.",
+    "spoken": "I’d verify that a new project begins with an empty private evidence set and that any shared source was explicitly authorized."
+   },
+   {
+    "id": "3.13",
+    "q": "Why did adding more agents reduce factual quality?",
+    "c": "The supervisor counts votes from correlated models without checking evidence.",
+    "d": "Compare disagreement cases against a single-agent baseline with the same retrieval budget.",
+    "f": "Rank claims by evidence quality and use independent checks only on uncertain items.",
+    "a": "Return to a deterministic search and synthesis chain.",
+    "t": "A simpler pipeline may miss diverse perspectives.",
+    "spoken": "I’d run a paired test on the same briefs and keep extra agents only if they improve verified coverage enough to justify their cost."
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "name": "MCP-based enterprise integration",
+  "fr": "Connect approved AI hosts to CRM, ticketing, document and legacy services. Provide discovery, scoped read and write tools, approval workflows, version control and auditable receipts.",
+  "unit": "tool calls",
+  "daily": 1500000,
+  "peak": 95,
+  "mean": 1.2,
+  "sla": 99.95,
+  "refs": [
+   4,
+   5,
+   6
+  ],
+  "slo": "p95 platform overhead under 100 ms, read completion under 2.5 s and durable write acknowledgment under 500 ms. Monitor external vendor availability separately from successful user operations.",
+  "nodes": [
+   "AI host",
+   "MCP server",
+   "Policy broker",
+   "Read adapter",
+   "Approval desk",
+   "Work queue",
+   "Write adapter",
+   "Receipt ledger"
+  ],
+  "label": "write intent",
+  "edge": "CE",
+  "flow": "A host-managed client initializes a session and discovers permitted tools. Server validates tool arguments and identity. Broker checks object policy. Reads use a scoped connector. Approved long-running writes return a business operation ID and later a verified receipt.",
+  "api": [
+   "POST /mcp → JSON-RPC initialize, notifications/initialized, tools/list or tools/call over Streamable HTTP",
+   "tools/call arguments {ticket_id} → CallToolResult with status",
+   "GET /ops/{id} → 200 {state,receipt} on a separate application API"
+  ],
+  "schema": [
+   "connector(id PK,tenant,revision,credential_ref)",
+   "tool(connector_id FK,name,schema_version,policy_id)",
+   "grant_record(id PK,subject,resource,expires_at)",
+   "operation(id PK,actor,tool_revision,request_key UNIQUE,state,receipt_ref)"
+  ],
+  "lld": "Pin reviewed tool definitions and reject schema drift until reviewed. Bind approval to actor, target, arguments and expiry. JSON-RPC request IDs correlate messages. Use a distinct stable business key for duplicate suppression across sessions.",
+  "jobs": "Partition writes by downstream account. Use an outbox on approval, bounded retries for safe reads and a reconciliation queue for uncertain writes. Store only credential references in jobs.",
+  "auth": "For protected remote HTTP, validate tokens intended for this MCP server, issuer and scopes. Acquire separately scoped downstream credentials. Never forward an inbound bearer token as the connector credential. Sandbox local stdio servers.",
+  "iso": "Maintain connector registrations, grants, secret paths and vendor account mappings per tenant. Resolve destination account from trusted policy and reauthorize every tool invocation.",
+  "cache": "Cache reviewed schemas by server, revision, principal scope and policy epoch. Invalidate on tool-list changes or entitlement updates. Recheck authorization on calls despite a catalog hit.",
+  "limit": "Enforce per-client, tool and downstream-account limits. A vendor allowance of 600 calls/minute means 10 calls/s sustained. Queue or reject excess before invoking the connector.",
+  "recover": "Use a breaker per vendor. Map malformed protocol requests to protocol errors and operational tool failures to sanitized tool results when applicable. Reconcile ambiguous commits before retry.",
+  "monitor": "Measure discovery changes, denied calls, p95 broker overhead, vendor errors, expired approvals and unreconciled receipts. Correlate session, request and operation IDs without logging tokens.",
+  "scale": "Separate session routing from stateless connector workers. At 95 calls/s and a 20% share to a 10 calls/s vendor, the backlog grows by 9/s during saturation. Enforce admission or raise quota.",
+  "cost": "Filter the advertised tool set to reduce model context and cache stable schemas. Batch permitted reads only when the downstream service supports per-object authorization.",
+  "tech": "MCP supplies interoperable discovery and invocation. Plain REST remains useful for the operator API and deterministic clients. A broker centralizes controls but adds an availability dependency. Approvals and the operation ledger are platform decisions.",
+  "mmd": "flowchart LR\n    A[\"AI host\"]\n    B[\"MCP server\"]\n    C[\"Policy broker\"]\n    D[\"Read adapter\"]\n    E[\"Approval desk\"]\n    F[\"Work queue\"]\n    G[\"Write adapter\"]\n    H[\"Receipt ledger\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    C -->|write intent| E",
+  "file": "project-04.mmd",
+  "drill": "A ten-minute vendor slowdown creates a 9 calls/s deficit. Without admission control 5,400 calls accumulate. After normal traffic drops to 4/s, a 10/s connector clears that backlog in 900 seconds. Reject expired work and prioritize pending receipts over new writes.",
+  "biz": "Give staff one governed interface for enterprise actions without granting a general-purpose assistant broad credentials.",
+  "plan": "Start with one read-only resource and a closed tool schema. Implement protocol negotiation and discovery, then bind the verified caller to the connector account. Add scoped writes only after approval, deduplication and receipt recovery tests. Keep operator APIs separate from the MCP transport.",
+  "stack": "Official MCP SDK, OAuth authorization server, policy service, reviewed REST adapters, PostgreSQL and an outbox queue.",
+  "deploy": "Run remote servers behind compatible protected HTTP ingress. Restrict network destinations and deploy high-risk connectors in separate identities. Canary schema changes against supported clients.",
+  "test": "Exercise initialization, unsupported features, unauthorized discovery and direct calls, expired grants, changed arguments and lost responses after commit.",
+  "sc": [
+   {
+    "id": "4.1",
+    "q": "Why does an MCP server expose unauthorized tools?",
+    "c": "Discovery returns a global catalog and the execution endpoint trusts the host.",
+    "d": "Compare tool lists and direct invocation decisions for two test roles.",
+    "f": "Filter discovery and independently enforce live tool and object permissions on every call. Audit prior invocations.",
+    "a": "Separate high-privilege servers by trust domain.",
+    "t": "Separate servers increase deployment work.",
+    "spoken": "I’d distinguish visible names from executable permissions and test both. Hiding a tool is insufficient if the server still executes it."
+   },
+   {
+    "id": "4.2",
+    "q": "Why does a valid CRM token fail against the MCP server?",
+    "c": "The token was issued for the CRM resource.",
+    "d": "Inspect sanitized issuer, audience and requested resource with the authorization configuration.",
+    "f": "Request an access token intended for the MCP server and obtain separate downstream authorization.",
+    "a": "Use a supported delegation exchange with narrowly scoped permissions.",
+    "t": "Delegation adds identity-provider dependencies.",
+    "spoken": "I’d preserve the audience check. The right fix is to request the correct token for each resource."
+   },
+   {
+    "id": "4.3",
+    "q": "Why does a connector intermittently act as the wrong employee?",
+    "c": "A pooled downstream client retains mutable user credentials.",
+    "d": "Correlate request actor, grant reference and downstream principal under parallel test calls.",
+    "f": "Remove shared mutable auth headers and resolve the scoped credential for each invocation. Contain and investigate exposure.",
+    "a": "Use per-principal client pools.",
+    "t": "Pools consume memory and complicate expiry.",
+    "spoken": "I’d isolate authentication state from transport pooling and prove concurrent calls cannot swap identities."
+   },
+   {
+    "id": "4.4",
+    "q": "Why does an MCP tool fail only after a server upgrade?",
+    "c": "An optional field became mandatory without a coordinated client update.",
+    "d": "Diff the reviewed input schema against live discovery and replay a saved valid call.",
+    "f": "Publish a compatible version, invalidate stale catalogs and contract-test supported clients.",
+    "a": "Offer versioned tool names during migration.",
+    "t": "Parallel versions increase maintenance.",
+    "spoken": "I’d locate the breaking field and restore compatibility before allowing clients to adopt the new contract."
+   },
+   {
+    "id": "4.5",
+    "q": "Why does a local stdio tool fail during initialization?",
+    "c": "Application logs are written to protocol stdout.",
+    "d": "Capture sanitized startup output separately from stderr and check framing.",
+    "f": "Send logs to stderr and reserve stdout for protocol messages.",
+    "a": "Use a remote HTTP deployment if required for shared access.",
+    "t": "Remote operation adds authentication and transport work.",
+    "spoken": "I’d first verify that the client receives valid protocol messages. A successful standalone process launch is not an initialization test."
+   },
+   {
+    "id": "4.6",
+    "q": "Why does a remote tool work directly but time out behind ingress?",
+    "c": "The proxy buffers events or closes long responses.",
+    "d": "Compare upstream and downstream event timestamps and gateway timeout logs.",
+    "f": "Configure the relevant streaming route and propagate cancellation with a bounded operation deadline.",
+    "a": "Return a business job ID and poll a separate status API.",
+    "t": "Polling requires durable status and extra requests.",
+    "spoken": "I’d measure where the stream stalls and keep gateway configuration separate from MCP application state."
+   },
+   {
+    "id": "4.7",
+    "q": "Why does an approved tool run with changed arguments?",
+    "c": "The approval record stores only the tool name.",
+    "d": "Compare the approved snapshot with the executed resource, values and schema revision.",
+    "f": "Bind approval to exact arguments, recipient, actor and expiry. Consume it once at commit.",
+    "a": "Require a trusted UI for final writes.",
+    "t": "Separate finalization adds user steps.",
+    "spoken": "I’d reject changed parameters and ask for fresh approval. Consent to one operation cannot authorize a different one."
+   },
+   {
+    "id": "4.8",
+    "q": "Why does reconnecting create duplicate Jira issues?",
+    "c": "The client retries a timed-out write with a new request ID.",
+    "d": "Compare the logical ticket intent with downstream issue receipts.",
+    "f": "Persist a business idempotency key and reconcile uncertain creates before retry.",
+    "a": "Stop ambiguous writes for manual lookup.",
+    "t": "Manual checks slow recovery but avoid duplicate work.",
+    "spoken": "I’d keep the business operation ID stable across reconnects. A JSON-RPC ID only helps correlate the protocol request."
+   },
+   {
+    "id": "4.9",
+    "q": "Why does the model select an unexpected tool after a catalog refresh?",
+    "c": "A tool description changed and influenced routing.",
+    "d": "Compare trusted catalog revisions and routing decisions on approved fixtures.",
+    "f": "Suspend changed capabilities pending review and restrict the tools exposed to each task.",
+    "a": "Use explicit routing for sensitive actions.",
+    "t": "Fixed routes reduce flexibility.",
+    "spoken": "I’d treat descriptions as untrusted integration metadata and verify that a changed description cannot expand privileges."
+   },
+   {
+    "id": "4.10",
+    "q": "Why does a resource read succeed after group removal?",
+    "c": "The resource handler reuses earlier tool authorization.",
+    "d": "Compare resource URI resolution and current membership with the decision-cache timestamp.",
+    "f": "Authorize every resolved resource and invalidate grants on entitlement changes.",
+    "a": "Return only short-lived server-mediated references.",
+    "t": "Frequent checks increase dependency load.",
+    "spoken": "I’d test the resource read independently from tool invocation. Access to a search result does not grant access to every linked document."
+   },
+   {
+    "id": "4.11",
+    "q": "Why do some clients fail during capability negotiation?",
+    "c": "The host assumes an optional capability is always available.",
+    "d": "Inspect initialized protocol versions and advertised features for the failing client.",
+    "f": "Gate optional operations on negotiated support and fail clearly when a required feature is missing.",
+    "a": "Maintain a tested compatibility adapter.",
+    "t": "Adapters prolong support for older clients.",
+    "spoken": "I’d reproduce with the smallest supported feature set and separate protocol incompatibility from SDK-specific behavior."
+   },
+   {
+    "id": "4.12",
+    "q": "Why do expired sessions cause repeated interactive login prompts?",
+    "c": "Concurrent calls initiate independent refresh attempts.",
+    "d": "Compare refresh events by user and grant without exposing bearer tokens.",
+    "f": "Serialize refresh per grant and end retries on authorization failure. Require reauthorization when necessary.",
+    "a": "Shorten active workflow duration and resume after sign-in.",
+    "t": "More explicit user interaction interrupts long jobs.",
+    "spoken": "I’d coordinate refreshes and verify one failed grant cannot trigger a login loop across the whole connector pool."
+   },
+   {
+    "id": "4.13",
+    "q": "Why are legacy ERP tool errors displayed as successful answers?",
+    "c": "A transport success contains a business rejection code.",
+    "d": "Compare protocol response, parsed application status and authoritative transaction record.",
+    "f": "Map business failures to explicit sanitized tool outcomes and require verified receipts for success.",
+    "a": "Return a structured pending state until a reconciliation service checks.",
+    "t": "Reconciliation delays final answers.",
+    "spoken": "I’d separate protocol delivery from business completion and test the host with an ERP rejection inside a successful HTTP response."
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "name": "AI customer support assistant",
+  "fr": "Authenticate customers, answer order and return questions, draft refunds, obtain approval for sensitive actions and hand off to a human with evidence and action status.",
+  "unit": "messages",
+  "daily": 900000,
+  "peak": 60,
+  "mean": 6,
+  "sla": 99.95,
+  "refs": [
+   6,
+   12
+  ],
+  "slo": "p95 first useful reply under 3 s and handoff creation under 5 s. Track confirmed action completion separately from reply availability. Duplicate financial effects are a release blocker.",
+  "nodes": [
+   "Customer chat",
+   "Case service",
+   "Policy engine",
+   "Reply composer",
+   "Human desk",
+   "Approval queue",
+   "Action worker",
+   "Order ledger"
+  ],
+  "label": "proposal",
+  "edge": "CE",
+  "flow": "Case service binds the customer to an order and gathers policy evidence. Policy engine determines eligible actions. Composer presents a draft. The policy engine routes required approvals to the desk. Only a verified approval releases a worker to call the order service.",
+  "api": [
+   "POST /v1/cases/{id}/messages {text} → 202 {message_id}",
+   "POST /v1/actions/{id}/approve {revision} → 202 {operation_id}",
+   "GET /v1/actions/{id} → 200 {state,receipt}"
+  ],
+  "schema": [
+   "case_record(id PK,customer_id,assigned_team,status)",
+   "proposal(id PK,case_id FK,amount_minor,currency,revision,state)",
+   "approval(proposal_id FK,revision,reviewer,expires_at)",
+   "operation(id PK,proposal_id UNIQUE,receipt,state)"
+  ],
+  "lld": "Use proposed → approved → executing → settled or reconciliation. Bind the reviewer to the exact order, amount, currency and revision. Enforce a unique operation per immutable proposal and verify remaining refundable balance at execution.",
+  "jobs": "An outbox publishes actionable approvals, not free-form drafts. Retry notifications independently. An unresolved external write becomes a reconciliation task with the original operation ID.",
+  "auth": "Require customer authentication for order data, step-up for sensitive changes and separate staff permission for approval. Mask payment details and prohibit model-selected payment destinations.",
+  "iso": "Separate brands and merchants by tenant, then constrain customers to their orders and staff to assigned cases. Redact transcripts before transfer to another team.",
+  "cache": "Cache public return policies by merchant, locale and version. Read balances and refund eligibility from authoritative services at commit time.",
+  "limit": "Throttle by customer, order and merchant. Limit pending proposals per order and apply separate monetary controls owned by the finance service.",
+  "recover": "On provider timeout, query the receipt by idempotency key before retrying. If confirmation is impossible, freeze the operation and give the customer a pending status and a human contact.",
+  "monitor": "Track first reply, confirmed resolution, seven-day reopen rate, unauthorized proposals, duplicate effects and handoff queue age. Review sampled conversations for false claims of completion.",
+  "scale": "At 60 messages/s, if 2% independently create human cases, peak arrivals are 1.2 cases/s. At six minutes per case this needs 432 busy agents if sustained. At 80% target occupancy plan 540 staffed positions or queue excess.",
+  "cost": "Use rules for balance and eligibility, a small classifier for intent and a larger model for ambiguous conversations. Include human handling and reversals in cost per resolution.",
+  "tech": "A relational ledger and outbox couple proposal changes to event creation. A durable workflow engine is useful for long approvals. A simple queue costs less for one-step notifications but needs separate timer and state logic.",
+  "mmd": "flowchart LR\n    A[\"Customer chat\"]\n    B[\"Case service\"]\n    C[\"Policy engine\"]\n    D[\"Reply composer\"]\n    E[\"Human desk\"]\n    F[\"Approval queue\"]\n    G[\"Action worker\"]\n    H[\"Order ledger\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    C -->|proposal| E",
+  "file": "project-05.mmd",
+  "drill": "A payment service commits a credit and loses its response. Inject this failure between external commit and local receipt recording. Reconciliation should turn pending into settled from the original receipt, with one ledger debit and no second payment.",
+  "biz": "Resolve routine customer issues quickly without incorrect financial promises or missed requests for human assistance.",
+  "plan": "Integrate read-only order status first. Add approved policy evidence and state-based response templates. Introduce a human handoff with transcript minimization. Enable refunds only through versioned proposals and a reconciled ledger after sandbox tests.",
+  "stack": "FastAPI, PostgreSQL, a durable queue, CRM and payment adapters, a grounded chat model and an agent desktop.",
+  "deploy": "Release by merchant and action type. Keep read paths available while financial actions are disabled. Roll back generation independently of the transaction ledger.",
+  "test": "Simulate two simultaneous credits, stale order status, explicit escalation, unsupported languages and lost provider responses. Review customer-visible wording against receipts.",
+  "sc": [
+   {
+    "id": "5.1",
+    "q": "Why did the assistant promise a refund that never arrived?",
+    "c": "It interpreted a submitted request as a settled payment.",
+    "d": "Compare customer wording with the payment receipt and lifecycle state.",
+    "f": "Render payment status from verified ledger states and correct affected messages.",
+    "a": "Limit the assistant to drafting refund requests.",
+    "t": "Draft-only handling needs more staff time.",
+    "spoken": "I’d verify the actual payment before replying and reserve the word refunded for a confirmed settlement."
+   },
+   {
+    "id": "5.2",
+    "q": "What happens when the model provider becomes unavailable during support hours?",
+    "c": "The only generation route has failed.",
+    "d": "Check regional error rates, provider status and the success of independent order lookups.",
+    "f": "Open a circuit breaker, serve verified status templates and queue complex cases for humans.",
+    "a": "Use a tested secondary provider with approved data handling.",
+    "t": "Fallback models require independent safety and quality checks.",
+    "spoken": "I’d preserve basic support operations and disclose degraded service. I’d fail over only to a route already approved for this customer data."
+   },
+   {
+    "id": "5.3",
+    "q": "Why are two refunds approved against the same remaining balance?",
+    "c": "Two distinct proposals pass a stale balance check.",
+    "d": "Compare concurrent transaction times, operation IDs and ledger revisions.",
+    "f": "Reserve the refundable amount atomically before dispatch and reconcile failed reservations.",
+    "a": "Serialize all refund requests per order.",
+    "t": "Serialization can increase wait time for busy orders.",
+    "spoken": "I’d test two different requests arriving together. Deduplicating identical retries alone does not protect the balance."
+   },
+   {
+    "id": "5.4",
+    "q": "Why does the customer have to repeat everything after human transfer?",
+    "c": "The handoff carries a summary without verified actions or open questions.",
+    "d": "Compare the agent console payload with the conversation’s last confirmed state.",
+    "f": "Transfer a scoped timeline, receipt references, unanswered issue and consented details.",
+    "a": "Share an authorized transcript link.",
+    "t": "Full transcripts increase reading time and exposure.",
+    "spoken": "I’d ask the receiving agent what is missing and measure first-contact resolution after improving the handoff."
+   },
+   {
+    "id": "5.5",
+    "q": "Why are angry customers trapped in automated replies?",
+    "c": "The escalation rule depends entirely on sentiment scores.",
+    "d": "Review explicit transfer requests and repeated unresolved turns against routing events.",
+    "f": "Honor explicit human requests and escalate after bounded unsuccessful attempts.",
+    "a": "Offer scheduled callbacks when queues are full.",
+    "t": "Callbacks reduce queue pressure but delay assistance.",
+    "spoken": "I’d make escalation a reliable customer choice and monitor time to a human rather than celebrating containment."
+   },
+   {
+    "id": "5.6",
+    "q": "Why did support costs fall while complaints increased?",
+    "c": "The dashboard counts abandoned conversations as resolved.",
+    "d": "Join sessions with repeat contacts, reopen events and verified outcomes.",
+    "f": "Define resolution over a fixed follow-up window and separate abandonment.",
+    "a": "Use sampled human outcome reviews.",
+    "t": "Review adds cost and delayed labels.",
+    "spoken": "I’d recalculate deflection using confirmed resolutions and check whether the apparent saving survives repeat contacts."
+   },
+   {
+    "id": "5.7",
+    "q": "Why does a customer see the previous account’s order after switching profiles?",
+    "c": "Conversation state survives an identity change.",
+    "d": "Compare session principal and cached order ownership before and after the switch.",
+    "f": "Clear private state on identity changes, reauthorize orders and investigate any disclosure.",
+    "a": "Start a new conversation for every account switch.",
+    "t": "A fresh thread sacrifices continuity.",
+    "spoken": "I’d invalidate the old context immediately and test account switching in multiple tabs."
+   },
+   {
+    "id": "5.8",
+    "q": "Why are returned items still displayed as eligible for exchange?",
+    "c": "A fulfillment event arrived after a newer return update.",
+    "d": "Reconstruct the order event timeline and compare source sequence numbers.",
+    "f": "Use monotonic source revisions and an authoritative eligibility read before action.",
+    "a": "Query the order system for every status request.",
+    "t": "Live reads increase dependency traffic.",
+    "spoken": "I’d correct the projection but still ask the order service to verify eligibility at commit time."
+   },
+   {
+    "id": "5.9",
+    "q": "Why are support answers in the wrong currency?",
+    "c": "The model infers currency from language rather than order data.",
+    "d": "Compare displayed amounts against stored currency and minor units.",
+    "f": "Format monetary values in application code using authoritative currency metadata.",
+    "a": "Display the exact original charge string.",
+    "t": "Original formatting may be less familiar to the customer.",
+    "spoken": "I’d separate language preferences from settlement currency and test multilingual orders with zero-decimal currencies."
+   },
+   {
+    "id": "5.10",
+    "q": "Why does an automatic translation change a warranty exception?",
+    "c": "Translation drops a negation in a critical clause.",
+    "d": "Compare source and target clauses using bilingual review and fixed exception cases.",
+    "f": "Serve approved localized policy snippets and escalate unsupported languages.",
+    "a": "Show the original clause with an explicit translation notice.",
+    "t": "Untranslated clauses reduce accessibility.",
+    "spoken": "I’d stop automatic decisions on uncertain translations and validate coverage of exclusions before restoring the flow."
+   },
+   {
+    "id": "5.11",
+    "q": "Why do one-time passwords appear in conversation summaries?",
+    "c": "Free-text notes reach memory before redaction.",
+    "d": "Trace synthetic markers through ingestion, summaries, logs and handoff exports.",
+    "f": "Block sensitive collection, sanitize before storage and contain affected records through incident procedures.",
+    "a": "Use a dedicated secure verification widget.",
+    "t": "A separate verification step introduces friction.",
+    "spoken": "I’d keep verification secrets out of model context and check every derived store, including summaries."
+   },
+   {
+    "id": "5.12",
+    "q": "Why do two representatives respond after the bot transfers a case?",
+    "c": "Both the bot and the human queue retain ownership.",
+    "d": "Inspect ownership transitions and concurrent send events.",
+    "f": "Use a single versioned case owner and fence sends from earlier owners.",
+    "a": "Require manual agent acceptance before release.",
+    "t": "Manual acceptance can delay the transfer.",
+    "spoken": "I’d make the transfer atomic and reject a late bot reply after the human takes control."
+   },
+   {
+    "id": "5.13",
+    "q": "Why does a customer receive a made-up shipping ETA?",
+    "c": "A missing carrier estimate is filled by the language model.",
+    "d": "Compare carrier response fields with the exact customer-facing text.",
+    "f": "Use a deterministic unavailable state and offer a tracking link or notification.",
+    "a": "Show a separately labeled historical range.",
+    "t": "Estimates may be misread as guarantees.",
+    "spoken": "I’d distinguish an actual carrier promise from a forecast and test missing and stale tracking data."
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "name": "AI ticket management system",
+  "fr": "Ingest email, chat and webhook tickets, classify priority and intent, suggest duplicates, route to teams, draft replies and track SLA risk. Preserve human overrides and keep an independent escalation path.",
+  "unit": "tickets",
+  "daily": 240000,
+  "peak": 30,
+  "mean": 4,
+  "sla": 99.95,
+  "refs": [
+   9,
+   12
+  ],
+  "slo": "p95 durable intake under 300 ms and p95 usable routing decision within 10 s. Start the SLA clock at original receipt. Never wait for a model before escalating rule-defined emergencies.",
+  "nodes": [
+   "Channel adapters",
+   "Ticket intake",
+   "Rules engine",
+   "Urgent desk",
+   "Event queue",
+   "AI classifier",
+   "Assignment gate",
+   "Team inbox"
+  ],
+  "label": "normal lane",
+  "edge": "CE",
+  "flow": "Adapter verifies channel identity and canonicalizes messages. Intake commits a ticket and original receipt time. Rules detect known urgent signals immediately. Other tickets enter classification. Assignment gate checks confidence, workload, language, skills and manual overrides.",
+  "api": [
+   "POST /v1/tickets {channel_event_id,text_ref} → 201 {ticket_id,received_at}",
+   "PATCH /v1/tickets/{id}/assignment with If-Match → 200 {revision}",
+   "POST /v1/tickets/{id}/feedback {label,reason} → 202"
+  ],
+  "schema": [
+   "ticket(id PK,channel_event_id UNIQUE,received_at,sla_due,priority,version)",
+   "prediction(ticket_id FK,model_version,label,score)",
+   "assignment(ticket_id FK,revision,team,actor,manual_lock)",
+   "event(id PK,ticket_id FK,kind,at)"
+  ],
+  "lld": "Persist the ticket and outbox atomically. Compare the classifier’s input revision with the current ticket before assigning. Reject stale updates and honor manual locks. Keep urgency and department as separate decisions.",
+  "jobs": "Partition events by tenant and ticket to preserve local order. Send SLA timers to an independent scheduler. Give urgent and aging cases dedicated capacity. Deduplicate channel redeliveries and route malformed payloads to review.",
+  "auth": "Verify webhook signatures using the channel library, check event freshness and enforce staff team permissions. Treat ticket bodies and attachments as untrusted. Redact sensitive data before external classification.",
+  "iso": "Separate merchant queues and searchable ticket history. Do not surface duplicate candidates from inaccessible projects. Scope channel event uniqueness by tenant and channel.",
+  "cache": "Cache taxonomy and skill mappings by revision. Reuse classification only for unchanged text, model and taxonomy. Refresh staff availability at assignment time.",
+  "limit": "Limit noisy senders and webhook bursts while retaining a protected escalation channel. Apply bounded per-tenant queues and shed nonessential drafting before intake.",
+  "recover": "If inference is slow, use explicit rules and a manual triage queue. Reconcile outbox lag and retry delivery with the same event ID. Preserve original SLA timestamps through replay.",
+  "monitor": "Measure urgent recall, misroutes, reassignment rate, oldest unassigned ticket, SLA breaches, confidence calibration and time to correct team by language and customer tier.",
+  "scale": "A 20-minute classifier outage at 30 tickets/s produces up to 36,000 queued tickets. With 90/s restored throughput and 30/s fresh demand, the net drain is 60/s or ten minutes. Prioritize by remaining SLA time.",
+  "cost": "Use a small classifier for common labels, reserve larger models for ambiguous drafts and evaluate false-negative cost on urgent cases. Train only from reviewed feedback.",
+  "tech": "A transactional outbox protects durable intake. Kafka supports ordered replay by ticket key. A managed work queue is simpler for one consumer group. Rules provide a predictable urgent path when model quality drifts.",
+  "mmd": "flowchart LR\n    A[\"Channel adapters\"]\n    B[\"Ticket intake\"]\n    C[\"Rules engine\"]\n    D[\"Urgent desk\"]\n    E[\"Event queue\"]\n    F[\"AI classifier\"]\n    G[\"Assignment gate\"]\n    H[\"Team inbox\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    C -->|normal lane| E",
+  "file": "project-06.mmd",
+  "drill": "An outage ends with a 36,000-ticket backlog and only 60 tickets/s of processing. Fresh traffic consumes half, so recovery takes 20 minutes. Simulate another outage during drain and verify independent urgent timers, original receipt times and staff overrides.",
+  "biz": "Reduce time to the correct team while protecting emergency escalation and honoring human routing decisions.",
+  "plan": "Capture channel events and SLA timestamps transactionally. Ship urgent rules and manual triage first. Evaluate the classifier on historical time splits. Shadow predictions before automating low-risk assignments. Use independently verified resolutions for later updates.",
+  "stack": "FastAPI webhook receiver, PostgreSQL, Kafka or a work queue, classification service, OCR workers and a ticketing connector.",
+  "deploy": "Separate durable intake, timers and classification deployments. Roll out by channel and team, keeping manual routing and priority rules available during outages.",
+  "test": "Replay duplicated events, sparse urgent cases, attachment delays and reassignment races. Measure urgent recall, queue age and time to correct team.",
+  "sc": [
+   {
+    "id": "6.1",
+    "q": "Why are urgent outages routed as routine tickets?",
+    "c": "The training set is dominated by routine password requests.",
+    "d": "Inspect urgent-class recall and missed cases by channel and customer tier.",
+    "f": "Add deterministic emergency routes, rebalance training and calibrate escalation thresholds.",
+    "a": "Route uncertain severity to human triage.",
+    "t": "Higher recall can increase false alarms.",
+    "spoken": "I’d protect urgent reports first and judge the classifier by missed outages and time to escalation."
+   },
+   {
+    "id": "6.2",
+    "q": "Why do identical emails create multiple tickets?",
+    "c": "Webhook delivery is retried after an acknowledgment timeout.",
+    "d": "Match provider event IDs and compare commit and acknowledgment times.",
+    "f": "Use a tenant-channel-event unique key and acknowledge after durable intake.",
+    "a": "Use a short-lived message fingerprint when IDs are absent.",
+    "t": "Fingerprints can merge separate legitimate reports.",
+    "spoken": "I’d make repeated delivery return the existing ticket ID and test a lost acknowledgment."
+   },
+   {
+    "id": "6.3",
+    "q": "Why does the classifier override a supervisor’s assignment?",
+    "c": "An older prediction writes without checking row version.",
+    "d": "Compare prediction input revision with manual assignment time.",
+    "f": "Use conditional updates and persist a manual lock until explicitly released.",
+    "a": "Display predictions as suggestions only.",
+    "t": "Suggestions increase manual workload.",
+    "spoken": "I’d give the supervisor’s newer decision priority and retain the stale prediction for analysis."
+   },
+   {
+    "id": "6.4",
+    "q": "Why do tickets miss SLAs while the queue looks short?",
+    "c": "The timer starts after classification instead of first receipt.",
+    "d": "Compare channel receipt time with timer creation and oldest pending age.",
+    "f": "Start an independent SLA timer at intake and carry the original timestamp through retries.",
+    "a": "Pre-escalate jobs close to the service deadline.",
+    "t": "Early escalation can crowd out ordinary work.",
+    "spoken": "I’d measure elapsed customer waiting time across every queue, including messages still waiting for classification."
+   },
+   {
+    "id": "6.5",
+    "q": "Why does a duplicate detector merge unrelated customer incidents?",
+    "c": "Similar error text outweighs account and environment differences.",
+    "d": "Inspect merge candidates, ownership boundaries and affected resource IDs.",
+    "f": "Require compatible tenant, environment and incident identifiers. Make merges reversible.",
+    "a": "Recommend links without automatic merging.",
+    "t": "Human review reduces automation throughput.",
+    "spoken": "I’d undo unsafe merges, audit visibility and keep similarity as a suggestion until the business keys agree."
+   },
+   {
+    "id": "6.6",
+    "q": "Why does the same ticket bounce between two teams?",
+    "c": "Each team’s local model reclassifies without transfer history.",
+    "d": "Trace the assignment sequence and reason codes.",
+    "f": "Cap automated transfers and assign a single escalation owner on cycles.",
+    "a": "Create a shared specialist triage queue.",
+    "t": "The shared queue can become a bottleneck.",
+    "spoken": "I’d detect the first repeated team pair and route it to a named resolver instead of continuing the loop."
+   },
+   {
+    "id": "6.7",
+    "q": "Why are attachment-only requests classified as empty?",
+    "c": "Classification runs before attachment extraction completes.",
+    "d": "Compare message timestamps with OCR completion and feature availability.",
+    "f": "Use an awaiting-evidence state and a bounded wait, while retaining the urgent path.",
+    "a": "Route attachment-only messages directly to review.",
+    "t": "Review is slower for image-heavy customers.",
+    "spoken": "I’d ensure missing features are explicit and prevent an incomplete ticket from becoming a confident low-priority prediction."
+   },
+   {
+    "id": "6.8",
+    "q": "Why does the monitoring chart show 100% ticket classification accuracy?",
+    "c": "The predicted label is copied into the ground-truth field.",
+    "d": "Inspect label lineage and distinguish predicted, assigned and independently verified outcomes.",
+    "f": "Store immutable predictions and separately reviewed final labels.",
+    "a": "Use blinded sample audits.",
+    "t": "Audits need reviewer capacity.",
+    "spoken": "I’d rebuild the evaluation set from independent resolutions and discard circular labels."
+   },
+   {
+    "id": "6.9",
+    "q": "Why does a backlog grow after adding classifier workers?",
+    "c": "A hot queue partition contains most incoming events.",
+    "d": "Compare per-partition lag and worker utilization.",
+    "f": "Use a higher-cardinality stable ticket key and migrate with ordered replay.",
+    "a": "Give large tenants dedicated partitions.",
+    "t": "Dedicated capacity can sit idle.",
+    "spoken": "I’d measure skew before adding compute and preserve ordering within each ticket."
+   },
+   {
+    "id": "6.10",
+    "q": "Why are closed tickets reopened by automated acknowledgment emails?",
+    "c": "The intake layer treats automated replies as customer updates.",
+    "d": "Check sender type, message ancestry and reopening rules.",
+    "f": "Suppress known automated acknowledgments and preserve genuine customer replies.",
+    "a": "Require explicit reopen intent after closure.",
+    "t": "Explicit confirmation adds customer effort.",
+    "spoken": "I’d test the whole email thread and make sure real follow-ups still reopen a case."
+   },
+   {
+    "id": "6.11",
+    "q": "Why did a new category disappear from reporting?",
+    "c": "The UI, classifier and analytics jobs use incompatible taxonomy versions.",
+    "d": "Compare emitted category IDs with dashboard lookup tables.",
+    "f": "Publish versioned mappings and support an explicit unknown bucket during migration.",
+    "a": "Freeze taxonomy changes until all consumers upgrade.",
+    "t": "A release freeze delays new routing needs.",
+    "spoken": "I’d prevent unknown labels from disappearing silently and reconcile totals against intake."
+   },
+   {
+    "id": "6.12",
+    "q": "Why do suggested replies mention details from another ticket?",
+    "c": "The similar-case retriever ignores project visibility.",
+    "d": "Inspect source ticket IDs and viewer access in a restricted test.",
+    "f": "Disable affected suggestions, investigate prior exposures and enforce permissions before reranking.",
+    "a": "Use approved anonymized resolution articles.",
+    "t": "Curated articles may lag recent fixes.",
+    "spoken": "I’d ensure the model sees only records the current agent may read and test restricted projects with identical symptoms."
+   },
+   {
+    "id": "6.13",
+    "q": "Why do night-shift tickets go to unavailable specialists?",
+    "c": "The router trusts an outdated staffing cache.",
+    "d": "Compare schedule versions, time zones and real presence at assignment.",
+    "f": "Apply current on-call and capacity checks before commit with an overflow queue.",
+    "a": "Use a fixed regional rotation.",
+    "t": "Fixed rotations are simpler but less responsive to absences.",
+    "spoken": "I’d replay shift changes and verify that each assignment has an available owner or an explicit fallback."
+   }
+  ]
+ },
+ {
+  "name": "AI-powered e-commerce product catalogue",
+  "fr": "Convert supplier feeds into searchable, multilingual and reviewable listings. Preserve verified facts, legal claims and variants. Support publication, rollback and rapid inventory changes. Measure approved listings per editor hour and product return causes.",
+  "slo": "p95 update acceptance under 500 ms. Target 95% of ordinary enrichments within ten minutes and p95 storefront search below 300 ms. Price and checkout eligibility must come from current authoritative services.",
+  "unit": "product updates",
+  "daily": 1500000,
+  "peak": 90,
+  "mean": 3,
+  "sla": 99.9,
+  "nodes": [
+   "Supplier feed",
+   "Normalizer",
+   "Attribute ledger",
+   "Merchant review",
+   "Enrichment jobs",
+   "Claim validator",
+   "Search index",
+   "Storefront"
+  ],
+  "label": "verified inputs",
+  "edge": "CE",
+  "flow": "Normalize supplier rows to canonical products and variants. Resolve identifiers, retain per-field evidence and queue only changed attributes for generation. The validator checks claims and routes exceptions to merchants. Publish approved content to search. Join price and stock at read time.",
+  "api": [
+   "POST /feeds {merchant_id,object_ref} → 202 {batch_id}",
+   "PATCH /variants/{id} with If-Match → 200 {revision}",
+   "POST /listings/{id}/publish {approved_rev} → 202",
+   "GET /catalogue/search?q=boots → 200 {items,cursor}"
+  ],
+  "schema": [
+   "product(id PK,brand,model_ref)",
+   "variant(id PK,product_id FK,merchant_sku,attributes_rev)",
+   "fact(variant_id,field,value,source_rev,override_owner)",
+   "listing(variant_id,locale,rev,state,copy_ref,PK(variant_id,locale,rev))",
+   "publication(event_id PK,listing_ref,index_rev)"
+  ],
+  "lld": "Canonicalize units and enforce field ownership before generation. Require a structured output for description, facts and evidence references. Reject unsupported claims and prevent generated prices. Publish the reviewed revision through an outbox.",
+  "jobs": "Partition by merchant and variant. Coalesce redundant feed updates, batch independent translations and isolate invalid rows. Inventory updates bypass generative queues.",
+  "auth": "Authenticate suppliers with scoped identities, validate file content and limit external links. Separate author and approval rights for restricted claims. Sanitize rich descriptions before display.",
+  "iso": "Separate private supplier costs from public catalogue projections. Merchant administrators can edit only their own records. Keep unpublished variants out of shared search.",
+  "cache": "Cache approved copy by SKU, locale and revision. Refresh availability and current price from the transactional services and revalidate at checkout.",
+  "limit": "Apply merchant feed quotas, batch size limits, per-language inference budgets and independent search capacity.",
+  "recover": "If generation fails, preserve the last eligible approved listing or display verified facts only. Stop serving a recalled variant even when the text cache is healthy.",
+  "monitor": "Track searchable delay, unsupported claim rejection, stale price exposure, missing variants, zero-result rate and returns attributed to incorrect copy.",
+  "scale": "At 90 updates/s and 30% material changes, only 27 updates/s require enrichment. With three locales, budget up to 81 generation tasks/s before batching and translation reuse.",
+  "cost": "Compare normalized business fields, reuse existing translations for unchanged values and generate only factual copy requiring editing. Monitor cost per published variant.",
+  "tech": "PostgreSQL preserves versioned facts, Kafka supports multiple projections, object storage retains supplier inputs and OpenSearch serves hybrid search. Use a small structured-output model before expensive editorial review. A simpler SQL search fits a limited inventory.",
+  "drill": "Replay the same supplier batch with a changed export timestamp and one genuine variant change. Expect only the changed variant to regenerate. Verify a manual correction survives and an expired discount never appears in generated text.",
+  "id": 7,
+  "file": "project-07.mmd",
+  "mmd": "flowchart LR\n    A[\"Supplier feed\"]\n    B[\"Normalizer\"]\n    C[\"Attribute ledger\"]\n    D[\"Merchant review\"]\n    E[\"Enrichment jobs\"]\n    F[\"Claim validator\"]\n    G[\"Search index\"]\n    H[\"Storefront\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    C -->|verified inputs| E",
+  "biz": "Increase publishable catalogue coverage without inventing claims, changing prices or mixing supplier inventory.",
+  "plan": "Build a normalized product information model with verified field provenance. Import one supplier, add variant matching and enforce manual override rules. Generate copy into a draft, validate every claim and publish by revision. Add locale and category expansion only after review thresholds hold.",
+  "stack": "Python feed workers, PostgreSQL, Kafka, object storage, OpenSearch, a schema-constrained model and a merchandising UI.",
+  "deploy": "Separate batch enrichment from storefront reads. Publish a shadow catalogue and switch search aliases by category. Keep the authoritative inventory service outside model control.",
+  "test": "Test SKU collisions, stale promotions, unit conversion, unsupported claims, repeated feed delivery and withdrawn items. Review changes in returns as well as conversion.",
+  "sc": [
+   {
+    "id": "7.1",
+    "q": "Why does a generated listing claim a product is waterproof?",
+    "c": "The writer inferred a feature from related products.",
+    "d": "Compare every generated attribute with verified supplier fields and certificates.",
+    "f": "Allow only supported claims and reject unverified certifications before publication.",
+    "a": "Use templates for regulated attributes.",
+    "t": "Templates restrict marketing creativity.",
+    "spoken": "I’d remove the claim immediately and require a source for every factual attribute that reaches a customer."
+   },
+   {
+    "id": "7.2",
+    "q": "Why do customers see an incorrect catalogue price?",
+    "c": "An old generated description embeds a promotional price.",
+    "d": "Compare rendered text, active promotion windows and pricing API results.",
+    "f": "Keep prices outside generation and populate them at read time from the pricing service.",
+    "a": "Write short-lived rendered pages with event invalidation.",
+    "t": "Event lag can expose stale promotions.",
+    "spoken": "I’d make the pricing service authoritative and confirm checkout revalidates the displayed amount."
+   },
+   {
+    "id": "7.3",
+    "q": "Why does a red shoe display the blue variant’s image?",
+    "c": "The media join uses parent product ID only.",
+    "d": "Trace SKU, variant attributes and image assignment through publication.",
+    "f": "Require variant-specific asset mapping and validate color and size relationships.",
+    "a": "Show a parent-level image labeled illustrative.",
+    "t": "Generic imagery reduces buying confidence.",
+    "spoken": "I’d test the complete variant matrix and block inconsistent image associations before publishing."
+   },
+   {
+    "id": "7.4",
+    "q": "Why are similar but different models merged as one product?",
+    "c": "Title similarity dominates manufacturer part numbers.",
+    "d": "Review false merges by brand, edition and model number.",
+    "f": "Use verified identifiers and compatibility constraints before fuzzy linking.",
+    "a": "Queue uncertain matches for merchandising review.",
+    "t": "Manual review increases catalogue ingestion time.",
+    "spoken": "I’d split incorrect merges and preserve existing order references while repairing the catalogue identity map."
+   },
+   {
+    "id": "7.5",
+    "q": "Why do search users miss products with abbreviations?",
+    "c": "Supplier acronyms and customer terms rarely overlap.",
+    "d": "Compare no-result queries with clicked products and synonym coverage.",
+    "f": "Build approved category-specific synonyms and combine keyword search with embeddings.",
+    "a": "Expand queries using a small model.",
+    "t": "Dynamic expansion can add irrelevant meanings and delay.",
+    "spoken": "I’d validate abbreviations per category because the same acronym can mean different products."
+   },
+   {
+    "id": "7.6",
+    "q": "Why does an out-of-stock item keep appearing in recommendations?",
+    "c": "Stock availability is frozen inside a nightly candidate list.",
+    "d": "Compare recommendation snapshot age with current warehouse inventory.",
+    "f": "Filter candidates using live regional availability and refill from eligible results.",
+    "a": "Refresh popular candidate lists more frequently.",
+    "t": "Frequent refresh adds compute and cannot eliminate update races.",
+    "spoken": "I’d separate relevance scoring from sellability and recheck stock at checkout."
+   },
+   {
+    "id": "7.7",
+    "q": "Why does translation change product dimensions?",
+    "c": "A localized description substitutes units without converting values.",
+    "d": "Compare structured dimensions, locale and rendered numerical text.",
+    "f": "Normalize to canonical units and use tested conversion and formatting functions.",
+    "a": "Show original units alongside localized values.",
+    "t": "Dual display takes more space.",
+    "spoken": "I’d keep numerical conversion outside the model and test decimal separators and rounding by locale."
+   },
+   {
+    "id": "7.8",
+    "q": "Why is catalogue generation producing near-identical SEO copy?",
+    "c": "A single generic prompt ignores product-specific differentiators.",
+    "d": "Cluster duplicate descriptions and inspect supplied attributes.",
+    "f": "Generate from category-specific verified differentiators and run duplicate checks.",
+    "a": "Use short structured fact sheets.",
+    "t": "Fact sheets are consistent but less expressive.",
+    "spoken": "I’d measure useful attribute coverage along with uniqueness so novelty never rewards invented features."
+   },
+   {
+    "id": "7.9",
+    "q": "Why do new sellers receive almost no exposure?",
+    "c": "The ranking model requires historical purchase signals.",
+    "d": "Compare impressions by listing age after controlling for availability and relevance.",
+    "f": "Use content-based candidates and bounded exploration for eligible new products.",
+    "a": "Create a separate new-arrivals section.",
+    "t": "Exploration can reduce short-term conversion.",
+    "spoken": "I’d test cold-start exposure with a controlled cohort and track retention and returns alongside clicks."
+   },
+   {
+    "id": "7.10",
+    "q": "Why do prohibited supplier claims bypass listing review?",
+    "c": "Only the main description is screened while translated fields publish directly.",
+    "d": "Trace each locale and attribute through approval records.",
+    "f": "Require a policy verdict for the exact final revision in every exposed field.",
+    "a": "Restrict publication to reviewed locales.",
+    "t": "Restricting coverage slows international rollout.",
+    "spoken": "I’d move validation to the final publication boundary and invalidate approval whenever any public field changes."
+   },
+   {
+    "id": "7.11",
+    "q": "Why does a supplier feed overwrite manually corrected attributes?",
+    "c": "The importer applies last-write-wins to every field.",
+    "d": "Review field provenance, override flags and timestamps.",
+    "f": "Maintain per-field source precedence and require review to clear overrides.",
+    "a": "Fork corrected records into a curated catalogue.",
+    "t": "Forks complicate synchronization.",
+    "spoken": "I’d preserve the human override and surface contradictory updates instead of silently discarding either source."
+   },
+   {
+    "id": "7.12",
+    "q": "Why is a newly published item searchable but missing from category pages?",
+    "c": "The category projection failed after the product transaction committed.",
+    "d": "Compare source, search and navigation revision watermarks.",
+    "f": "Use an outbox and replay idempotent category updates with reconciliation.",
+    "a": "Read categories directly from the catalogue database.",
+    "t": "Direct queries can add read pressure.",
+    "spoken": "I’d identify the missing projection and replay just that revision, then add a consistency check across customer surfaces."
+   },
+   {
+    "id": "7.13",
+    "q": "Why does nightly enrichment cost spike after a tiny feed update?",
+    "c": "A changing export timestamp invalidates every product fingerprint.",
+    "d": "Compare the content fields used for change detection against actual edited records.",
+    "f": "Hash normalized business inputs and model version, excluding transport metadata.",
+    "a": "Regenerate only categories marked changed.",
+    "t": "Category-wide refresh still repeats unchanged work.",
+    "spoken": "I’d count meaningful changes versus generation calls and test an identical feed with a new timestamp."
+   }
+  ],
+  "refs": [
+   8,
+   12
+  ]
+ },
+ {
+  "name": "AI healthcare report generation system",
+  "fr": "Assist authorized clinical staff with traceable drafts from documented observations. Preserve source qualifiers and measurements, show evidence and support corrections. Exclude independent diagnosis, treatment decisions and autonomous release. Keep ordinary clinical review and escalation available throughout outages.",
+  "slo": "Target p95 draft preparation under 60 seconds for supported inputs. Require complete patient and encounter binding, source provenance and authorized sign-off for release. Measure clinician review separately. These are proposed product controls subject to clinical and regulatory validation.",
+  "unit": "drafts",
+  "daily": 12000,
+  "peak": 2,
+  "mean": 20,
+  "sla": 99.9,
+  "nodes": [
+   "Clinical system",
+   "Identity checks",
+   "Evidence bundle",
+   "Draft engine",
+   "Clinical review",
+   "Attestation",
+   "EHR adapter",
+   "Audit events"
+  ],
+  "label": "draft only",
+  "edge": "DE",
+  "flow": "A read-only adapter retrieves authorized source observations and report status. Verify organization, patient, encounter and revision. Assemble structured facts with units and flags. Draft only documented content. A clinician compares the draft with originals and signs an exact revision. A separate publisher records the verified result.",
+  "api": [
+   "POST /drafts {encounter_ref,source_versions} → 202 {draft_id}",
+   "GET /drafts/{id} → 200 {sections,evidence,status}",
+   "PATCH /drafts/{id} with If-Match → revised draft",
+   "POST /drafts/{id}/attest {revision} → 202 {publication_id}"
+  ],
+  "schema": [
+   "encounter(id PK,org,patient_ref,source_ref)",
+   "source(id PK,encounter_id FK,revision,status,secure_ref)",
+   "draft(id PK,encounter_id FK,revision,state)",
+   "evidence(draft_id,revision,section,source_id FK,source_path)",
+   "attestation(id PK,draft_id,revision,signer_ref,at)",
+   "publication(id PK,attestation_id UNIQUE,receipt)"
+  ],
+  "lld": "Use pending → validated → draft → reviewed → signed → published. Reject cross-encounter evidence and unknown units. Compare required findings and qualifiers with source data. Require review again after material edits. Amend signed records through the clinical system’s correction process.",
+  "jobs": "Queue opaque encounter references only. Deduplicate by encounter and source revision set. Process amendments with priority. Use an outbox for authorized publishing and reconcile downstream acknowledgments.",
+  "auth": "Use institutional identity, least privilege, purpose and assignment checks, approved processing boundaries, encryption, audited access and minimal logs. Assess applicable privacy, health software and regulatory obligations with qualified owners before clinical use.",
+  "iso": "Separate facility and organization namespaces, storage permissions and keys. Validate patient and encounter scope on every read, review and export. Keep production records out of general evaluation environments.",
+  "cache": "Reuse approved templates by revision. Avoid shared patient-answer caches. If a private draft must be cached, bind it to current authorization and source versions with revocation and expiry.",
+  "limit": "Limit generation by clinical unit and queue depth. Isolate draft workload from the clinical source system. Preserve the existing critical-result communication channel independently.",
+  "recover": "On missing observations, mismatch or model failure, hold automation and let qualified staff use the original reporting workflow. Never silently substitute values or switch to an unapproved model provider.",
+  "monitor": "Track missing source fields, numeric and negation mismatches, revision conflicts, clinician corrections and unsigned release attempts. Review by site and template with clinical leads. Do not log identifiable text as a metric.",
+  "scale": "At two drafts/s and 20 seconds average, roughly 40 draft jobs are in flight. At 12,000 drafts/day and a hypothetical four minutes of review each, workload is 800 reviewer-hours/day. Plan staffing separately.",
+  "cost": "Use deterministic assembly for values and headings. Restrict generation to approved narrative sections. Evaluate cost per reviewed report together with correction burden and safety outcomes.",
+  "tech": "Use the institution’s supported FHIR profile or HL7 adapter, PostgreSQL for draft state, encrypted object storage for approved artifacts and an approved model endpoint. A deterministic template is preferable when free-text synthesis has no validated benefit.",
+  "drill": "Use synthetic records to test two patients with similar identifiers, an amended report, an unresolved unit, an omitted flagged finding and a revoked signer. Require zero cross-record references and zero unsigned publications. Clinical owners must validate any proposed live workflow.",
+  "id": 8,
+  "file": "project-08.mmd",
+  "mmd": "flowchart LR\n    A[\"Clinical system\"]\n    B[\"Identity checks\"]\n    C[\"Evidence bundle\"]\n    D[\"Draft engine\"]\n    E[\"Clinical review\"]\n    F[\"Attestation\"]\n    G[\"EHR adapter\"]\n    H[\"Audit events\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|draft only| E",
+  "biz": "Reduce routine drafting burden while keeping source accuracy and qualified clinical oversight central. Measure correction workload and source omissions instead of optimizing output volume alone.",
+  "plan": "Begin with synthetic data and a single approved template. Map source statuses, identities and measurement fields with clinical owners. Establish a template-only baseline. Add constrained drafts in a segregated review environment, validate by site and require documented clinical and governance approval before any limited rollout.",
+  "stack": "Institution-approved clinical integration adapter, secure structured database, encrypted artifact storage, controlled model endpoint and clinician review application.",
+  "deploy": "Keep development and clinical environments separate. Validate with authorized reviewers in shadow mode. Require formal site-specific release criteria and a tested switch back to the original clinical process.",
+  "test": "Use independent clinical reviewers for source fidelity, omissions and qualifiers. Measure overrides and subgroup performance. No automated benchmark alone establishes readiness for patient care.",
+  "sc": [
+   {
+    "id": "8.1",
+    "q": "Why does a draft contain information from the wrong patient?",
+    "c": "An encounter join uses a local record number without its assigning organization.",
+    "d": "Stop affected draft access and compare patient, encounter, source system and document lineage under incident controls.",
+    "f": "Quarantine related drafts, notify clinical and privacy leads and enforce verified composite identity before processing.",
+    "a": "Require staff to confirm the encounter before generation.",
+    "t": "Manual selection still needs independent matching.",
+    "spoken": "I’d treat this as a safety and privacy incident. I’d stop distribution and require clinical review of every affected draft."
+   },
+   {
+    "id": "8.2",
+    "q": "Why does a draft omit a source finding marked critical?",
+    "c": "Summarization truncates the final page.",
+    "d": "Compare the source’s structured flags and required sections with the draft evidence map.",
+    "f": "Block release on missing required findings and route the source to the responsible clinician through existing procedures.",
+    "a": "Use a fixed structured reporting template.",
+    "t": "Templates reduce flexibility for narrative context.",
+    "spoken": "I’d preserve the existing clinical escalation path independently of generation. The draft cannot replace the source review."
+   },
+   {
+    "id": "8.3",
+    "q": "Why does the text reverse a negated observation?",
+    "c": "The extractor separates a qualifier from its finding.",
+    "d": "Compare the exact source sentence and structured representation with a clinician reviewer.",
+    "f": "Keep negation and uncertainty attached to the observation and flag any unsupported change.",
+    "a": "Quote the source passage verbatim where permitted.",
+    "t": "Quotations may be harder to read but preserve wording.",
+    "spoken": "I’d withhold the affected draft and require review of polarity changes before sign-off."
+   },
+   {
+    "id": "8.4",
+    "q": "Why is the displayed unit different from the laboratory record?",
+    "c": "The formatter assumes a default unit when the feed uses another code.",
+    "d": "Inspect original quantity, unit, source reference interval and rendered value.",
+    "f": "Preserve source values and units together. Hold unresolved mappings for qualified review.",
+    "a": "Display the original structured observation without transformation.",
+    "t": "Source formatting can vary across facilities.",
+    "spoken": "I’d prevent the model from converting measurements and require a verified source match for every numeric field."
+   },
+   {
+    "id": "8.5",
+    "q": "Why are preliminary results treated as final?",
+    "c": "The interface drops source status during ingestion.",
+    "d": "Compare report status and revision with the draft-generation event.",
+    "f": "Restrict the finalization workflow to appropriate verified source statuses and visibly label drafts.",
+    "a": "Delay drafting until all required sources are final.",
+    "t": "Waiting can reduce early workflow assistance.",
+    "spoken": "I’d preserve source status through every transformation and require the clinician to review the current signed source."
+   },
+   {
+    "id": "8.6",
+    "q": "Why does a corrected result leave an old draft in the review queue?",
+    "c": "The amendment event updates only the source table.",
+    "d": "Trace the amendment through draft dependencies and reviewer notifications.",
+    "f": "Invalidate dependent drafts, surface the amendment and initiate the approved correction workflow for previously signed records.",
+    "a": "Regenerate all unsigned drafts for that encounter.",
+    "t": "Broad regeneration creates additional review load.",
+    "spoken": "I’d preserve signed history, flag the correction and let the authorized clinical process determine any amendment."
+   },
+   {
+    "id": "8.7",
+    "q": "Why does an unsupported diagnosis appear in the report?",
+    "c": "The prompt asks for interpretations beyond documented observations.",
+    "d": "Review each statement against the source record with the clinical owner.",
+    "f": "Restrict generation to source-grounded drafting and block unsupported interpretive additions.",
+    "a": "Use deterministic section assembly only.",
+    "t": "Less synthesis can leave more editing for clinicians.",
+    "spoken": "I’d remove the unsupported statement and constrain the system to drafting documented facts for clinician approval."
+   },
+   {
+    "id": "8.8",
+    "q": "Why are two visits combined into one report?",
+    "c": "The retriever searches the whole patient timeline without encounter constraints.",
+    "d": "Compare observation times, ordering encounter and referenced report IDs.",
+    "f": "Use encounter-scoped retrieval and explicitly labeled historical comparisons only when authorized.",
+    "a": "Disable historical context initially.",
+    "t": "The first release offers less longitudinal context.",
+    "spoken": "I’d require each sentence to resolve to the intended encounter and keep unrelated history outside the draft."
+   },
+   {
+    "id": "8.9",
+    "q": "Why are patient identifiers visible in monitoring traces?",
+    "c": "A callback exports raw model input on exceptions.",
+    "d": "Stop that export and trace synthetic markers across restricted logs and vendor destinations.",
+    "f": "Contain the incident, involve privacy responders and switch to allowlisted metadata before export.",
+    "a": "Keep sensitive debugging inside a separately controlled review environment.",
+    "t": "Restricted diagnostics require more operational planning.",
+    "spoken": "I’d minimize collection at the source and verify failure paths as carefully as successful requests."
+   },
+   {
+    "id": "8.10",
+    "q": "Why are clinician edits overwritten when the model finishes late?",
+    "c": "A background job replaces the latest draft without checking revision.",
+    "d": "Compare the reviewer’s saved revision with the generation job’s base version.",
+    "f": "Require compare-and-swap updates and present late output as a separate proposed diff.",
+    "a": "Lock editing until generation ends.",
+    "t": "Locks delay clinicians during slow runs.",
+    "spoken": "I’d preserve the clinician’s edits and make any late automated change an explicit review decision."
+   },
+   {
+    "id": "8.11",
+    "q": "Why does the model underperform for one hospital?",
+    "c": "Its report templates and terminology differ from the validation cohort.",
+    "d": "Review site-stratified omissions and extraction failures using approved local examples.",
+    "f": "Validate site-specific mappings and keep unsupported formats in manual processing.",
+    "a": "Limit deployment to validated sites.",
+    "t": "Narrower coverage reduces reach but limits unresolved risk.",
+    "spoken": "I’d halt expansion at the affected site and ask clinical reviewers to validate its actual document formats before release."
+   },
+   {
+    "id": "8.12",
+    "q": "Why can a former care-team member still open a draft?",
+    "c": "A cached assignment survives a change in access rights.",
+    "d": "Compare authoritative assignments, recorded access purpose and cached authorization versions.",
+    "f": "Revoke stale access, review affected reads and authorize each open or export against current policy.",
+    "a": "Disable caching of high-sensitivity access decisions.",
+    "t": "Live policy checks add latency and dependence on identity systems.",
+    "spoken": "I’d contain the access issue first and verify revocation using both an open session and a fresh request."
+   },
+   {
+    "id": "8.13",
+    "q": "Why does an unsigned draft reach the patient portal?",
+    "c": "The export worker checks document existence rather than attestation.",
+    "d": "Audit the publication event and the signer, revision and approval record.",
+    "f": "Suspend automated publication, review affected disclosures and require a valid authorized signature for that exact revision.",
+    "a": "Use a separate clinician-controlled publishing application.",
+    "t": "An extra system adds integration work but strengthens separation.",
+    "spoken": "I’d enforce a hard release barrier. Generated content must stay a draft until an authorized clinician signs the matching version."
+   }
+  ],
+  "refs": [
+   1,
+   2,
+   3,
+   10
+  ]
+ },
+ {
+  "id": 9,
+  "name": "AI voice assistant",
+  "fr": "Provide live two-way voice, partial captions, interruption, spoken replies, authenticated account actions and warm transfer. Support a text fallback and user-controlled recording preferences.",
+  "unit": "calls",
+  "daily": 180000,
+  "peak": 8,
+  "mean": 240,
+  "sla": 99.95,
+  "refs": [
+   6,
+   11
+  ],
+  "slo": "p95 end-of-speech to first playable audio under 1.2 s for simple turns and p95 interruption cutoff under 200 ms at the client. Track calls established and completed without platform failure.",
+  "nodes": [
+   "Voice client",
+   "Media edge",
+   "Streaming ASR",
+   "Dialogue engine",
+   "Speech synth",
+   "Playback gate",
+   "Turn events",
+   "Quality worker"
+  ],
+  "label": "phrases",
+  "edge": "DE",
+  "flow": "WebRTC edge manages jitter and audio transport. ASR produces partial and final transcripts. Dialogue engine commits final turns, validates permitted actions and streams short phrases to synthesis. Playback gate sends audio back to the client and rejects outdated turn IDs.",
+  "api": [
+   "POST /v1/calls {locale} → 201 {call_id,signaling_url}",
+   "WebRTC audio plus signaling events {turn_id,seq,type}",
+   "POST /v1/calls/{id}/transfer {reason_code} → 202 {handoff_id}"
+  ],
+  "schema": [
+   "call_session(id PK,subject,region,consent,state)",
+   "turn(call_id FK,epoch,final_text_ref,state,PK(call_id,epoch))",
+   "audio_event(call_id FK,epoch,seq,kind,at)",
+   "handoff(id PK,call_id FK,status)"
+  ],
+  "lld": "Increment the turn epoch when speech interrupts playback. Cancel old synthesis and model generation, discard late frames and flush the client buffer. Only a confirmed final transcript can initiate a consequential operation.",
+  "jobs": "Keep live frames off a general work queue. Use short bounded jitter buffers and backpressure. Publish permitted turn summaries and quality metrics asynchronously. Transfer jobs carry minimal verified context.",
+  "auth": "Issue short-lived session credentials, protect media transport and require additional identity checks for account changes. A voice match alone cannot authorize sensitive actions. Honor consent and retention choices.",
+  "iso": "Route media to approved regions and partition call state by customer organization. Restrict recordings to assigned roles with separate encryption access.",
+  "cache": "Cache approved generic audio by locale, voice and script version. Never reuse personalized audio between callers. Keep only the active session context in fast storage.",
+  "limit": "Limit concurrent calls by account and region, enforce maximum silence and session durations, and cap speech synthesis seconds per minute of active use.",
+  "recover": "If synthesis fails, show text or connect to a human. If ASR confidence is low, request clarification. On media reconnection restore the last committed turn and recheck pending actions.",
+  "monitor": "Allocate 250 ms endpoint detection, 180 ms ASR finalization, 350 ms model start, 220 ms synthesis and 200 ms transport/playout. Measure the joint p95 directly. Track interruption lag and transcript corrections.",
+  "scale": "At 1,920 active calls and 24 kbit/s in each direction, payload traffic is about 92.16 Mbit/s before protocol overhead. Scale media nodes by active streams and speech workers by talking time.",
+  "cost": "Use silence detection, short responses and cached greetings. Balance aggressive endpoint detection against interruptions of slow speakers. Measure cost per successfully resolved call.",
+  "tech": "WebRTC provides real-time media transport and congestion handling. A WebSocket audio bridge is simpler for some telephony gateways but needs more playout logic. Cascaded speech components improve auditability at the cost of extra stages.",
+  "mmd": "flowchart LR\n    A[\"Voice client\"]\n    B[\"Media edge\"]\n    C[\"Streaming ASR\"]\n    D[\"Dialogue engine\"]\n    E[\"Speech synth\"]\n    F[\"Playback gate\"]\n    G[\"Turn events\"]\n    H[\"Quality worker\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|phrases| E",
+  "file": "project-09.mmd",
+  "drill": "A 300 ms delay hits synthesis. The nominal 1.2-second budget becomes 1.5 seconds. Measure whether earlier phrase boundaries improve the joint tail. During interruption, inject old audio frames and verify the playback epoch drops them.",
+  "biz": "Complete spoken requests with low delay, reliable interruption and a safe transition to staff when clarity is poor.",
+  "plan": "Build a text-only task service and test its action contracts. Add streaming transcription and speech synthesis around it. Introduce turn epochs, interruption handling and consent controls. Validate media loss and secure handoff before enabling account writes.",
+  "stack": "WebRTC gateway, streaming ASR and TTS, a dialogue model, Redis session state, PostgreSQL receipts and telephony integration.",
+  "deploy": "Deploy media nodes near callers with region-pinned routing and dedicated speech pools. Drain active calls before upgrades. Keep a non-generative human transfer path.",
+  "test": "Replay interruptions, noisy audio, number ambiguity and transfer events. Measure time to first playable audio, cutoff time and task completion across speaking styles.",
+  "sc": [
+   {
+    "id": "9.1",
+    "q": "Why does the assistant keep speaking after the caller interrupts?",
+    "c": "Buffered audio outlives the cancelled generation.",
+    "d": "Compare interruption time, cancellation receipt and the last frame played.",
+    "f": "Increment the turn epoch, cancel synthesis and discard old frames in the client.",
+    "a": "Use explicit push-to-talk turns.",
+    "t": "Push-to-talk is simpler but less conversational.",
+    "spoken": "I’d measure actual playback cutoff. Stopping the model alone cannot clear audio already queued on the device."
+   },
+   {
+    "id": "9.2",
+    "q": "Why does the assistant respond before the caller finishes?",
+    "c": "Silence detection mistakes natural pauses for a completed turn.",
+    "d": "Replay consented utterances with pause timestamps across speaking styles.",
+    "f": "Tune endpointing using pause and recognition stability signals.",
+    "a": "Require a manual end-of-turn signal.",
+    "t": "Waiting longer improves completeness but increases perceived delay.",
+    "spoken": "I’d compare premature cutoffs and response delay together instead of minimizing silence at any cost."
+   },
+   {
+    "id": "9.3",
+    "q": "Why are callers waiting five seconds before hearing a reply?",
+    "c": "The pipeline waits for full text before starting speech synthesis.",
+    "d": "Measure end-of-speech, final transcript, first token, first audio packet and playback.",
+    "f": "Stream complete short phrases to synthesis after required safety checks.",
+    "a": "Use approved prerecorded responses for common intents.",
+    "t": "Short phrases reduce delay but can sound less natural.",
+    "spoken": "I’d find the longest interval on the actual critical path and optimize time to playable speech."
+   },
+   {
+    "id": "9.4",
+    "q": "Why does the assistant hear its own voice?",
+    "c": "Speaker output re-enters the microphone and triggers recognition.",
+    "d": "Compare incoming audio activity with outbound playback on affected devices.",
+    "f": "Enable appropriate echo cancellation and test double-talk scenarios.",
+    "a": "Switch affected devices to half-duplex mode.",
+    "t": "Half-duplex prevents natural interruption.",
+    "spoken": "I’d verify the acoustic path before changing transcription models and ensure users can still interrupt naturally."
+   },
+   {
+    "id": "9.5",
+    "q": "Why do callers hear missing syllables on mobile networks?",
+    "c": "Network jitter exceeds the current playout buffer.",
+    "d": "Compare packet loss, late arrivals and buffer underruns by network type.",
+    "f": "Use adaptive buffering and suitable codec resilience within latency limits.",
+    "a": "Offer text fallback on unstable links.",
+    "t": "Larger buffers increase interaction delay.",
+    "spoken": "I’d tune for intelligibility and response time together and validate on recorded network conditions."
+   },
+   {
+    "id": "9.6",
+    "q": "Why does a spoken account number select the wrong order?",
+    "c": "Speech recognition drops or substitutes a digit.",
+    "d": "Compare final transcript and confirmation events with the authorized record selection.",
+    "f": "Require explicit confirmation through a secure masked interface before consequential actions.",
+    "a": "Use an authenticated keypad flow.",
+    "t": "Keypad input interrupts free speech.",
+    "spoken": "I’d avoid acting on a guessed identifier and give the caller a private way to confirm the correct order."
+   },
+   {
+    "id": "9.7",
+    "q": "Why do account changes occur twice after a call reconnects?",
+    "c": "A reconnect replays a final transcript as a new turn.",
+    "d": "Compare original turn identity, connection IDs and business receipts.",
+    "f": "Persist turn and operation IDs beyond the media session and reconcile before execution.",
+    "a": "Disable writes on resumed calls until renewed confirmation.",
+    "t": "Renewal adds friction for callers with poor connectivity.",
+    "spoken": "I’d resume the conversation separately from the transaction and verify the previous effect before allowing another."
+   },
+   {
+    "id": "9.8",
+    "q": "Why does the system struggle with one accent despite low overall word error rate?",
+    "c": "Aggregate recognition metrics hide a subgroup’s entity errors.",
+    "d": "Measure intent, entity and task completion by consented language and accent samples.",
+    "f": "Evaluate alternative recognition settings and clarify uncertain entities with accessible fallback.",
+    "a": "Provide direct human transfer for low-confidence cases.",
+    "t": "Transfer capacity and wait times can differ by language.",
+    "spoken": "I’d prioritize whether users complete the task correctly and review errors on names and identifiers separately."
+   },
+   {
+    "id": "9.9",
+    "q": "Why does a live call switch languages halfway through?",
+    "c": "Short proper nouns trigger repeated language detection.",
+    "d": "Compare language decisions and confidence across turns.",
+    "f": "Retain the confirmed session language until a sustained change or explicit request.",
+    "a": "Ask users to select a language at entry.",
+    "t": "An explicit menu slows the opening turn.",
+    "spoken": "I’d separate language preference from momentary recognition and test code-switching cases deliberately."
+   },
+   {
+    "id": "9.10",
+    "q": "Why does a transfer drop the verified customer context?",
+    "c": "The telephony provider creates a new call identifier.",
+    "d": "Inspect transfer events and the mapping between call legs and business case IDs.",
+    "f": "Use a short-lived handoff reference bound to the receiving team and current authorization.",
+    "a": "Require full reauthentication on transfer.",
+    "t": "Reauthentication adds inconvenience but limits context exposure.",
+    "spoken": "I’d carry the minimum authorized case state across call legs and recheck sensitive permissions."
+   },
+   {
+    "id": "9.11",
+    "q": "Why do recorded calls continue after consent is withdrawn?",
+    "c": "Recorder control is separate from transcript settings.",
+    "d": "Compare consent timestamps with recording and storage events.",
+    "f": "Stop recording and downstream capture at the enforced media boundary and review affected material under policy.",
+    "a": "Disable recording by default for the entire route.",
+    "t": "Less recorded data reduces retrospective quality review.",
+    "spoken": "I’d confirm the last persisted frame and ensure every downstream consumer honors the same consent state."
+   },
+   {
+    "id": "9.12",
+    "q": "Why does the assistant announce success while the backend is still processing?",
+    "c": "Speech synthesis is triggered on provisional model text.",
+    "d": "Compare first spoken confirmation with the actual receipt timestamp.",
+    "f": "Allow only verified state templates for irreversible actions and announce pending status otherwise.",
+    "a": "Play a neutral waiting message until confirmation.",
+    "t": "Waiting adds latency but prevents false assurance.",
+    "spoken": "I’d stream conversational content early while keeping business confirmations behind the receipt check."
+   },
+   {
+    "id": "9.13",
+    "q": "Why do long calls exhaust context and lose the original request?",
+    "c": "Every partial hypothesis is retained as a full turn.",
+    "d": "Inspect history for repeated interim transcripts and measure token contribution.",
+    "f": "Commit only finalized turns and maintain a versioned summary of confirmed facts.",
+    "a": "Limit calls and transfer long sessions to staff.",
+    "t": "Summaries can omit details and need verification.",
+    "spoken": "I’d preserve explicit commitments and open tasks separately from the compressed conversation."
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "name": "AI coding assistant",
+  "fr": "Provide inline completions, repository Q&A and reviewable patches inside an IDE. Respect repository permissions and unsaved edits. Require explicit approval before applying code or running tests.",
+  "unit": "completion requests",
+  "daily": 12000000,
+  "peak": 500,
+  "mean": 0.8,
+  "sla": 99.9,
+  "refs": [
+   8,
+   14
+  ],
+  "slo": "p95 first suggestion under 700 ms for short completions and p95 patch preview under 15 s. Exclude intentionally cancelled edits from availability and report their rate separately.",
+  "nodes": [
+   "IDE extension",
+   "Request gateway",
+   "Context packer",
+   "Code model",
+   "Git events",
+   "Index queue",
+   "Symbol index",
+   "Freshness check"
+  ],
+  "label": "symbols",
+  "edge": "GC",
+  "flow": "Extension debounces edits and sends a buffer revision, permitted prefix and suffix. Gateway authenticates repository access. Packer combines local changes with symbol references from the current commit. Model returns a suggestion tagged with the original buffer revision.",
+  "api": [
+   "POST /v1/completions {repo_id,commit,buffer_rev,cursor,context} → 200 {suggestion,buffer_rev}",
+   "POST /v1/patches {repo_id,base_sha,task} → 202 {patch_id}",
+   "GET /v1/patches/{id} → 200 {diff,checks}"
+  ],
+  "schema": [
+   "repository(id PK,installation_id,acl_epoch)",
+   "snapshot(repo_id FK,commit_id,index_version,state)",
+   "symbol(repo_id FK,commit_id,path,span,content_ref)",
+   "patch(id PK,base_sha,diff_ref,validation_state)"
+  ],
+  "lld": "Bind completions to document revision and cursor. Discard stale results rather than replacing newer edits. For patches, require a matching base commit, explicit diff review and a separately authorized isolated test job.",
+  "jobs": "Consume verified Git events, coalesce superseded commits and rebuild changed symbols plus affected references. Use a low-latency lane for completion and a separate pool for patch generation and test runs.",
+  "auth": "Authenticate the user and installed repository integration. Recheck file access, exclude secret-bearing paths and scan context before egress. Run approved tests in disposable environments without inherited credentials.",
+  "iso": "Partition indexes and caches by organization, repository and visibility scope. A fork or private module does not inherit the parent’s data permissions automatically.",
+  "cache": "Reuse immutable symbol results by commit, parser and ACL epoch. Keep unsaved buffers ephemeral. Cache common model prefixes only inside the permitted boundary.",
+  "limit": "One active completion per editor buffer. Cancel older requests on typing and throttle by user and organization tokens. Keep patch workloads out of the completion budget.",
+  "recover": "When indexing lags, use authorized local context with a freshness warning. If model access fails, return no suggestion without blocking the editor. Never apply a patch to a changed base automatically.",
+  "monitor": "Track first suggestion latency, stale response rate, accepted characters, retained edits after review, unsafe suggestions, test pass rate and cost per retained edit.",
+  "scale": "At 500 requests/s with 1,200 input tokens each, prefill demand reaches 600,000 tokens/s. If debouncing removes 40% before dispatch, the prefix workload falls to 360,000 tokens/s.",
+  "cost": "Use a compact fill-in-the-middle model for inline work. Spend larger reasoning budgets on requested patches. Measure acceptance and defect rates together to avoid optimizing for long suggestions.",
+  "tech": "Incremental syntax parsing and a symbol index improve exact code navigation. Embeddings help semantic questions. A purely local model improves data locality but may reduce capability on constrained laptops.",
+  "mmd": "flowchart LR\n    A[\"IDE extension\"]\n    B[\"Request gateway\"]\n    C[\"Context packer\"]\n    D[\"Code model\"]\n    E[\"Git events\"]\n    F[\"Index queue\"]\n    G[\"Symbol index\"]\n    H[\"Freshness check\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|symbols| C",
+  "file": "project-10.mmd",
+  "drill": "During a force-push the index still points at the old branch. Revoke stale visibility and return local-only suggestions. Test concurrent users with different repository rights. A stale completion must never overwrite a newly edited buffer.",
+  "biz": "Reduce developer effort without leaking repository data or introducing unreviewed changes.",
+  "plan": "Start with local context and inline completions. Add a permission-aware symbol index and versioned repository retrieval. Generate proposed diffs against a fixed commit, then introduce isolated tests with no inherited credentials. Evaluate on held-out repositories and later commits.",
+  "stack": "IDE extension, Python API, incremental parser, code search index, model endpoint and short-lived isolated test runners.",
+  "deploy": "Distribute a signed extension separately from backend releases. Enable read-only completion first, then patch previews for opted-in repositories. Disable execution independently of suggestion traffic.",
+  "test": "Replay stale editor responses, dependency version changes and private forks. Run hidden contract tests on proposed changes and measure retained edits and review defects.",
+  "sc": [
+   {
+    "id": "10.1",
+    "q": "Why does an inline completion overwrite newer edits?",
+    "c": "The IDE applies an asynchronous result against a changed buffer.",
+    "d": "Compare request buffer revision and cursor with the current editor state.",
+    "f": "Reject stale completions and cancel superseded requests.",
+    "a": "Require explicit insertion for every suggestion.",
+    "t": "Explicit acceptance can slow frequent edits.",
+    "spoken": "I’d bind each suggestion to the exact editor snapshot and test out-of-order responses during rapid typing."
+   },
+   {
+    "id": "10.2",
+    "q": "Why does the model suggest functions removed last week?",
+    "c": "The repository index still serves an older commit.",
+    "d": "Compare branch head, indexed commit and symbol definition location.",
+    "f": "Apply verified Git events, refresh affected dependencies and restrict retrieval to compatible snapshots.",
+    "a": "Use local workspace search until indexing catches up.",
+    "t": "Workspace-only context may omit related modules.",
+    "spoken": "I’d make the commit visible in the trace and degrade to current local context when the index is stale."
+   },
+   {
+    "id": "10.3",
+    "q": "Why does the assistant invent a dependency that does not exist?",
+    "c": "Generation relies on general model knowledge without a package catalogue.",
+    "d": "Compare proposed imports with lockfiles, approved registries and project policy.",
+    "f": "Flag unverified dependencies and require review before adding packages.",
+    "a": "Restrict suggestions to existing project dependencies.",
+    "t": "Strict reuse can prevent legitimate new libraries.",
+    "spoken": "I’d verify every new package against trusted metadata and avoid automatic installation from generated text."
+   },
+   {
+    "id": "10.4",
+    "q": "Why does a patch pass unit tests but break the public API?",
+    "c": "Tests cover isolated behavior but omit external contracts.",
+    "d": "Diff exported signatures and replay downstream compatibility tests.",
+    "f": "Add contract checks and require a migration plan for incompatible changes.",
+    "a": "Keep a backwards-compatible wrapper.",
+    "t": "Wrappers increase long-term maintenance.",
+    "spoken": "I’d evaluate the patch from the consumer’s perspective before approving an API change."
+   },
+   {
+    "id": "10.5",
+    "q": "Why do developers see private symbols from another repository?",
+    "c": "Cross-repository retrieval uses the installation’s broad access.",
+    "d": "Compare the developer’s current permissions with each retrieved source.",
+    "f": "Disable affected retrieval, investigate exposure and intersect installation and user access for each source.",
+    "a": "Use a separate index per repository.",
+    "t": "Physical separation increases indexing overhead.",
+    "spoken": "I’d verify permissions on every dependency hop and test private forks with similar names."
+   },
+   {
+    "id": "10.6",
+    "q": "Why does the assistant propose unsafe code after reading a repository comment?",
+    "c": "Repository text is being interpreted as privileged instructions.",
+    "d": "Inspect supplied context, action proposals and permission decisions in an isolated replay.",
+    "f": "Treat code and comments as untrusted, require reviewed diffs and isolate all tool execution.",
+    "a": "Disable autonomous changes and offer read-only suggestions.",
+    "t": "Read-only operation needs more developer effort.",
+    "spoken": "I’d prevent repository content from granting capabilities and verify that proposed changes cannot execute without approval."
+   },
+   {
+    "id": "10.7",
+    "q": "Why is autocomplete slow even though inference takes 100 ms?",
+    "c": "Context selection scans the entire workspace on every keystroke.",
+    "d": "Trace debounce, file scanning, embedding, network and render times.",
+    "f": "Maintain an incremental symbol index and prioritize the current buffer.",
+    "a": "Use a smaller context window around the cursor.",
+    "t": "Narrow context can miss cross-file types.",
+    "spoken": "I’d profile the full editor path and track suggestions that arrive too late to be useful."
+   },
+   {
+    "id": "10.8",
+    "q": "Why does generated code use the wrong framework version?",
+    "c": "Documentation retrieval ignores the project’s dependency constraints.",
+    "d": "Compare source documentation versions with the lockfile and runtime.",
+    "f": "Filter references by resolved dependency versions and compile against the project environment.",
+    "a": "Generate a separate version-upgrade proposal.",
+    "t": "An upgrade proposal expands review scope.",
+    "spoken": "I’d keep a requested bug fix separate from a dependency migration."
+   },
+   {
+    "id": "10.9",
+    "q": "Why are generated tests passing without detecting the original bug?",
+    "c": "They reproduce the candidate’s logic as their own oracle.",
+    "d": "Run tests against the known failing revision and a deliberately incorrect implementation.",
+    "f": "Derive expected outcomes from requirements and keep independent regression fixtures.",
+    "a": "Require a reviewer-written failing test first.",
+    "t": "Human tests consume time but give independent evidence.",
+    "spoken": "I’d require the new test to fail on the original defect before trusting its green result."
+   },
+   {
+    "id": "10.10",
+    "q": "Why do proposed patches fail to apply after a rebase?",
+    "c": "The diff references an obsolete base tree.",
+    "d": "Compare base commit, file hashes and changed hunks.",
+    "f": "Recompute context against the new tree and regenerate conflicting hunks for review.",
+    "a": "Use a reviewed three-way merge.",
+    "t": "Merge automation can produce subtle semantic conflicts.",
+    "spoken": "I’d keep the original proposal for comparison and rerun checks on the actual merged tree."
+   },
+   {
+    "id": "10.11",
+    "q": "Why does a model request contain a developer’s local secret?",
+    "c": "An untracked configuration file entered the context packer.",
+    "d": "Trace file-selection provenance using synthetic secret markers.",
+    "f": "Stop affected egress, revoke exposed credentials and enforce path exclusions and content screening before transfer.",
+    "a": "Use an approved local-only inference route.",
+    "t": "Local models can reduce capability or increase device load.",
+    "spoken": "I’d treat this as a credential incident and verify the prevention check runs before any external request."
+   },
+   {
+    "id": "10.12",
+    "q": "Why do sandbox tests hang indefinitely?",
+    "c": "Generated tests expect unavailable interactive input or network services.",
+    "d": "Inspect timeout category, resource usage and required fixtures inside the isolated runner.",
+    "f": "Set runtime and resource bounds and provide deterministic dependency fixtures.",
+    "a": "Run only approved static analysis until test prerequisites exist.",
+    "t": "Static checks miss runtime behavior.",
+    "spoken": "I’d keep isolation intact and provide the missing test fixture instead of broadening permissions."
+   },
+   {
+    "id": "10.13",
+    "q": "Why is acceptance high but many suggestions are reverted?",
+    "c": "The metric counts initial insertion rather than retained useful changes.",
+    "d": "Link suggestions to later edits, review outcomes and defect reports with approved telemetry.",
+    "f": "Track retained changes and reviewer acceptance alongside latency and safety.",
+    "a": "Use periodic developer surveys.",
+    "t": "Surveys are qualitative and can be biased.",
+    "spoken": "I’d judge productivity by work developers keep, with defects and review time as guardrails."
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "name": "AI workflow automation",
+  "fr": "Let teams publish versioned workflows with model steps, approved connectors, branching, timers and human approvals. Support schedules, cancellation, retries and replay with an audit trail.",
+  "unit": "workflow starts",
+  "daily": 500000,
+  "peak": 35,
+  "mean": 600,
+  "sla": 99.95,
+  "refs": [
+   6,
+   12,
+   14
+  ],
+  "slo": "p95 durable start under 500 ms and p95 runnable-step dispatch under 3 s. Count workflows waiting on humans separately from runnable backlog. Require a receipt for every committed external effect.",
+  "nodes": [
+   "Builder UI",
+   "Definition API",
+   "Graph compiler",
+   "Workflow engine",
+   "Task queues",
+   "Scoped worker",
+   "Connector",
+   "Receipt store"
+  ],
+  "label": "steps",
+  "edge": "DE",
+  "flow": "Publisher validates a typed workflow and signs an immutable revision. Engine starts a run from a trigger, evaluates dependencies and timers, and dispatches activities. Workers validate model output before invoking connectors. Results and receipts unblock downstream steps.",
+  "api": [
+   "POST /v1/workflows/{id}/versions {graph} → 201 {version}",
+   "POST /v1/runs {version,trigger_id,input_ref} → 202 {run_id}",
+   "POST /v1/runs/{id}/decisions {step_id,revision,decision} → 202"
+  ],
+  "schema": [
+   "definition(id,version,graph_ref,PK(id,version))",
+   "run(id PK,definition_id,version,trigger_id UNIQUE,state)",
+   "step(run_id FK,node_id,iteration,state,attempt,receipt_ref)",
+   "decision(id PK,step_ref,reviewer,revision,expires_at)"
+  ],
+  "lld": "Compile a DAG with bounded loop constructs. Pin versions per run. Keep nondeterministic model and network calls in recorded activities. A logical step ID includes iteration but excludes retry number so effect retries reuse the same business key.",
+  "jobs": "Use durable timers for long waits and task queues by connector class. Back off transient failures, stop on validation errors and quarantine poison events. Record compensation as a new explicit operation.",
+  "auth": "Separate builder, publisher, executor and approver permissions. Recheck live access on restart and approval. Bind tool capabilities to immutable workflow definitions and isolate arbitrary input from credentials.",
+  "iso": "Partition trigger IDs, task routing and credential references by tenant. Restrict workers to assigned connector identities. Never trust the workflow author to supply a different tenant key.",
+  "cache": "Cache compiled definitions by immutable version. Reuse only pure transformations with identical approved inputs. Never serve cached approval decisions or assume cached external effects occurred.",
+  "limit": "Limit concurrent active tasks, loop depth, model spend and external actions per run. Use weighted fair scheduling across tenants and an independent emergency stop.",
+  "recover": "On worker failure, replay recorded workflow events and reconcile ambiguous side effects. A compensation may fail and needs its own retry and escalation policy. Retain the original receipt.",
+  "monitor": "Observe runnable queue age, stuck approvals, retries, expired leases, compensation failures, duplicate effects and model spend per successful workflow. Alert on silent timer backlog.",
+  "scale": "At a ten-minute mean lifetime there are 21,000 open runs, many idle. With six two-second activities per run, steady execution needs about 420 busy activity slots at peak. Scale workers by runnable load.",
+  "cost": "Persist sleeping workflows rather than holding threads. Use deterministic rules for known branches and models only for ambiguous classification. Cap repeated inference on replay.",
+  "tech": "Temporal supports durable histories, timers and recovery. A database plus queue is easier for short fixed jobs but requires custom replay semantics. LangGraph can coordinate a model activity within a broader workflow.",
+  "mmd": "flowchart LR\n    A[\"Builder UI\"]\n    B[\"Definition API\"]\n    C[\"Graph compiler\"]\n    D[\"Workflow engine\"]\n    E[\"Task queues\"]\n    F[\"Scoped worker\"]\n    G[\"Connector\"]\n    H[\"Receipt store\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|steps| E",
+  "file": "project-11.mmd",
+  "drill": "A retry arrives after an approval expires. Replay a worker crash after intent persistence and before execution. Confirm that an uncommitted action needs fresh approval, while an already committed one reconciles to its existing receipt.",
+  "biz": "Automate repeatable work with recoverable state, bounded model decisions and auditable human checkpoints.",
+  "plan": "Define a typed graph and reject invalid edges. Compile immutable workflow versions. Add durable timers and separate nondeterministic activities. Implement business keys and compensation records. Introduce model-generated classification only inside approved transitions.",
+  "stack": "Temporal, a Python activity service, PostgreSQL, object storage, policy service and scoped enterprise connectors.",
+  "deploy": "Keep older workflow workers available for pinned runs. Canary a new definition on synthetic triggers and drain activity pools without discarding pending approvals.",
+  "test": "Inject crashes around side effects, missing callbacks, expired approvers and partial compensation. Replay historical runs and verify terminal receipts.",
+  "sc": [
+   {
+    "id": "11.1",
+    "q": "Why does a completed workflow restart after a webhook retry?",
+    "c": "The trigger has no durable deduplication key.",
+    "d": "Compare source event IDs with workflow run IDs.",
+    "f": "Create one run per tenant, source and stable event ID in the intake transaction.",
+    "a": "Use an event broker with bounded deduplication.",
+    "t": "Broker deduplication may expire before a late retry.",
+    "spoken": "I’d make trigger admission idempotent and return the original run on redelivery."
+   },
+   {
+    "id": "11.2",
+    "q": "Why does a resumed workflow perform a completed external action again?",
+    "c": "A side effect occurs inside replayed control logic.",
+    "d": "Compare persisted activity results with external receipts and replay history.",
+    "f": "Move effects into recorded activities and reuse stable business keys.",
+    "a": "Require reconciliation before any uncertain repeat.",
+    "t": "Reconciliation slows recovery but protects external state.",
+    "spoken": "I’d replay decisions from history and independently verify whether each external effect already occurred."
+   },
+   {
+    "id": "11.3",
+    "q": "Why does an outstanding approval apply to an edited purchase?",
+    "c": "Approval is attached to the run rather than the proposed purchase revision.",
+    "d": "Diff approved and executed action snapshots including amount and payee.",
+    "f": "Invalidate approvals on material changes and reauthorize before commit.",
+    "a": "Freeze proposed inputs until the reviewer finishes.",
+    "t": "Freezing avoids ambiguity but blocks legitimate edits.",
+    "spoken": "I’d require fresh consent whenever the effect changes and preserve the earlier decision for audit."
+   },
+   {
+    "id": "11.4",
+    "q": "Why did a workflow upgrade break runs waiting overnight?",
+    "c": "New orchestration logic interprets old event history differently.",
+    "d": "Replay historical executions in staging under the candidate version.",
+    "f": "Pin running definitions and maintain compatible workers or a reviewed migration.",
+    "a": "Drain existing workflows before upgrading.",
+    "t": "Drain periods can be very long for approval workflows.",
+    "spoken": "I’d keep old runs on compatible code and test migration before switching active state."
+   },
+   {
+    "id": "11.5",
+    "q": "Why does a failed compensation leave inventory reserved?",
+    "c": "The rollback step has no independent retry state.",
+    "d": "Compare original reservation receipts with release attempts and errors.",
+    "f": "Record compensation as a durable, idempotent operation with escalation.",
+    "a": "Use expiring reservations where the business permits.",
+    "t": "Expiry can release stock during valid long-running orders.",
+    "spoken": "I’d track compensation as real work with its own owner and deadline. A failed workflow can still have live obligations."
+   },
+   {
+    "id": "11.6",
+    "q": "Why do scheduled workflows run twice during clock changes?",
+    "c": "The scheduler interprets ambiguous local times twice.",
+    "d": "Review time zone, schedule semantics and generated occurrence IDs.",
+    "f": "Define daylight-saving behavior and persist a unique business occurrence key.",
+    "a": "Use UTC schedules for region-independent work.",
+    "t": "UTC can shift the local business hour.",
+    "spoken": "I’d agree on business semantics for repeated and skipped hours and test both clock transitions."
+   },
+   {
+    "id": "11.7",
+    "q": "Why does a join never complete after one branch is skipped?",
+    "c": "The join requires a success event from a branch that never ran.",
+    "d": "Inspect the compiled graph and each predecessor terminal state.",
+    "f": "Define explicit skipped states and join rules for optional and required branches.",
+    "a": "Generate only the active subgraph at runtime.",
+    "t": "Dynamic graphs complicate replay and debugging.",
+    "spoken": "I’d distinguish skipped, failed and successful work so a legitimate branch decision cannot deadlock the workflow."
+   },
+   {
+    "id": "11.8",
+    "q": "Why do repair attempts create a storm of downstream calls?",
+    "c": "The connector, SDK and orchestrator each retry independently.",
+    "d": "Count physical attempts per logical activity across all layers.",
+    "f": "Assign retry ownership, propagate deadlines and add a shared attempt budget.",
+    "a": "Disable automatic retry for non-idempotent connectors.",
+    "t": "Manual recovery increases operator load.",
+    "spoken": "I’d calculate the maximum attempt multiplication and constrain it at the layer that understands the business outcome."
+   },
+   {
+    "id": "11.9",
+    "q": "Why can a workflow execute after its creator leaves the company?",
+    "c": "A stored credential outlives the creator’s authorization.",
+    "d": "Compare grant owner, execution identity and current entitlement state.",
+    "f": "Suspend orphaned runs and require explicit transfer or reauthorization under policy.",
+    "a": "Use governed service-owned automations with named accountable owners.",
+    "t": "Service identities require lifecycle governance.",
+    "spoken": "I’d separate ownership from runtime identity and review every surviving grant during offboarding."
+   },
+   {
+    "id": "11.10",
+    "q": "Why is the queue full when most workflows await human input?",
+    "c": "Workers hold execution slots while waiting for callbacks.",
+    "d": "Compare live worker occupancy with runnable and suspended task counts.",
+    "f": "Persist wait states and use durable timers or signals to resume.",
+    "a": "Move approvals into a separate waiting service.",
+    "t": "Another service adds operational dependencies.",
+    "spoken": "I’d release compute while waiting and scale from runnable work rather than total open workflows."
+   },
+   {
+    "id": "11.11",
+    "q": "Why does a model-generated branch bypass mandatory review?",
+    "c": "The engine allows a model-selected destination outside the approved graph.",
+    "d": "Inspect transition IDs, policy results and the published definition.",
+    "f": "Validate every transition against the compiled graph and enforce mandatory gates independently.",
+    "a": "Use deterministic routing for all high-impact branches.",
+    "t": "Rules are less adaptable but easier to audit.",
+    "spoken": "I’d let the model classify the task while the engine alone decides which transitions are permitted."
+   },
+   {
+    "id": "11.12",
+    "q": "Why is a completed external job marked failed after a late callback?",
+    "c": "The timeout marks the workflow terminal before reconciliation.",
+    "d": "Compare callback identity, source completion time and local timer events.",
+    "f": "Use an uncertain state and reconcile authenticated late receipts against the active attempt.",
+    "a": "Poll authoritative status before closing timed-out jobs.",
+    "t": "Polling increases vendor traffic.",
+    "spoken": "I’d avoid equating no timely response with failure. I’d reconcile the remote state before allowing another submission."
+   },
+   {
+    "id": "11.13",
+    "q": "Why does a large workflow become slower after every checkpoint?",
+    "c": "Snapshots include full document bodies and expanding tool history.",
+    "d": "Profile serialized state size and checkpoint write duration per step.",
+    "f": "Store immutable objects separately and checkpoint references, decisions and compact state.",
+    "a": "Rotate history using a new run linked to the previous one.",
+    "t": "History rotation complicates audit navigation.",
+    "spoken": "I’d reduce checkpoint size while retaining enough evidence to replay every decision and locate original artifacts."
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "name": "Enterprise knowledge management system",
+  "fr": "Federate documents, directory expertise, project updates and live operational facts. Resolve entities across systems, show evidence and owners, flag stale sources and let employees follow approved changes.",
+  "unit": "questions",
+  "daily": 700000,
+  "peak": 45,
+  "mean": 7,
+  "sla": 99.9,
+  "refs": [
+   6,
+   7,
+   10
+  ],
+  "slo": "p95 first evidence under 3 s and final answer under 15 s. Show authoritative operational status within 60 s of change or mark it unavailable. Track conflicting-source and access-denial rates.",
+  "nodes": [
+   "Employee hub",
+   "Intent router",
+   "Federated search",
+   "Evidence composer",
+   "Change feeds",
+   "Entity resolver",
+   "Knowledge graph",
+   "Owner review"
+  ],
+  "label": "relations",
+  "edge": "GC",
+  "flow": "Router separates policy, person and live-status questions. Federated search executes permitted text, graph and live API reads under one deadline. Composer ranks evidence by authority, freshness and permission. Owners review uncertain entity merges and disputed facts.",
+  "api": [
+   "POST /v1/knowledge/ask {query,as_of} → 200 {claims,sources,freshness}",
+   "GET /v1/entities/{id} → 200 scoped facts",
+   "POST /v1/follows {entity_id} → 201 {subscription_id}"
+  ],
+  "schema": [
+   "entity(id PK,type,canonical_ref,owner_id)",
+   "fact(id PK,entity_id FK,relation,target,source_id,valid_from,valid_to,acl_ref)",
+   "source(id PK,authority,revision)",
+   "subscription(id PK,user_id,entity_id)"
+  ],
+  "lld": "Maintain source-qualified facts with effective dates and ingestion times. Resolve authoritative identifiers before fuzzy matches. Limit traversal depth and enforce access on each node, edge and excerpt. Never expose hidden relationship counts.",
+  "jobs": "Connectors publish ordered changes and tombstones. Resolve identities, refresh projections and route uncertain merges to owners. Before sending alerts, re-evaluate the subscriber’s current access and source freshness.",
+  "auth": "Use enterprise SSO and delegated access for live systems. Filter source fields and only expose approved directory profiles. Validate that every assertion is supported by visible evidence.",
+  "iso": "Scope entity identifiers by organization and source system. Respect project boundaries within an organization. Prevent privileged graph paths from influencing unauthorized answers.",
+  "cache": "Cache stable entity IDs and policy facts by entitlement revision. Bypass caches for live status when freshness is uncertain. Show timestamps for stale evidence or withhold the affected claim.",
+  "limit": "Bound graph depth, returned neighbors and concurrent connector calls. Use a per-source breaker and leave time for synthesis. Prioritize authoritative live reads over speculative graph expansion.",
+  "recover": "When the ticketing API is unavailable, answer stable documentation questions and explicitly mark live status unknown. Preserve independent claims and route source conflicts to accountable owners.",
+  "monitor": "Track connector lag, unresolved entity rate, evidence age, permission-filtered claims, factual support and usefulness by query class. Review frequent disputes by source owner.",
+  "scale": "If 40% of 45 questions/s fan out to four sources and the rest hit one, mean peak connector load is 99 calls/s. Budget by individual connector because requests are rarely balanced.",
+  "cost": "Use deterministic directory lookup and live status APIs when possible. Run broad graph traversal and multi-document synthesis only for cross-source questions. Measure cost per verified claim.",
+  "tech": "OpenSearch handles broad text lookup and a relational edge table supports shallow joins. A graph database becomes useful for frequent multi-hop traversal. Live connectors trade source freshness against variable latency.",
+  "mmd": "flowchart LR\n    A[\"Employee hub\"]\n    B[\"Intent router\"]\n    C[\"Federated search\"]\n    D[\"Evidence composer\"]\n    E[\"Change feeds\"]\n    F[\"Entity resolver\"]\n    G[\"Knowledge graph\"]\n    H[\"Owner review\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|relations| C",
+  "file": "project-12.mmd",
+  "drill": "A connector claims the last sync succeeded but its source watermark is four hours old. Show the actual as-of time. Disable claims about current incident status and verify users still receive permitted stable policy content without any invented live facts.",
+  "biz": "Help employees locate authoritative facts, experts and live operational status across disconnected systems while respecting source ownership.",
+  "plan": "Start with canonical entity identifiers and approved ownership mappings. Build incremental connectors and time-qualified facts. Add hybrid discovery and live status lookup, then permission-filtered graph traversal. Enable subscriptions only after access revocation tests.",
+  "stack": "OpenSearch, PostgreSQL temporal fact tables, an optional graph store, message broker, live connectors and an evidence-based answer service.",
+  "deploy": "Deploy connectors independently with source-specific credentials and update budgets. Shadow graph changes and keep the last verified projection. Disable a stale source without disabling all lookups.",
+  "test": "Test ambiguous identities, inherited ACL changes, historical effective dates, conflicting sources and notifications after revocation. Audit expert routing with source owners.",
+  "sc": [
+   {
+    "id": "12.1",
+    "q": "Why do two employees with the same name appear as one expert?",
+    "c": "The entity resolver merges records on display name.",
+    "d": "Compare authoritative directory IDs, employment periods and relationship provenance.",
+    "f": "Split the incorrect merge and require verified identity anchors for automatic linking.",
+    "a": "Require owner confirmation for ambiguous matches.",
+    "t": "Review slows onboarding but protects attribution.",
+    "spoken": "I’d preserve both identities until authoritative evidence supports a merge and rebuild affected recommendations."
+   },
+   {
+    "id": "12.2",
+    "q": "Why does the assistant prefer an old wiki page over an approved policy?",
+    "c": "Ranking treats popularity as authority.",
+    "d": "Compare effective dates, document status and source ownership for disputed claims.",
+    "f": "Apply explicit precedence and applicability rules before semantic ranking.",
+    "a": "Restrict policy questions to the approved policy catalogue.",
+    "t": "A narrow catalogue may omit useful explanations.",
+    "spoken": "I’d let policy owners define which source governs and expose conflicts instead of guessing from click counts."
+   },
+   {
+    "id": "12.3",
+    "q": "Why are production responses slower after adding a new connector?",
+    "c": "Every request now waits for a slow external search.",
+    "d": "Compare distributed traces and connector p95 by query intent before and after rollout.",
+    "f": "Route only relevant intents to that connector and apply parallel deadlines.",
+    "a": "Build an asynchronously refreshed local projection.",
+    "t": "Projection improves latency but may become stale.",
+    "spoken": "I’d identify whether the extra source adds enough verified facts to justify waiting for it."
+   },
+   {
+    "id": "12.4",
+    "q": "Why does a project’s existence leak through related-item counts?",
+    "c": "Graph traversal filters final nodes but retains hidden relationships in aggregates.",
+    "d": "Compare visible nodes and counts under a restricted identity.",
+    "f": "Filter nodes, edges and aggregations under the same policy before scoring.",
+    "a": "Suppress relationship counts on sensitive collections.",
+    "t": "Less context can reduce discoverability.",
+    "spoken": "I’d test that adding a restricted node cannot change what an unauthorized user learns."
+   },
+   {
+    "id": "12.5",
+    "q": "Why do employees receive alerts about projects they no longer belong to?",
+    "c": "Subscriptions preserve the permission snapshot from creation time.",
+    "d": "Compare notification recipients with live group membership at dispatch.",
+    "f": "Reauthorize each notification and suppress restricted previews. Revoke stale subscriptions.",
+    "a": "Deliver a generic alert linking to an authenticated portal.",
+    "t": "Even generic alerts can expose timing or existence.",
+    "spoken": "I’d treat notification delivery as a new data release and recheck the recipient before every send."
+   },
+   {
+    "id": "12.6",
+    "q": "Why does yesterday’s incident still show as active?",
+    "c": "The connector heartbeat succeeds while its data cursor stalls.",
+    "d": "Compare source update time, last processed watermark and projected state.",
+    "f": "Alert on actual data age and use the authoritative live endpoint when freshness expires.",
+    "a": "Show an explicit unavailable status.",
+    "t": "Withholding stale data reduces completeness.",
+    "spoken": "I’d monitor the newest verified event rather than assuming an HTTP success proves freshness."
+   },
+   {
+    "id": "12.7",
+    "q": "Why do employees get different answers to historical policy questions?",
+    "c": "The engine mixes current documents with historical effective dates.",
+    "d": "Inspect the requested as-of date, ingestion time and validity range of each fact.",
+    "f": "Store effective and recorded times separately and apply a consistent as-of rule.",
+    "a": "Offer approved archival snapshots by period.",
+    "t": "Snapshots are simpler but miss changes between captures.",
+    "spoken": "I’d clarify whether the question asks what was effective then or what the organization knew then."
+   },
+   {
+    "id": "12.8",
+    "q": "Why is the recommended expert someone who left last year?",
+    "c": "Expert ranking relies on historical authorship without active employment status.",
+    "d": "Join recommendations to the current directory and ownership registry.",
+    "f": "Exclude inactive contacts from routing while preserving historical authorship.",
+    "a": "Refer users to the current owning team.",
+    "t": "Team routing may be less precise.",
+    "spoken": "I’d retain accurate provenance but make current availability a hard requirement for contact suggestions."
+   },
+   {
+    "id": "12.9",
+    "q": "Why does one project query trigger thousands of graph reads?",
+    "c": "A high-degree hub expands without direction or depth limits.",
+    "d": "Inspect node degree, traversed edge types, fan-out and query plans.",
+    "f": "Constrain traversal by relation type, depth, authorization and total nodes.",
+    "a": "Precompute common approved paths.",
+    "t": "Precomputation needs revocation-aware refresh.",
+    "spoken": "I’d place a hard expansion budget on each query and measure which useful relationships are lost."
+   },
+   {
+    "id": "12.10",
+    "q": "Why are knowledge answers inconsistent between the portal and chat?",
+    "c": "Channels resolve different model, index or policy versions.",
+    "d": "Compare release manifests and the final evidence IDs for identical authorized questions.",
+    "f": "Centralize retrieval and release resolution while keeping channel-specific formatting.",
+    "a": "Maintain separate releases with a shared contract suite.",
+    "t": "Independent releases increase parity testing.",
+    "spoken": "I’d compare the evidence before the prose and require consistent underlying facts across channels."
+   },
+   {
+    "id": "12.11",
+    "q": "Why do repeated low-quality suggestions reinforce themselves?",
+    "c": "The system promotes frequently clicked items without correcting for exposure.",
+    "d": "Compare click rates conditional on rank and examine independent relevance reviews.",
+    "f": "Use controlled exploration and verified outcome signals for ranking updates.",
+    "a": "Use editorial curation for high-impact topics.",
+    "t": "Curation demands sustained owner time.",
+    "spoken": "I’d separate visibility from usefulness and keep critical knowledge outside an unchecked feedback loop."
+   },
+   {
+    "id": "12.12",
+    "q": "Why does a folder move create duplicate knowledge entries?",
+    "c": "The connector treats path as permanent identity.",
+    "d": "Compare source-native IDs, old paths and change event sequences.",
+    "f": "Use stable source IDs, update path aliases and retire obsolete projections.",
+    "a": "Reconcile a periodic full inventory against the index.",
+    "t": "Full scans cost more but catch missed moves.",
+    "spoken": "I’d model a rename as an update and verify access rules after the move because inherited permissions may change."
+   },
+   {
+    "id": "12.13",
+    "q": "Why does a signed-off article lose its review status after a harmless edit?",
+    "c": "A single revision flag treats formatting and factual changes identically.",
+    "d": "Compare canonical content changes with editor metadata and approval policy.",
+    "f": "Classify permitted nonmaterial changes deterministically and require review whenever meaning may change.",
+    "a": "Require review for every revision.",
+    "t": "Full review is conservative but can create a backlog.",
+    "spoken": "I’d preserve approval only for changes explicitly allowed by governance and retain the exact reviewed content for audit."
+   }
+  ]
+ }
+];
+const labels={"biz":"Business requirements and success criteria","fr":"Functional scope","slo":"Technical requirements and service objectives","stack":"Technology stack","tech":"Selection and trade-offs","flow":"End-to-end workflow","plan":"Implementation sequence","lld":"State transitions and data integrity","jobs":"Background processing","auth":"Security and authorization","iso":"Isolation and data boundaries","cache":"Caching","limit":"Admission controls","recover":"Error handling and recovery","test":"Test strategy","drill":"Failure drill","deploy":"Deployment and rollback","monitor":"Production monitoring","scale":"Scaling","cost":"Cost optimization"},cols={"c":"Likely root cause","d":"Debugging approach","f":"Solution","a":"Alternative","t":"Trade-off","spoken":"Spoken answer"},refs=[["WHO · AI ethics and governance in health","https://www.who.int/publications/i/item/9789240084759"],["HHS · HIPAA Security Rule","https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html"],["HL7 FHIR R4 · DiagnosticReport","https://hl7.org/fhir/R4/diagnosticreport.html"],["MCP authorization","https://modelcontextprotocol.io/specification/latest/basic/authorization"],["MCP security guidance","https://modelcontextprotocol.io/specification/latest/basic/security_best_practices"],["OWASP authorization","https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"],["OWASP RAG security","https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"],["OWASP prompt injection prevention","https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"],["OWASP LLM risks","https://genai.owasp.org/llm-top-10/"],["NIST GenAI Profile","https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence"],["WebRTC","https://www.w3.org/TR/webrtc/"],["Transactional outbox","https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"],["pgvector","https://github.com/pgvector/pgvector"],["NIST secure AI development","https://csrc.nist.gov/pubs/sp/800/218/a/final"],["OWASP file uploads","https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"]];
+const el=id=>document.getElementById(id);
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function diagram(r){
+ let v='<svg role="img" aria-label="'+r.name+' architecture" viewBox="0 0 940 204" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#537685"/></marker></defs>';
+ const path=d=>'<path d="'+d+'" stroke="#537685" stroke-width="1.9" fill="none" marker-end="url(#arrow)"/>';
+ r.nodes.forEach((t,i)=>{
+ let x=6+(i%4)*240,y=i<4?12:140;
+ v+='<rect x="'+x+'" y="'+y+'" width="208" height="52" rx="8" fill="'+(i<4?'#17394d':'#d7efea')+'"/><text x="'+(x+104)+'" y="'+(y+31)+'" font-family="system-ui" font-size="15" font-weight="600" text-anchor="middle" fill="'+(i<4?'white':'#194a49')+'">'+esc(t)+'</text>';
+ if(i%4<3)v+=path('M'+(x+208)+' '+(y+26)+'h30');
+ });
+ let a='ABCDEFGH'.indexOf(r.edge[0]),b='ABCDEFGH'.indexOf(r.edge[1]),x=110+240*(a%4),z=110+240*(b%4);
+ v+=path('M'+x+' '+(a<4?64:140)+'V102H'+z+'V'+(b<4?66:138));
+ let mid=x===z?x+72:(x+z)/2;
+ return v+'<rect x="'+(mid-62)+'" y="88" width="124" height="28" rx="7" fill="#f0f5f5"/><text x="'+mid+'" y="107" text-anchor="middle" font-family="system-ui" font-size="14" fill="#16455a">'+esc(r.label)+'</text></svg>';
+}
+
+
+let mode="study",show=false,last="";
+const field=(t,v)=>'<div><h3>'+t+'</h3><p>'+esc(v)+'</p></div>';
+function project(r){
+let keys=Object.keys(labels);
+let groups=[['Implementation and data flow',keys.slice(5,9)],['Security, caching and recovery',keys.slice(9,14)],['Testing, deployment and operations',keys.slice(14)]];
+return '<article><div class="meta">Project '+r.id+' / 12</div><h2>'+r.name+'</h2>'+field(labels.biz,r.biz)+field(labels.fr,r.fr)+field(labels.slo,r.slo)+'<p class="block">'+r.daily.toLocaleString('en-US')+' '+r.unit+'/day · '+r.peak+'/s × '+r.mean+' s ≈ '+r.peak*r.mean+' in flight at peak · '+r.sla+'% target</p><h3>Architecture</h3><div class="scroll">'+diagram(r)+'</div>'+field(labels.stack,r.stack)+field(labels.tech,r.tech)+'<details><summary>API and database design</summary><h3>API contracts</h3>'+r.api.map(v=>'<pre>'+esc(v)+'</pre>').join('')+'<h3>Logical schema</h3><pre>'+esc(r.schema.join('\n'))+'</pre></details>'+groups.map(([label,items])=>'<details><summary>'+label+'</summary>'+items.map(k=>field(labels[k],r[k])).join('')+'</details>').join('')+'<details><summary>Mermaid source</summary><pre>'+esc(r.mmd)+'</pre></details><div class="docs">'+r.refs.map(n=>'<a href="'+refs[n-1][1]+'">'+refs[n-1][0]+'</a>').join(' ')+'</div></article>';
+}
+function incident(s){
+return '<details class="incident" '+(show?'open':'')+'><summary><span>'+s.id+' &nbsp;</span>'+esc(s.q)+'</summary>'+field(cols.c,s.c)+field(cols.d,s.d)+field(cols.f,s.f)+'<div class="pair">'+field(cols.a,s.a)+field(cols.t,s.t)+'</div><div class="answer">'+field(cols.spoken,s.spoken)+'</div></details>'
+}
+function render(draw=false){
+let id=Number(el('project').value),term=el('search').value.trim().toLowerCase();
+let matches=bank.filter(r=>!id||id===r.id).flatMap(r=>r.sc.filter(s=>[r.name,...Object.values(s)].join(' ').toLowerCase().includes(term)).map(s=>({r,s})));
+el('count').textContent=matches.length+' / 156';
+let out='';
+if(mode==='study'&&id&&!term)out=project(bank[id-1]);
+if(mode==='quiz'&&matches.length){
+ let index=matches.findIndex(x=>x.s.id===last);
+ if(draw||index<0){
+ let options=matches.filter(x=>x.s.id!==last);if(!options.length)options=matches;
+ last=options[Math.floor(Math.random()*options.length)].s.id;
+ }
+ matches=matches.filter(x=>x.s.id===last);
+ out+='<p class="block">Explain what you would contain, what evidence would confirm your hypothesis and how you would verify recovery. Open the question to compare your answer.</p>';
+}
+for(const r of bank){
+ let list=matches.filter(x=>x.r.id===r.id);if(!list.length)continue;
+ out+='<article><a class="top" href="#top">↑ Top</a><div class="meta">Troubleshooting · '+list.length+' of 13</div><h2>'+r.name+'</h2>'+list.map(x=>incident(x.s)).join('')+'</article>';
+}
+el('results').innerHTML=out||'<p>No matches. Clear the filter or choose another project.</p>';
+el('toggle').textContent=show?'Hide answers':'Show answers';
+el('quiz').textContent=mode==='quiz'?'Next scenario':'Random interview';
+for(let name of ['study','all','quiz'])el(name).classList.toggle('active',mode===name);
+}
+function selectMode(m){mode=m;show=false;if(m==='study'){el('search').value='';if(!Number(el('project').value))el('project').value='1'}if(m==='all')el('project').value='0';render(true)}
+for(let m of ['study','all','quiz'])el(m).onclick=()=>selectMode(m);
+el('project').onchange=()=>{if(!Number(el('project').value)&&mode==='study')mode='all';show=false;render(true)};
+el('search').oninput=()=>render(true);el('toggle').onclick=()=>{show=!show;render()};
+el('reset').onclick=()=>{el('project').value='1';selectMode('study')};
+el('reset').click();
+</script></html>

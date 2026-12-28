@@ -1,0 +1,9 @@
+flowchart LR
+    A["User task"]
+    B["Run controller"]
+    C["State store"]
+    D["Approval desk"]
+    E["Work queue"]
+    F["Agent workers"]
+    A --> B --> C --> D
+    C --> E --> F

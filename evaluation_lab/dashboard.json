@@ -1,0 +1,187 @@
+{
+  "uid": "ai-eval-replay",
+  "title": "AI evaluation • synthetic release replay",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-10m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "title": "Task success fraction",
+      "type": "timeseries",
+      "id": 1,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "replay-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (release) (rate(eval_success_total[1m])) / sum by (release) (rate(eval_requests_total[1m]))",
+          "legendFormat": "{{release}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Replay requests per second",
+      "type": "timeseries",
+      "id": 2,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "replay-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (release) (rate(eval_requests_total[1m]))",
+          "legendFormat": "{{release}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Simulated p95 end-to-end",
+      "type": "timeseries",
+      "id": 3,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "replay-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, release) (rate(eval_duration_seconds_bucket[1m])))",
+          "legendFormat": "{{release}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Excess or forbidden actions per minute",
+      "type": "timeseries",
+      "id": 4,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "replay-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "60 * sum by (release) (rate(eval_violations_total[1m]))",
+          "legendFormat": "{{release}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Estimated USD per request",
+      "type": "timeseries",
+      "id": 5,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "replay-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (release) (rate(eval_spend_usd_total[1m])) / sum by (release) (rate(eval_requests_total[1m]))",
+          "legendFormat": "{{release}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 6
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "RAG faithfulness · macro",
+      "type": "timeseries",
+      "id": 6,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "replay-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (release) (rate(eval_faithfulness_sum[1m])) / sum by (release) (rate(eval_faithfulness_count[1m]))",
+          "legendFormat": "{{release}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

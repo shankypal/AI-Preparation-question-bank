@@ -1,0 +1,10 @@
+row correct / accepted / total 2 2 2
+column correct / accepted / total 1 1 1
+scan correct / accepted / total 0 0 1
+wrong join 2100 verified cents 1400
+at time 4, event-time-only would give 120, actually available 100
+ROUGE-1 recall 1.0 F1 0.8571428571428571 polarity mismatch
+paired mean + 95% percentile interval 0.083 -0.25 0.417
+adapter parity passed, missing and duplicate events rejected
+late completion reconciled once, cross-tenant update denied
+source character offset 6 NFC offset 5

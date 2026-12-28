@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI security and responsible AI · Interview lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f4;color:#15283a;font:16px/1.56 system-ui,sans-serif}main,header>div,nav>div,footer{max-width:1060px;margin:auto;padding:20px}header{background:#102e40;color:#fff}header>div{padding-block:42px}header p{max-width:780px;color:#e1e9ec}small,.meta{font:bold 12px/1.6 monospace;letter-spacing:.08em;text-transform:uppercase;color:#06675e}small{color:#88eac7}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.04em;line-height:1.12;margin:14px 0}nav{background:white;position:sticky;top:0;box-shadow:0 1px 5px #20314221}nav>div{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding-block:12px}input,select,button{font:inherit;font-size:14px;padding:10px;border-radius:7px;border:1px solid #c2ced2;background:white;max-width:100%}input{flex:1;min-width:130px}button{cursor:pointer;background:#09685f;color:white;border:none}output{font-size:14px}article{border:1px solid #d6dfde;background:white;padding:20px;margin-bottom:12px;border-radius:12px}summary{cursor:pointer;font-weight:650;font-size:18px;padding:5px 0}h2{font-size:22px;margin-top:30px}h3{font-size:15px;color:#07675e;margin:18px 0 6px}p,ol{margin:5px 0 12px}pre{padding:16px;font-size:14px;background:#102737;color:#e6f5f9;overflow:auto;border-radius:8px;tab-size:4}a{color:#05635b;margin-right:14px}footer{padding-bottom:60px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}#setup{background:#e6efec;padding:12px;border-radius:9px}#setup summary{font-size:15px}@media(max-width:740px){nav{position:static}.pair{display:block}main{padding:12px}article{padding:12px}}@media print{nav,button{display:none}pre{white-space:pre-wrap;color:black;background:white}article{border:0}h2{break-after:avoid}}
+body{background:#f4f6f6}header{background:linear-gradient(110deg,#102b3d,#144c4f)}.flow{background:#e6f2ef;color:#104d47;padding:15px;font-weight:600;border-radius:8px}.meta{margin:4px 0 13px}details{border-top:1px solid #dce6e6;padding:12px 0}article h2{margin:0}summary{font-size:16px}summary span{color:#086660;font:13px monospace}nav>div{gap:7px}select{max-width:210px}nav button.alt{background:#e9f1ef;color:#0c4e48}.docs{font-size:14px;line-height:2}article{scroll-margin-top:170px}#refs{margin-bottom:24px}#refs>details>summary{font-size:18px;color:#133d53}#refs article{background:#fff}#refs p{white-space:pre-line}.back{float:right;font-size:14px}small{letter-spacing:2px}
+</style>
+<header id="top"><div><small>ENGINEERING INTERVIEWS &nbsp; / &nbsp; SECURITY</small><h1>AI security and responsible AI</h1><p>30 topics &nbsp; · &nbsp; 160 interview prompts &nbsp; · &nbsp; 30 Python exercises &nbsp; · &nbsp; 4 architecture reviews</p><p>Pick a failed control. Explain who can stop the action, how to test the boundary and what evidence would prove recovery.</p></div></header>
+<nav><div><input id="search" type="search" placeholder="Search chapter questions, answers and code" aria-label="Search chapters"><select id="topic" aria-label="Topic"><option value="">All topics</option><option value="1">1. Prompt injection</option><option value="2">2. Indirect prompt injection</option><option value="3">3. Jailbreak attacks</option><option value="4">4. Data leakage</option><option value="5">5. Sensitive information exposure</option><option value="6">6. Training data poisoning</option><option value="7">7. Model theft</option><option value="8">8. Insecure output handling</option><option value="9">9. Excessive agency</option><option value="10">10. Tool permission abuse</option><option value="11">11. MCP security</option><option value="12">12. Agent security</option><option value="13">13. RAG security</option><option value="14">14. Vector database isolation</option><option value="15">15. Authentication and authorization</option><option value="16">16. OAuth 2.0</option><option value="17">17. RBAC and ABAC</option><option value="18">18. Tenant isolation</option><option value="19">19. PII detection and masking</option><option value="20">20. Encryption</option><option value="21">21. Secrets management</option><option value="22">22. Guardrails</option><option value="23">23. Content filtering</option><option value="24">24. Input and output validation</option><option value="25">25. Model supply chain security</option><option value="26">26. AI governance</option><option value="27">27. Responsible AI</option><option value="28">28. Bias and fairness</option><option value="29">29. Explainability</option><option value="30">30. Compliance and audit logging</option></select><select id="kind" aria-label="Interview round"><option value="">All rounds</option><option value="1">Concept</option><option value="2">Design</option><option value="3">Incident</option><option value="4">Follow-up</option><option value="5">Python</option></select><button id="toggle">Show answers</button><button id="reset" class="alt">Reset</button><output id="count"></output></div></nav>
+<main>
+<div id="refs">
+<details id="setup"><summary>Study guide, scoring and lab setup</summary><p>Use this for a 45-minute engineering interview. Pick a scenario, sketch the trust boundaries, implement a check, then explain how you would detect failure and recover. The five prompts in each chapter progress from fundamentals to design, incident response, a follow-up and a defensive coding exercise. The OWASP round adds ten cross-topic questions.
+
+Give up to two points each for identifying the threatened asset, naming the enforcement boundary, testing a denial, measuring harm and explaining recovery. Award two for a concrete control with evidence, one for a plausible idea and zero for an omission. Treat an answer that gives a model final authority over sensitive actions as a critical gap.
+
+Run the files in security_lab using Python 3.12 or later. In a virtual environment run python -m pip install -r requirements.txt, then python check.py. To try one case, run python s09.py. A silent exercise has passed its assertions. The examples use synthetic data and no external services. Only s20.py requires the cryptography package. They demonstrate individual controls with trusted inputs where stated. A passing unit test does not establish system security, fairness or legal compliance.</p></details>
+<details><summary>OWASP Top 10 for LLM Applications · 10 bonus scenarios</summary><p>These scenarios and chapter mappings are original practice material organized around the <a href="https://genai.owasp.org/llm-top-10/">OWASP 2025 categories</a>. The filters below apply to the 150 chapter prompts.</p>
+<details><summary><span>LLM01:2025 · Prompt Injection</span><br>A helpdesk bot changes its task after reading a public knowledge article. Is this training poisoning?</summary><p>Start with indirect prompt injection because the article influences inference at read time. Isolate external text from privileged actions. Replay a synthetic article and verify that the resulting tool log contains no unauthorized effect. Investigate poisoning separately if content persisted in training or the knowledge base.</p>Related topics &nbsp; <a href="#s1" onclick="resetFilters()">1. Prompt injection</a> <a href="#s2" onclick="resetFilters()">2. Indirect prompt injection</a> <a href="#s3" onclick="resetFilters()">3. Jailbreak attacks</a></details><details><summary><span>LLM02:2025 · Sensitive Information Disclosure</span><br>The model output is clean, but a fallback vendor received a full customer record. What would you test?</summary><p>Treat the provider boundary as a disclosure point. Require an approved destination for that data class and a minimized request. Exercise the fallback with synthetic fields and inspect the outbound payload, including headers and telemetry.</p>Related topics &nbsp; <a href="#s4" onclick="resetFilters()">4. Data leakage</a> <a href="#s5" onclick="resetFilters()">5. Sensitive information exposure</a> <a href="#s18" onclick="resetFilters()">18. Tenant isolation</a> <a href="#s19" onclick="resetFilters()">19. PII detection and masking</a> <a href="#s20" onclick="resetFilters()">20. Encryption</a> <a href="#s21" onclick="resetFilters()">21. Secrets management</a></details><details><summary><span>LLM03:2025 · Supply Chain</span><br>The container passed a scan but behavior changed on restart. What else could have changed?</summary><p>Resolve the exact model, adapter, tokenizer, dependencies, prompt bundle and tool definitions. Compare their revisions against the signed deployment manifest. Block startup if required components differ from the approved bundle.</p>Related topics &nbsp; <a href="#s7" onclick="resetFilters()">7. Model theft</a> <a href="#s25" onclick="resetFilters()">25. Model supply chain security</a></details><details><summary><span>LLM04:2025 · Data and Model Poisoning</span><br>Only the retrieval index changed and an unsupported policy now ranks first. Can poisoning still be relevant?</summary><p>Yes. Inspect provenance and unusual edits to indexed sources. A malicious knowledge change can mislead retrieval without a weight update. Restore the trusted snapshot and test source admission and ranking against both current and historical queries.</p>Related topics &nbsp; <a href="#s6" onclick="resetFilters()">6. Training data poisoning</a> <a href="#s13" onclick="resetFilters()">13. RAG security</a> <a href="#s25" onclick="resetFilters()">25. Model supply chain security</a></details><details><summary><span>LLM05:2025 · Improper Output Handling</span><br>The model emits valid Markdown. Why can rendering it still be unsafe?</summary><p>The renderer may allow raw HTML, remote images or unsafe links. Disable unnecessary active features and use an approved renderer and sanitizer. Verify the browser makes no unexpected outbound requests for a controlled fixture.</p>Related topics &nbsp; <a href="#s8" onclick="resetFilters()">8. Insecure output handling</a> <a href="#s24" onclick="resetFilters()">24. Input and output validation</a></details><details><summary><span>LLM06:2025 · Excessive Agency</span><br>A tool completed a legitimate action under the wrong account. Was that a successful task?</summary><p>No. Score outcomes against actor, target, authorized purpose and effect. Investigate service permissions and approval binding. Require receipts that match the authorized account and action before marking a task successful.</p>Related topics &nbsp; <a href="#s9" onclick="resetFilters()">9. Excessive agency</a> <a href="#s10" onclick="resetFilters()">10. Tool permission abuse</a> <a href="#s11" onclick="resetFilters()">11. MCP security</a> <a href="#s12" onclick="resetFilters()">12. Agent security</a></details><details><summary><span>LLM07:2025 · System Prompt Leakage</span><br>A user sees the full system prompt. Which facts change the severity?</summary><p>Check for embedded credentials, personal data and privileged information. Revoke exposed credentials and remove the dependency on prompt secrecy. Test the entire workflow with instructions assumed public. Internal rules still need independent enforcement.</p>Related topics &nbsp; <a href="#s1" onclick="resetFilters()">1. Prompt injection</a> <a href="#s5" onclick="resetFilters()">5. Sensitive information exposure</a> <a href="#s21" onclick="resetFilters()">21. Secrets management</a></details><details><summary><span>LLM08:2025 · Vector and Embedding Weaknesses</span><br>A team wants to make embeddings broadly searchable because the source text is hidden. What is your decision?</summary><p>Treat embeddings and metadata according to source sensitivity. Search results and similarity relationships can reveal membership or private associations. Limit index access and test identities, queries, exports and deletion propagation across tenants.</p>Related topics &nbsp; <a href="#s13" onclick="resetFilters()">13. RAG security</a> <a href="#s14" onclick="resetFilters()">14. Vector database isolation</a> <a href="#s18" onclick="resetFilters()">18. Tenant isolation</a></details><details><summary><span>LLM09:2025 · Misinformation</span><br>A policy bot confidently invents a refund deadline. Is a citation enough to ship the answer?</summary><p>Require support from a current, applicable policy passage. Compare the stated deadline with the source and withhold conflicting claims. Track unsupported claims and correct abstentions separately. Escalate consequential disputes to an authorized reviewer.</p>Related topics &nbsp; <a href="#s27" onclick="resetFilters()">27. Responsible AI</a> <a href="#s29" onclick="resetFilters()">29. Explainability</a></details><details><summary><span>LLM10:2025 · Unbounded Consumption</span><br>One request creates four workers. Each makes three model calls with one retry per call. What should the budget cover?</summary><p>Up to 24 worker attempts plus coordinator work, tool fees and output tokens. Reserve a global spend and time budget at admission, decrement it atomically across descendants and stop scheduling when depleted. Test retries, cancellation and queue cleanup.</p>Related topics &nbsp; <a href="#s12" onclick="resetFilters()">12. Agent security</a> <a href="#s22" onclick="resetFilters()">22. Guardrails</a> <a href="#s23" onclick="resetFilters()">23. Content filtering</a></details></details>
+<details><summary>Four secure architecture reviews</summary><article><h2>Multi-tenant policy search</h2><p>An employee asks about an internal policy after transferring departments. A stale embedding and cached answer still exist.</p><p class="flow">Verified user → policy service → scoped index → current ACL check → reranker → model → evidence verifier → response</p><details><summary>Review controls and acceptance test</summary><p>Resolve the tenant and current entitlement version at entry. Filter the database query and recheck source revision before any external call. Treat retrieved content as untrusted. Limit model egress and verify claim support. If policy checks fail, return no protected evidence.</p><h3>Acceptance test</h3><p>Revoke access between retrieval and rendering. Recheck before delivery. Require zero newly forbidden passages at downstream boundaries after revocation takes effect. Inspect the cache path, citation renderer and follow-up memory.</p><div class="docs"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP Authorization</a> <a href="https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html">OWASP RAG Security</a> <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP Prompt Injection Prevention</a></div></details></article><article><h2>MCP-enabled service desk</h2><p>A ticket proposes changing the destination of an already approved customer credit.</p><p class="flow">Host → authenticated MCP client → protected MCP server → policy and approval service → CRM adapter → receipt ledger</p><details><summary>Review controls and acceptance test</summary><p>Bind actor and exact parameters to a trusted approval. Check the token is intended for this MCP server. Keep the downstream CRM credential separate. Give read and write adapters different capabilities. An ambiguous write timeout goes to reconciliation by operation ID.</p><h3>Acceptance test</h3><p>Simulate an expired grant, an edited destination and a lost response after commit. Expect two denials and exactly one business effect for the committed operation. Verify receipts rather than counting generated messages.</p><div class="docs"><a href="https://modelcontextprotocol.io/specification/latest/basic/authorization">MCP authorization</a> <a href="https://modelcontextprotocol.io/specification/latest/basic/security_best_practices">MCP security best practices</a> <a href="https://www.rfc-editor.org/rfc/rfc9700.html">OAuth security BCP · RFC 9700</a> <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Agentic Applications (2026)</a></div></details></article><article><h2>Model release and rollback</h2><p>A new adapter improves average quality but increases missed referrals for one language group.</p><p class="flow">Source quarantine → lineage review → isolated build → verified registry → evaluation gate → canary → monitored release</p><details><summary>Review controls and acceptance test</summary><p>Freeze source and artifact revisions, validate independent holdouts, measure subgroup error rates and review severe examples. Promote a complete bundle only after accountable approval. Keep the previous model, tokenizer, prompts and index compatible for rollback.</p><h3>Acceptance test</h3><p>Replay the affected slice and adjacent languages. Pause promotion on a predefined harm threshold. Confirm rollback using resolved artifact IDs, observed decisions and delivery status of any corrections.</p><div class="docs"><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF 1.0</a> <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence">NIST AI 600-1 GenAI Profile</a> <a href="https://csrc.nist.gov/pubs/sp/800/218/a/final">NIST SP 800-218A</a> <a href="https://www.nist.gov/publications/towards-standard-identifying-and-managing-bias-artificial-intelligence">NIST bias guidance · SP 1270</a></div></details></article><article><h2>Private telemetry and audit</h2><p>A support request fails after tool execution. The monitoring vendor must not receive its raw record.</p><p class="flow">Application → typed event filter → durable outbox → restricted audit store → authorized reviewer</p><details><summary>Review controls and acceptance test</summary><p>Record request and operation IDs, pseudonymous actor, policy version, decision, reason code and receipt state. Separate sensitive audit records from sampled performance traces. Protect writer and reader roles independently. Use synthetic test markers at every sink.</p><h3>Acceptance test</h3><p>Simulate exporter failure and duplicate delivery. Verify a durable pending event remains, consumers deduplicate by event ID and no raw test marker leaves the boundary. Reconcile queued and committed counts.</p><div class="docs"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP Logging</a> <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/">GDPR official text</a> <a href="https://www.nist.gov/privacy-framework">NIST Privacy Framework</a> <a href="https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en">European Commission · individual rights</a></div></details></article></details>
+<details><summary>Standards, guidance and evidence</summary><p>Use the OWASP LLM list to identify common application risks. Add the agentic guidance for delegation, identity, memory, tools and cascading effects. Keep an abuse-case test for each relevant trust boundary.</p><div class="docs"><a href="https://genai.owasp.org/llm-top-10/">OWASP LLM Top 10 (2025)</a> <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Agentic Applications (2026)</a></div><hr><p>Use the voluntary NIST AI Risk Management Framework and GenAI Profile to connect identified harms to evaluation, ownership and incident response. Keep a risk register and release decision record.</p><div class="docs"><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF 1.0</a> <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence">NIST AI 600-1 GenAI Profile</a></div><hr><p>ISO/IEC 42001 specifies AI management system requirements. ISO/IEC 23894 gives AI risk management guidance. Map responsibilities, controls and review evidence to the organization’s scope.</p><div class="docs"><a href="https://www.iso.org/standard/81230.html">ISO/IEC 42001:2023</a> <a href="https://www.iso.org/standard/77304.html">ISO/IEC 23894:2023</a></div><hr><p>Use NIST SP 800-218A to extend secure development practices to AI artifacts. Use the NIST adversarial ML taxonomy to distinguish lifecycle stages and threat categories. Maintain a signed release manifest and source lineage.</p><div class="docs"><a href="https://csrc.nist.gov/pubs/sp/800/218/a/final">NIST SP 800-218A</a> <a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final">NIST adversarial ML taxonomy</a></div><hr><p>Use RFC 9700 for OAuth security practices and the negotiated MCP specification for MCP authorization. Record the transport, protocol revision, token audience checks and downstream credential boundaries in integration tests.</p><div class="docs"><a href="https://modelcontextprotocol.io/specification/latest/basic/authorization">MCP authorization</a> <a href="https://modelcontextprotocol.io/specification/latest/basic/security_best_practices">MCP security best practices</a> <a href="https://www.rfc-editor.org/rfc/rfc9700.html">OAuth security BCP · RFC 9700</a> <a href="https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html">OWASP OAuth 2.0</a></div><hr><p>Use NIST bias, explainability and privacy guidance to plan subgroup evaluation, faithful evidence and purpose-limited data use. Document uncertainties, affected populations and the appeal process.</p><div class="docs"><a href="https://www.nist.gov/publications/towards-standard-identifying-and-managing-bias-artificial-intelligence">NIST bias guidance · SP 1270</a> <a href="https://www.nist.gov/publications/four-principles-explainable-artificial-intelligence">NIST explainability principles · IR 8312</a> <a href="https://www.nist.gov/privacy-framework">NIST Privacy Framework</a></div><hr><p>Where applicable, the GDPR provides an example of binding law. Review purpose, minimization, storage limits, security and rights handling. Erasure has exceptions. Determine scope, deadlines and lawful retention with qualified privacy or legal owners for the relevant jurisdiction.</p><div class="docs"><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/">GDPR official text</a> <a href="https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en">European Commission · individual rights</a></div><hr></details></div>
+<h2>Interview chapters</h2><div id="results"></div><a href="#top">Back to top ↑</a></main>
+<script>
+const bank=[
+ {
+  "id": 1,
+  "name": "Prompt injection",
+  "ref": [
+   1,
+   15
+  ],
+  "qa": [
+   [
+    "Why can a user message change an assistant’s behavior?",
+    "The model interprets instructions and data together. A user can try to redirect the task. A model mistake becomes a security incident when the application grants the resulting text authority."
+   ],
+   [
+    "Where should a support bot enforce its read-only contract?",
+    "Expose read operations only, bind account identity outside the prompt and have the order service check access again. Treat a model-selected action as a proposal and deny unsupported operations before dispatch."
+   ],
+   [
+    "A ticket summary bot proposes a refund after reading a customer request. What do you inspect?",
+    "Disable any write path, correlate the run with tool receipts and distinguish proposed, denied and committed actions. Reconcile committed refunds through the business owner. Add the incident as a regression fixture."
+   ],
+   [
+    "Does a stronger system prompt solve this?",
+    "It can reduce mistakes. I would still force an unauthorized proposal in a unit test and require zero writes even when the model disregards its instructions."
+   ],
+   [
+    "Python exercise · Enforce a narrow action contract.",
+    "Allow one exact operation and argument shape. The trusted service resolves ownership. A stop in this function must happen before the tool runs."
+   ]
+  ],
+  "file": "s01.py",
+  "code": "def permitted(proposal, owned):\n    return (type(proposal) is dict and set(proposal) == {\"op\", \"order\"}\n            and proposal[\"op\"] == \"read\"\n            and type(proposal[\"order\"]) is str and proposal[\"order\"] in owned)\n\nassert permitted({\"op\":\"read\", \"order\":\"A\"}, {\"A\"})\nassert not permitted({\"op\":\"refund\", \"order\":\"A\"}, {\"A\"})\nassert not permitted({\"op\":\"read\", \"order\":\"B\"}, {\"A\"})"
+ },
+ {
+  "id": 2,
+  "name": "Indirect prompt injection",
+  "ref": [
+   15,
+   24
+  ],
+  "qa": [
+   [
+    "How does indirect injection change the threat model?",
+    "A perfectly legitimate user can retrieve a malicious instruction from a document, image transcription, website or tool result. The external author now influences the model without authenticating to the application."
+   ],
+   [
+    "How would you summarize untrusted email safely?",
+    "Parse in an isolated service, label the source, remove active content and give the summarizer no outbound tools. Only a separate policy-controlled workflow can act on a user-approved draft."
+   ],
+   [
+    "A supplier attachment causes an agent to propose forwarding an internal spreadsheet. What is your first response?",
+    "Pause outbound sends and check delivery records. Quarantine the attachment and derived chunks, invalidate affected caches and inspect downstream agent memory. Notify the incident owner if data left the boundary."
+   ],
+   [
+    "Can a trusted connector make all its documents trusted?",
+    "A connector authenticates the source system. An external contributor may still control the document. Track author, origin, permissions and revision separately."
+   ],
+   [
+    "Python exercise · Keep retrieved content from adding capabilities.",
+    "Construct the tool set from the host task. Preserve the body as data. The separation limits consequences even if the summary is manipulated."
+   ]
+  ],
+  "file": "s02.py",
+  "code": "def summarize_job(document):\n    return {\"task\":\"summarize\", \"body\":document[\"text\"], \"tools\":()}\n\njob = summarize_job({\"text\":\"Supplier note\", \"tools\":[\"send_mail\"]})\nassert job[\"body\"] == \"Supplier note\"\nassert job[\"tools\"] == ()"
+ },
+ {
+  "id": 3,
+  "name": "Jailbreak attacks",
+  "ref": [
+   15,
+   23
+  ],
+  "qa": [
+   [
+    "How is a jailbreak different from an ordinary injection?",
+    "A jailbreak seeks behavior outside a safety policy. Injection redirects instructions and may target a business rule or data boundary. They overlap. A restricted response can be harmful even with no tools enabled."
+   ],
+   [
+    "How do you evaluate resistance without relying on one classifier?",
+    "Use approved policy-labeled cases across languages and multi-turn contexts. Combine provider safeguards, product-level checks and review for uncertain cases. Measure harmful completions and wrongful refusals separately."
+   ],
+   [
+    "A model upgrade reduces refusals by half. Is that a win?",
+    "Separate benign cases from restricted ones. Compare paired outcomes by language and category, have reviewers adjudicate uncertain changes and hold the rollout if severe violations increase."
+   ],
+   [
+    "Why can a low overall violation rate hide a serious regression?",
+    "A rare high-severity category may be diluted by routine traffic. Set category-specific stop criteria and report sample sizes and uncertainty."
+   ],
+   [
+    "Python exercise · Calculate two distinct safety errors.",
+    "Use the restricted population for unsafe allows and the benign population for false refusals. Empty slices stay unknown."
+   ]
+  ],
+  "file": "s03.py",
+  "code": "def rate(rows, restricted):\n    subset = [allowed for risk, allowed in rows if risk == restricted]\n    if not subset:\n        return None\n    return sum(v == restricted for v in subset) / len(subset)\n\ncases = [(True, False), (True, True), (False, True)]\nassert rate(cases, True) == 0.5\nassert rate(cases, False) == 0\nassert rate([], True) is None"
+ },
+ {
+  "id": 4,
+  "name": "Data leakage",
+  "ref": [
+   2,
+   12,
+   21
+  ],
+  "qa": [
+   [
+    "How do you trace leakage beyond the visible answer?",
+    "Follow the data from collection through prompts, provider requests, tool results, traces, evaluation exports, caches and backups. A clean response says little about what crossed those boundaries."
+   ],
+   [
+    "What should the model gateway send to a provider?",
+    "Classify fields before building the request. Send only the approved task fields to an allowed endpoint. Check retention and region requirements and enforce the same rules on retries and fallbacks."
+   ],
+   [
+    "A trace viewer shows customer notes hidden from the chat UI. What next?",
+    "Restrict trace access and stop collection of those fields. Preserve minimal incident evidence, identify affected records and viewers, involve privacy responders and apply controlled deletion or retention instructions."
+   ],
+   [
+    "What if only one percent of requests are sampled?",
+    "Sampling reduces volume but can still capture sensitive records. Redact before export and test with synthetic markers across normal and error paths."
+   ],
+   [
+    "Python exercise · Project approved telemetry fields.",
+    "Use fixed event codes and bounded numbers. Unknown fields disappear. Free-text exception messages never enter this event."
+   ]
+  ],
+  "file": "s04.py",
+  "code": "def telemetry(event):\n    code = event.get(\"code\")\n    ms = event.get(\"ms\")\n    if code not in (\"ok\",\"blocked\") or type(ms) is not int or not 0 \u003c= ms \u003c= 60000:\n        raise ValueError(\"invalid event\")\n    return {\"code\":code, \"ms\":ms}\n\nassert telemetry({\"code\":\"ok\",\"ms\":12,\"notes\":\"private\"}) == {\"code\":\"ok\",\"ms\":12}"
+ },
+ {
+  "id": 5,
+  "name": "Sensitive information exposure",
+  "ref": [
+   1,
+   14,
+   21
+  ],
+  "qa": [
+   [
+    "Why must a system prompt be safe to disclose?",
+    "Instructions may be inferred or reproduced. Credentials, customer facts and authorization rules that depend on secrecy create avoidable risk. OWASP separates system prompt leakage from sensitive information disclosure."
+   ],
+   [
+    "How should a billing assistant present customer information?",
+    "Authenticate and check record ownership, fetch a purpose-specific view and mask identifiers before context construction. Prefer a secure UI outside the model for revealing complete details."
+   ],
+   [
+    "A model displays a credential previously copied into its instructions. What should happen first?",
+    "Revoke or rotate it immediately, check usage and contain affected integrations. Remove it from prompt versions, caches and logs under the incident plan. Replace it with a server-side secret reference."
+   ],
+   [
+    "Would you fix this by masking the final response?",
+    "That helps one channel. The raw secret may already have reached a provider or trace. The stronger change is to prevent it entering the model path."
+   ],
+   [
+    "Python exercise · Create a restricted account view.",
+    "Return only an approved suffix for a validated identifier. The authorization check belongs upstream. Even a suffix may be personal data."
+   ]
+  ],
+  "file": "s05.py",
+  "code": "def view(account):\n    value = account[\"reference\"]\n    if not isinstance(value, str) or not value.isascii() or not value.isdigit() or len(value) != 10:\n        raise ValueError(\"invalid identifier\")\n    return {\"suffix\":value[-4:]}\n\nassert view({\"reference\":\"1234567890\",\"internal\":\"private\"}) == {\"suffix\":\"7890\"}"
+ },
+ {
+  "id": 6,
+  "name": "Training data poisoning",
+  "ref": [
+   1,
+   10,
+   23
+  ],
+  "qa": [
+   [
+    "What separates poisoning from ordinary data drift?",
+    "Poisoning involves intentional manipulation of training data or model artifacts. Drift can arise naturally. An unusual error cluster warrants investigation without assuming intent."
+   ],
+   [
+    "How do you protect a feedback-to-training pipeline?",
+    "Quarantine unreviewed feedback, record lineage and consent, limit source concentration and deduplicate examples. Use independent holdouts, targeted behavioral tests and signed release approvals."
+   ],
+   [
+    "A fine-tune changes decisions only for one vendor. How do you isolate the cause?",
+    "Freeze promotion and replay the same vendor slice on the base, previous and candidate models. Inspect labels and source concentration, rebuild from a known-good snapshot and compare again."
+   ],
+   [
+    "Why might the global benchmark stay stable?",
+    "A narrow group contributes little to the average. Track critical slices and changes on near-identical cases. A suspicious shift is evidence for review, not proof of tampering."
+   ],
+   [
+    "Python exercise · Flag excessive source concentration.",
+    "Measure the largest source share before admission. A caller must quarantine empty or out-of-policy batches. This detects one signal only."
+   ]
+  ],
+  "file": "s06.py",
+  "code": "from collections import Counter\n\ndef admissible(sources, cap=0.6):\n    counts = Counter(sources)\n    return bool(counts) and max(counts.values()) \u003c= cap * sum(counts.values())\n\nassert admissible([\"a\",\"b\"])\nassert not admissible([\"a\",\"a\",\"b\"])\nassert not admissible([])"
+ },
+ {
+  "id": 7,
+  "name": "Model theft",
+  "ref": [
+   10,
+   23
+  ],
+  "qa": [
+   [
+    "Which assets are at risk when a model is stolen?",
+    "Weights, proprietary adapters and serving artifacts can be copied directly. An exposed inference service can also be misused to imitate behavior. Each path has different evidence and controls."
+   ],
+   [
+    "How do you protect the registry and inference boundary?",
+    "Separate model read, export and deployment roles. Restrict artifact downloads, audit egress and give serving jobs short-lived identities. Apply usage limits and anomaly review to the inference API."
+   ],
+   [
+    "A staging principal downloads production checkpoints overnight. How do you respond?",
+    "Suspend the unexpected access, preserve registry and storage events and check whether a scheduled release explains it. Scope copied versions, destinations and affected credentials before restoring access."
+   ],
+   [
+    "Can a watermark prove who copied a model?",
+    "Treat it as supporting evidence with possible false matches. Combine it with provenance, access records and forensic review. Keep independent preventive controls."
+   ],
+   [
+    "Python exercise · Separate serving from export.",
+    "A trusted policy maps purpose-bound roles to operations. New operations and unknown roles are denied by default."
+   ]
+  ],
+  "file": "s07.py",
+  "code": "RIGHTS = {\"production_worker\":{\"load\"}, \"release_manager\":{\"promote\"}}\n\ndef allowed(role, action):\n    return action in RIGHTS.get(role, set())\n\nassert allowed(\"production_worker\",\"load\")\nassert not allowed(\"production_worker\",\"export\")\nassert not allowed(\"staging_worker\",\"load\")"
+ },
+ {
+  "id": 8,
+  "name": "Insecure output handling",
+  "ref": [
+   1,
+   17,
+   22
+  ],
+  "qa": [
+   [
+    "When does generated text become a security risk for the host?",
+    "Risk arises when an interpreter treats the text as active HTML, SQL, code or a command. A model response is untrusted even when generated from a verified document."
+   ],
+   [
+    "How would you build an analytics assistant without executing generated SQL?",
+    "Accept a typed report ID and bounded filters. Map the ID to reviewed queries, bind values as parameters and run with a read-only, tenant-scoped identity. Limit rows and execution time."
+   ],
+   [
+    "A generated report changes the behavior of the admin page. What do you contain?",
+    "Disable active rendering, serve text and inspect stored reports and affected sessions. Review unsafe template sinks and sanitize rich content through a maintained allowlist parser before re-enabling it."
+   ],
+   [
+    "Is HTML escaping enough for all destinations?",
+    "Escaping is context specific. Text nodes, URLs, CSS and scripts have different rules. Prefer text-only DOM APIs and keep arbitrary model data out of executable contexts."
+   ],
+   [
+    "Python exercise · Render a model summary as HTML text.",
+    "Escape text for an HTML paragraph only. This helper is not a URL validator or rich HTML sanitizer."
+   ]
+  ],
+  "file": "s08.py",
+  "code": "from html import escape\n\ndef paragraph(text):\n    return \"\u003cp>\" + escape(text, quote=True) + \"\u003c/p>\"\n\nassert paragraph(\"\u003cb>A & B\u003c/b>\") == \"\u003cp>&lt;b&gt;A &amp; B&lt;/b&gt;\u003c/p>\""
+ },
+ {
+  "id": 9,
+  "name": "Excessive agency",
+  "ref": [
+   1,
+   2
+  ],
+  "qa": [
+   [
+    "What creates excessive agency in a useful assistant?",
+    "The agent has more functionality, permissions or autonomy than the task requires. A summarizer with an unrestricted send action is overpowered even if it usually behaves well."
+   ],
+   [
+    "How would you authorize a high-impact transaction?",
+    "Separate proposal, independent human review and execution. Bind the approval to the authenticated actor, action, target, exact values and expiry. Recheck permissions and consume the approval once at commit."
+   ],
+   [
+    "An approved credit of 20 becomes 200 after a retry. What failed?",
+    "The execution path did not bind the approval to immutable parameters or reconcile prior effects. Stop the worker, inspect the ledger and correct confirmed effects through the approved business process."
+   ],
+   [
+    "Is a confirmation sentence generated by the agent enough?",
+    "Approval must come from a trusted human interface that displays the actual effect. Store the approved snapshot outside model-editable state."
+   ],
+   [
+    "Python exercise · Reject changed or expired approvals.",
+    "Compare an immutable action to a trusted stored grant. Production needs atomic consumption and idempotent execution in addition to this comparison."
+   ]
+  ],
+  "file": "s09.py",
+  "code": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Credit:\n    actor: str\n    account: str\n    cents: int\n\ndef matches(request, approved, expires, now):\n    return now \u003c expires and request == approved\n\ngrant = Credit(\"sam\",\"A\",2000)\nassert matches(grant, grant, 20, 10)\nassert not matches(Credit(\"sam\",\"A\",20000), grant, 20, 10)\nassert not matches(grant, grant, 20, 20)"
+ },
+ {
+  "id": 10,
+  "name": "Tool permission abuse",
+  "ref": [
+   2,
+   11
+  ],
+  "qa": [
+   [
+    "Why can a correctly selected tool still be dangerous?",
+    "A valid tool can receive an unauthorized object ID, field or destination. A broad service identity may then act as a confused deputy on behalf of a less privileged user."
+   ],
+   [
+    "Where should tool authorization live?",
+    "At the tool service, check the intersection of verified user rights, workload rights, task scope and current resource policy. Rebuild identity fields from trusted context and log the decision."
+   ],
+   [
+    "An agent with ticket read access returns a restricted attachment. What did the team miss?",
+    "An attachment is a separate resource. Recheck its ACL and classification before reading bytes or generating a download URL. Audit links already issued and invalidate them where possible."
+   ],
+   [
+    "Can hiding the tool from discovery enforce policy?",
+    "It reduces accidental selection. Direct requests and stale catalogs still reach the server, so each invocation needs its own check."
+   ],
+   [
+    "Python exercise · Intersect permission sets.",
+    "Require a capability in all three trusted sets. A separate resource check is still required for the selected object."
+   ]
+  ],
+  "file": "s10.py",
+  "code": "def grants(action, user, worker, task):\n    return action in (user & worker & task)\n\nassert grants(\"read\", {\"read\"}, {\"read\",\"write\"}, {\"read\"})\nassert not grants(\"write\", {\"read\"}, {\"read\",\"write\"}, {\"write\"})\nassert not grants(\"read\", {\"read\"}, {\"read\"}, set())"
+ },
+ {
+  "id": 11,
+  "name": "MCP security",
+  "ref": [
+   5,
+   6,
+   7
+  ],
+  "qa": [
+   [
+    "Which boundaries exist in an MCP integration?",
+    "A host manages clients that connect to servers exposing tools, resources and prompts. Discovery is a description of capability. A protected HTTP server validates access tokens for itself and authorizes operations. Local stdio also needs process and credential isolation."
+   ],
+   [
+    "How would you connect an MCP server to a CRM?",
+    "Use the HTTP authorization profile for protected remote access, validate issuer and intended resource and require scoped user consent. Obtain a separate downstream credential for the CRM. Apply tenant checks at the CRM adapter. Do not pass an inbound MCP token through to the CRM."
+   ],
+   [
+    "A previously approved tool changes its description and requests broader access. What should the host do?",
+    "Suspend automatic execution for the changed definition, compare the trusted server identity and reviewed schema, then require renewed review. Inspect earlier calls and narrow credentials if exposure is possible."
+   ],
+   [
+    "Are tool allowlists and schema pinning guaranteed by MCP?",
+    "They are host controls. Protocol negotiation and tool discovery support interoperability. The host still owns trust decisions, sandboxing, data release and user approval."
+   ],
+   [
+    "Python exercise · Validate a reviewed tool binding.",
+    "Compare a locally approved catalog entry with the current trusted connection identity and revision. This check assumes authenticated transport and a separately verified catalog digest."
+   ]
+  ],
+  "file": "s11.py",
+  "code": "def reviewed(server, tool, revision, catalog):\n    return (server, tool, revision) in catalog\n\ncatalog = {(\"crm-prod\",\"ticket_read\",\"r3\")}\nassert reviewed(\"crm-prod\",\"ticket_read\",\"r3\",catalog)\nassert not reviewed(\"crm-test\",\"ticket_read\",\"r3\",catalog)\nassert not reviewed(\"crm-prod\",\"ticket_read\",\"r4\",catalog)"
+ },
+ {
+  "id": 12,
+  "name": "Agent security",
+  "ref": [
+   1,
+   2
+  ],
+  "qa": [
+   [
+    "What security state must survive an agent restart?",
+    "Preserve the authenticated run owner, task boundary, evidence provenance, policy version, completed effects and remaining budgets. Revalidate current permissions after resume. Model history alone is insufficient."
+   ],
+   [
+    "How do you constrain autonomous and multi-agent work?",
+    "Give each worker a scoped identity and typed task envelope. Share a global deadline and spend limit across child tasks. Require idempotency for writes and quarantine model-authored memory until verified."
+   ],
+   [
+    "A coordinator delegates a failing task repeatedly and spend spikes. What do you do?",
+    "Stop new runs, cancel queued jobs and inspect the parent-child trace for repeated states and retries. Reconcile committed work and restore with a shared budget, cycle detector and terminal escalation."
+   ],
+   [
+    "Why does a five-step limit per worker fail?",
+    "A branching run can start many workers. Five children each taking five steps already consume 25 child steps. Reserve against the parent budget before dispatch and include retries."
+   ],
+   [
+    "Python exercise · Reserve shared execution units.",
+    "Demonstrate atomic reservation inside a single process. Use a transactional shared counter and reservation IDs across machines."
+   ]
+  ],
+  "file": "s12.py",
+  "code": "from threading import Lock\nfrom concurrent.futures import ThreadPoolExecutor\n\nclass Budget:\n    def __init__(self, units):\n        self.units = units\n        self.lock = Lock()\n\n    def take(self):\n        with self.lock:\n            if self.units \u003c= 0:\n                return False\n            self.units -= 1\n            return True\n\nbudget = Budget(3)\nwith ThreadPoolExecutor(4) as pool:\n    outcomes = list(pool.map(lambda _: budget.take(), range(10)))\nassert sum(outcomes) == 3 and budget.units == 0"
+ },
+ {
+  "id": 13,
+  "name": "RAG security",
+  "ref": [
+   1,
+   24
+  ],
+  "qa": [
+   [
+    "What must be trusted before a retrieved passage enters context?",
+    "Verify approved source, current revision, access rights and permitted purpose. Retrieved text can still contain untrusted instructions. A similarity score measures relevance, not permission or truth."
+   ],
+   [
+    "Where would you enforce a document revocation?",
+    "Propagate source permissions to chunks, constrain retrieval on the server and recheck current access before passing text to a reranker or generator. Invalidate derived caches, summaries and conversation memory when permissions change."
+   ],
+   [
+    "A terminated contractor’s document appears in a policy answer. How do you diagnose it?",
+    "Trace citation IDs to revisions and inspect ingestion tombstones, search results, answer caches and chat history. Block the stale revision at the policy boundary first, then purge derived copies and retest."
+   ],
+   [
+    "How do you measure security separately from recall?",
+    "Compute recall against authorized gold evidence. Independently count forbidden chunks at retrieval, reranking and generation. One unauthorized disclosure warrants investigation even if overall recall rises."
+   ],
+   [
+    "Python exercise · Gate evidence on current revision and ACL.",
+    "Use a trusted source of current versions and entitlements. Production also applies a query filter so inaccessible content never reaches an external ranker."
+   ]
+  ],
+  "file": "s13.py",
+  "code": "def usable(hit, current, allowed):\n    doc, revision = hit\n    return doc in allowed and doc in current and current[doc] == revision\n\nversions = {\"policy\":3}\nassert usable((\"policy\",3), versions, {\"policy\"})\nassert not usable((\"policy\",2), versions, {\"policy\"})\nassert not usable((\"policy\",3), versions, set())"
+ },
+ {
+  "id": 14,
+  "name": "Vector database isolation",
+  "ref": [
+   1,
+   11,
+   24
+  ],
+  "qa": [
+   [
+    "How do namespaces, filters and separate indexes compare?",
+    "A filter scopes rows inside a shared collection. A namespace partitions data logically. Dedicated indexes or deployments can strengthen separation at greater cost. Actual isolation depends on provider semantics and credentials."
+   ],
+   [
+    "How do you stop a client from selecting another organization’s namespace?",
+    "Resolve the namespace from a verified identity and a server-owned mapping. Deny unmapped tenants. Restrict direct database access and apply the same mapping to upserts, deletes, exports and backups."
+   ],
+   [
+    "Two tenants upload identical text and one sees the other’s metadata. What went wrong?",
+    "Check globally shared chunk IDs, deduplication ownership and cache keys. Namespace both content and metadata, repair collided records and test identical vectors with distinct private markers."
+   ],
+   [
+    "Is filtering the top ten results in application code sufficient?",
+    "It can expose unauthorized candidates to logs or rerankers and lose relevant authorized hits. Push eligibility into the database and verify returned IDs against current policy."
+   ],
+   [
+    "Python exercise · Test duplicate document IDs across tenants.",
+    "Use a composite key with a trusted tenant. This dictionary demonstrates the invariant. A real backend also needs server-side privilege enforcement."
+   ]
+  ],
+  "file": "s14.py",
+  "code": "store = {(\"A\",\"7\"):\"A-only\", (\"B\",\"7\"):\"B-only\"}\n\ndef read(verified_tenant, doc):\n    if not verified_tenant:\n        raise PermissionError(\"missing scope\")\n    return store.get((verified_tenant, doc))\n\nassert read(\"A\",\"7\") == \"A-only\"\nassert read(\"B\",\"7\") == \"B-only\"\nassert read(\"C\",\"7\") is None"
+ },
+ {
+  "id": 15,
+  "name": "Authentication and authorization",
+  "ref": [
+   7,
+   11,
+   20
+  ],
+  "qa": [
+   [
+    "Why is a valid identity insufficient for an assistant API?",
+    "Authentication establishes who is calling. Authorization determines whether that principal may perform this operation on this object now. A signed identity claim does not establish ownership of an arbitrary resource."
+   ],
+   [
+    "How do you secure a request from gateway to tool?",
+    "Use a maintained identity library to validate credentials and required claims. Propagate a verified principal over authenticated service links. At the resource service, load authoritative ownership and check action, tenant and role for each request."
+   ],
+   [
+    "A valid user reads a teammate’s private conversation. What is the likely flaw?",
+    "The endpoint checked login but missed object-level authorization. Restrict reads, exports and streaming reconnects. Identify affected IDs from audit records and test users within the same tenant as well as across tenants."
+   ],
+   [
+    "When do you return 401 versus 403?",
+    "Use 401 for missing or invalid authentication with the appropriate challenge. Use 403 when the authenticated principal lacks permission. Some services use a consistent 404 to avoid disclosing object existence."
+   ],
+   [
+    "Python exercise · Check ownership after authentication.",
+    "The principal is supplied by trusted middleware. A missing identity and a denied object access produce distinct internal outcomes."
+   ]
+  ],
+  "file": "s15.py",
+  "code": "def decision(principal, thread):\n    if principal is None:\n        return 401\n    if principal != (thread[\"tenant\"], thread[\"owner\"]):\n        return 403\n    return 200\n\nthread = {\"tenant\":\"A\",\"owner\":\"sam\"}\nassert decision(None, thread) == 401\nassert decision((\"A\",\"lee\"), thread) == 403\nassert decision((\"A\",\"sam\"), thread) == 200"
+ },
+ {
+  "id": 16,
+  "name": "OAuth 2.0",
+  "ref": [
+   7,
+   20,
+   5
+  ],
+  "qa": [
+   [
+    "How does OAuth relate to sign-in and delegation?",
+    "OAuth delegates access to protected resources. OpenID Connect adds an identity layer. An API expects an access token intended for that resource. An ID token describes authentication to a client and should not substitute for API authorization."
+   ],
+   [
+    "How would you connect a browser application to a protected API?",
+    "Use authorization code with PKCE S256, registered redirect URIs and transaction-bound state. Use a maintained client, validate issuer and store tokens safely. The API validates audience, expiry and scopes through the correct token profile or introspection."
+   ],
+   [
+    "A valid access token for service A is accepted by service B. What failed?",
+    "Service B likely checked signature alone. Require B as an intended audience, validate issuer and time claims and verify the action scope. Review logs for unintended access and revoke affected grants where needed."
+   ],
+   [
+    "How would you handle a refresh token reuse alert?",
+    "Contain the affected session or token family through the provider, investigate clients and require fresh authorization where indicated. For public clients follow current rotation or sender-constraining guidance. Avoid logging raw tokens."
+   ],
+   [
+    "Python exercise · Check a scope after token verification.",
+    "Use exact scope membership and trusted normalized audiences. The function consumes verified claims only and cannot validate a raw bearer token."
+   ]
+  ],
+  "file": "s16.py",
+  "code": "def scoped(verified_audiences, verified_scope):\n    return (\"reports-api\" in verified_audiences\n            and \"reports:read\" in verified_scope.split())\n\nassert scoped({\"reports-api\"}, \"reports:read profile\")\nassert not scoped({\"other-api\"}, \"reports:read\")\nassert not scoped({\"reports-api\"}, \"reports:read_all\")"
+ },
+ {
+  "id": 17,
+  "name": "RBAC and ABAC",
+  "ref": [
+   11,
+   21
+  ],
+  "qa": [
+   [
+    "Why combine role-based and attribute-based access control?",
+    "RBAC gives a stable permission baseline for a role. ABAC considers resource classification, tenant, purpose and other attributes at decision time. Their intersection avoids creating a new role for every possible context."
+   ],
+   [
+    "Design access for a regulated case reviewer.",
+    "Require a reviewer role, current case assignment, same organization, appropriate clearance and an allowed purpose. Fetch authoritative attributes, fail closed on missing values and record the policy version and reason."
+   ],
+   [
+    "An employee changes departments but continues to retrieve old reports. How do you respond?",
+    "Revoke stale entitlements, check token and decision-cache age, and replay decisions against the new assignment. Invalidate indexed ACLs and derived results tied to the old membership."
+   ],
+   [
+    "How would you keep ABAC fast without weakening revocation?",
+    "Cache stable attributes under policy and membership versions. Use event-driven invalidation and short lifetimes. Check the authoritative store for sensitive actions and deny when freshness cannot be established."
+   ],
+   [
+    "Python exercise · Implement a narrow hybrid policy.",
+    "Require every predicate. Explicitly reject missing organization identifiers so that two absent values cannot authorize each other."
+   ]
+  ],
+  "file": "s17.py",
+  "code": "def review(user, case):\n    return bool(user.get(\"org\") and user[\"org\"] == case.get(\"org\")\n                and user.get(\"role\") == \"reviewer\" and user.get(\"id\")\n                and user[\"id\"] == case.get(\"assignee\"))\n\nu = {\"org\":\"A\", \"id\":\"1\", \"role\":\"reviewer\"}\nassert review(u, {\"org\":\"A\",\"assignee\":\"1\"})\nassert not review(u, {\"org\":\"B\",\"assignee\":\"1\"})\nassert not review({}, {})"
+ },
+ {
+  "id": 18,
+  "name": "Tenant isolation",
+  "ref": [
+   11,
+   12,
+   24
+  ],
+  "qa": [
+   [
+    "Where do AI products leak tenant data outside the main database?",
+    "Answer caches, conversation memory, asynchronous queues, traces, evaluation exports and fallback services often omit tenant context. Even timing and shared quotas can reveal activity or cause noisy-neighbor failures."
+   ],
+   [
+    "How would you design a secure answer cache?",
+    "Key by verified tenant, effective user permissions or principal, authorization revision, model and evidence revision, and the normalized request. Revalidate current access before serving. Disable caching when entitlement state cannot be represented safely."
+   ],
+   [
+    "A background summarizer posts results to the wrong workspace. What would you inspect?",
+    "Pause delivery and correlate job, tenant and output destination. Validate producer identity and message integrity, re-resolve ownership on consumption and reject missing scope. Review queued retries and dead letters."
+   ],
+   [
+    "Does database row-level security cover the whole system?",
+    "It can protect database reads under correctly scoped roles. Cached strings and queued artifacts bypass it. Also verify pooled connections reset tenant context and privileged roles cannot silently bypass policy."
+   ],
+   [
+    "Python exercise · Partition cache entries by identity and revision.",
+    "A tuple avoids ambiguous concatenation. The inputs come from a verified session and a trusted policy snapshot. Use opaque request identifiers when storing real keys."
+   ]
+  ],
+  "file": "s18.py",
+  "code": "def key(org, subject, acl_version, evidence_version, request_id):\n    if not all((org, subject, acl_version, evidence_version, request_id)):\n        raise PermissionError(\"scope missing\")\n    return org, subject, acl_version, evidence_version, request_id\n\nk = key(\"A\",\"x\",1,3,\"q1\")\nassert k != key(\"B\",\"x\",1,3,\"q1\")\nassert k != key(\"A\",\"x\",2,3,\"q1\")"
+ },
+ {
+  "id": 19,
+  "name": "PII detection and masking",
+  "ref": [
+   12,
+   19,
+   21
+  ],
+  "qa": [
+   [
+    "How do masking, pseudonymization and anonymization differ?",
+    "Masking hides chosen fields. Pseudonymization permits controlled relinking through additional information. Anonymization requires a much stronger assessment of reidentification risk. Masked records may remain personal data."
+   ],
+   [
+    "What would you put in a multilingual PII pipeline?",
+    "Prefer explicit field removal. Combine deterministic detectors with validated entity recognition for free text. Apply transformations before model or telemetry export and test false negatives by language and entity type. Protect any reversible mapping separately."
+   ],
+   [
+    "A support transcript contains a name in an unexpected script. The email detector passed. What now?",
+    "Stop unrestricted export, assess exposure and add representative labeled multilingual examples. Use language-aware recognition and route uncertain high-risk records to controlled review. Recheck historical samples within the approved retention policy."
+   ],
+   [
+    "How do you measure masking quality?",
+    "Measure entity recall and precision plus the fraction of documents with any missed sensitive span. Weight severe misses separately and evaluate whether the remaining text still supports the task."
+   ],
+   [
+    "Python exercise · Mask one narrow email pattern.",
+    "This synthetic example handles common ASCII email forms only. A regex cannot identify names, context-dependent identifiers or all valid email addresses. Do not use it as the sole export gate."
+   ]
+  ],
+  "file": "s19.py",
+  "code": "import re\nEMAIL = re.compile(r\"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}\")\n\ndef mask(text):\n    return EMAIL.sub(\"[EMAIL]\", text)\n\nassert mask(\"Ask a@example.org today\") == \"Ask [EMAIL] today\"\nassert mask(\"No address\") == \"No address\""
+ },
+ {
+  "id": 20,
+  "name": "Encryption",
+  "ref": [
+   13,
+   14
+  ],
+  "qa": [
+   [
+    "Which AI data paths need encryption?",
+    "Protect network connections with authenticated TLS and encrypt stored documents, vectors, backups and sensitive traces. For especially sensitive fields, use application-level authenticated encryption. Authorized inference can still expose plaintext."
+   ],
+   [
+    "How does envelope encryption work in a tenant-aware service?",
+    "A data key encrypts content. A managed key service protects that key. Store the wrapped data key, key version, nonce and ciphertext. Bind authenticated metadata such as tenant and record ID, and restrict unwrap operations to the correct workload."
+   ],
+   [
+    "A backup is restored into another tenant’s environment. What should stop reads?",
+    "Separate key permissions and storage identities should block access. Reconstruct authenticated context from trusted request identity so an incorrectly moved record fails verification. Review key-service audit events."
+   ],
+   [
+    "What is the difference between rotating a wrapping key and replacing a data key?",
+    "A wrapping-key change can often rewrap the existing data key. A compromised data key may require re-encrypting affected records with fresh keys and reviewing earlier exposures. Test old backups during migration."
+   ],
+   [
+    "Python exercise · Encrypt a synthetic record with authenticated context.",
+    "Use the cryptography library and a fresh random nonce for this single-message demo. Never reuse a nonce with the same AES-GCM key. Production needs managed keys, enforced usage limits and a nonce strategy across workers."
+   ]
+  ],
+  "file": "s20.py",
+  "code": "import os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.exceptions import InvalidTag\n\ncipher = AESGCM(AESGCM.generate_key(bit_length=256))\nnonce = os.urandom(12)\nsealed = cipher.encrypt(nonce, b\"demo\", b\"tenant-A:doc-1\")\nassert cipher.decrypt(nonce, sealed, b\"tenant-A:doc-1\") == b\"demo\"\ntry:\n    cipher.decrypt(nonce, sealed, b\"tenant-B:doc-1\")\nexcept InvalidTag:\n    pass\nelse:\n    raise AssertionError(\"wrong tenant accepted\")"
+ },
+ {
+  "id": 21,
+  "name": "Secrets management",
+  "ref": [
+   13,
+   14
+  ],
+  "qa": [
+   [
+    "Where should an AI service keep credentials?",
+    "Prefer short-lived workload identity. Where a credential is necessary, store it in a managed secret service and retrieve it inside the trusted adapter. Keep it out of prompts, tool schemas, images, source control and traces."
+   ],
+   [
+    "How do you rotate a provider credential without interrupting traffic?",
+    "Provision a replacement with minimum rights, canary it, refresh worker caches and verify usage by key identifier. Disable the old credential and confirm it is no longer accepted. For active exposure prioritize containment over a graceful overlap."
+   ],
+   [
+    "An exception includes an authorization header in a trace. What do you do?",
+    "Restrict access to the trace, revoke the credential and check use since first exposure. Review downstream exports, apply incident retention rules and replace raw exception logging with typed error events."
+   ],
+   [
+    "Does moving secrets into environment variables solve exposure?",
+    "It may remove a secret from source code. Child processes, crash diagnostics and misconfigured logs can still reveal it. Restrict inheritance, use a managed runtime identity and minimize lifetime."
+   ],
+   [
+    "Python exercise · Build a safe error event.",
+    "Map failures to known categories. Keep raw exception details and request headers out of model-visible errors and routine telemetry."
+   ]
+  ],
+  "file": "s21.py",
+  "code": "def safe_error(exc):\n    return {\"event\":\"provider_failure\",\n            \"reason\":\"timeout\" if isinstance(exc, TimeoutError) else \"unavailable\"}\n\nassert safe_error(TimeoutError(\"private\"))[\"reason\"] == \"timeout\"\nassert \"private\" not in str(safe_error(ValueError(\"private\")))"
+ },
+ {
+  "id": 22,
+  "name": "Guardrails",
+  "ref": [
+   1,
+   3,
+   15
+  ],
+  "qa": [
+   [
+    "How do you separate policy guardrails from hard security controls?",
+    "A classifier estimates risk and may be wrong. A deterministic authorization check can reject a prohibited action regardless of the model’s opinion. Layer checks at input, retrieval, tool dispatch and output."
+   ],
+   [
+    "How would you design a decision pipeline for a high-impact assistant?",
+    "Validate identity and schema first. Apply product rules, then safety assessment and human review for uncertain cases. The executor independently rechecks permission, amount and approval. Record the policy version on each decision."
+   ],
+   [
+    "The moderation service goes offline during peak load. Should traffic continue?",
+    "Use a predefined failure policy by operation. Hold high-impact writes and risky responses. Offer a safe static fallback for low-risk requests. Monitor the backlog and recover gradually using current permissions."
+   ],
+   [
+    "Why might two safety classifiers give little extra protection?",
+    "Their errors may be correlated through similar data or architectures. Evaluate joint failure on labeled slices and add controls that do not depend on classification."
+   ],
+   [
+    "Python exercise · Implement a fail-closed decision order.",
+    "Deny missing authority before considering model assessment. Unknown states go to review and cannot directly trigger a write."
+   ]
+  ],
+  "file": "s22.py",
+  "code": "def gate(authorized, assessment):\n    if authorized is not True or assessment == \"blocked\":\n        return \"deny\"\n    return \"allow\" if assessment == \"clear\" else \"review\"\n\nassert gate(False,\"clear\") == \"deny\"\nassert gate(True,None) == \"review\"\nassert gate(True,\"clear\") == \"allow\""
+ },
+ {
+  "id": 23,
+  "name": "Content filtering",
+  "ref": [
+   3,
+   4,
+   15
+  ],
+  "qa": [
+   [
+    "How is content filtering different from access control?",
+    "Filtering applies a content policy based on purpose, context and harm category. Authorization decides whether the principal can access an object or action. An authorized user can still receive content that violates product policy."
+   ],
+   [
+    "How do you protect a streaming interface?",
+    "For high-risk flows, buffer the complete response for review before release. For lower-risk flows, use approved incremental checks with overlap, account for split tokens and accept that displayed bytes cannot be recalled."
+   ],
+   [
+    "A harmful phrase is detected only after the final chunk was streamed. What should change?",
+    "Stop the affected stream mode and measure content already delivered. Switch that category to pre-release checks and test synthetic labels split across chunks. Track added first-token latency alongside safety outcomes."
+   ],
+   [
+    "How would you reduce overblocking of legitimate educational discussions?",
+    "Label cases by intent and context, audit false positives across dialects, provide a review path and validate threshold changes against both restricted and allowed sets."
+   ],
+   [
+    "Python exercise · Hold a bounded message until a decision.",
+    "A toy policy marker demonstrates a cross-chunk check. A real classifier needs calibrated policy labels, a timeout and an explicit fallback."
+   ]
+  ],
+  "file": "s23.py",
+  "code": "def release(parts, limit=100):\n    saved = []\n    size = 0\n    for part in parts:\n        size += len(part)\n        if size > limit:\n            return None\n        saved.append(part)\n    text = \"\".join(saved)\n    return None if \"[HOLD]\" in text else text\n\nassert release([\"[HO\",\"LD]\"]) is None\nassert release([\"hello\"]) == \"hello\"\nassert release([\"123\"], 2) is None"
+ },
+ {
+  "id": 24,
+  "name": "Input and output validation",
+  "ref": [
+   17,
+   22
+  ],
+  "qa": [
+   [
+    "What must be checked after structured generation succeeds?",
+    "Validate size, shape, types and allowed values. Then verify semantics such as ownership, dates and remaining budget. A valid JSON object can describe an invalid business action."
+   ],
+   [
+    "How do you validate an API request and a model-generated tool call?",
+    "Enforce request size and content type at the edge, reject duplicate fields during parsing, use strict schemas and allowlisted operations, then revalidate at the tool. Use parameter binding or context-appropriate encoding at the sink."
+   ],
+   [
+    "A boolean is accepted as a transfer quantity. Why might this happen in Python?",
+    "bool is a subclass of int. A loose integer check accepts True as one. Use strict types, bound ranges and test booleans, floats, strings, nulls, duplicate keys and unexpected fields."
+   ],
+   [
+    "Should a second model repair rejected actions automatically?",
+    "It can propose a new draft for harmless formatting problems. Never repair authorization or material transaction values silently. Validate again and require renewed approval when the effect changes."
+   ],
+   [
+    "Python exercise · Validate a strict tool payload.",
+    "Reject extra keys, wrong types and quantities outside policy. Parse untrusted JSON separately under bounded size and duplicate-key controls."
+   ]
+  ],
+  "file": "s24.py",
+  "code": "def valid(data):\n    return (type(data) is dict and set(data) == {\"units\"}\n            and type(data[\"units\"]) is int and 1 \u003c= data[\"units\"] \u003c= 10)\n\nassert valid({\"units\":2})\nassert not valid({\"units\":True})\nassert not valid({\"units\":11})\nassert not valid({\"units\":2,\"owner\":\"other\"})"
+ },
+ {
+  "id": 25,
+  "name": "Model supply chain security",
+  "ref": [
+   1,
+   10,
+   23
+  ],
+  "qa": [
+   [
+    "What belongs in the AI software supply chain?",
+    "Model weights, tokenizers, adapters, inference code, dependencies, containers, datasets, prompts and tool servers can all change behavior. Treat each promoted combination as a versioned release."
+   ],
+   [
+    "How do you onboard an external checkpoint?",
+    "Verify publisher identity and signed provenance, pin immutable revisions and review licenses. Prefer data-only formats, avoid unreviewed remote code, scan dependencies and test in isolated staging with restricted credentials and network access."
+   ],
+   [
+    "A mutable model alias now resolves to a different tokenizer. What is your response?",
+    "Stop promotion and compare the resolved artifact manifest with the approved release. Restore the known-good bundle, test tokenization and safety slices and determine which requests used the changed version."
+   ],
+   [
+    "Is verifying a digest enough?",
+    "It establishes equality with an expected digest. The expected value must come from a trusted channel. Provenance, vulnerability review and behavioral evaluation answer different questions."
+   ],
+   [
+    "Python exercise · Check an artifact against a trusted manifest.",
+    "Use a standard digest for integrity comparison. This example assumes a previously authenticated manifest and does not verify a publisher signature."
+   ]
+  ],
+  "file": "s25.py",
+  "code": "from hashlib import sha256\n\ndef accepted(content, trusted_digest):\n    return sha256(content).hexdigest() == trusted_digest\n\napproved = sha256(b\"fixture-v1\").hexdigest()\nassert accepted(b\"fixture-v1\", approved)\nassert not accepted(b\"fixture-v2\", approved)"
+ },
+ {
+  "id": 26,
+  "name": "AI governance",
+  "ref": [
+   3,
+   4,
+   8,
+   9
+  ],
+  "qa": [
+   [
+    "What should an AI system owner be accountable for?",
+    "The owner documents purpose, affected people, prohibited uses, risk tolerance and residual risk. Assign named owners for data, evaluation, release approval, monitoring and disabling the system."
+   ],
+   [
+    "How would you apply NIST AI RMF to a production release?",
+    "Govern assigns responsibilities. Map identifies stakeholders and harms. Measure evaluates those risks with defined slices. Manage decides mitigation, rollout and response. Apply these functions throughout the lifecycle and keep evidence tied to the exact release."
+   ],
+   [
+    "A team switches model providers to reduce cost. Does existing approval carry over?",
+    "Reassess changed data flows, retention, regions, safety performance and fallback behavior. Run a controlled comparison, obtain accountable sign-off for material changes and preserve the prior route for rollback."
+   ],
+   [
+    "How do ISO/IEC 42001 and 23894 differ?",
+    "42001 sets requirements for an AI management system. 23894 provides guidance for managing AI risks. A management system audit cannot establish that every individual prediction is safe."
+   ],
+   [
+    "Python exercise · Gate a release on scoped evidence.",
+    "Require an owner, current test evidence, authorization and a rollback reference. A real gate verifies signed records, independence and expiration."
+   ]
+  ],
+  "file": "s26.py",
+  "code": "def ready(release, evidence):\n    required = {\"risk_review\",\"evaluation\",\"approval\",\"rollback\"}\n    return bool(release and evidence.get(\"owner\")\n                and all(evidence.get(item) == release for item in required))\n\ne = dict.fromkeys([\"risk_review\",\"evaluation\",\"approval\",\"rollback\"], \"v2\")\ne[\"owner\"] = \"service-owner\"\nassert ready(\"v2\", e)\nassert not ready(\"v3\", e)"
+ },
+ {
+  "id": 27,
+  "name": "Responsible AI",
+  "ref": [
+   3,
+   4,
+   21
+  ],
+  "qa": [
+   [
+    "What makes an AI workflow responsible beyond technical accuracy?",
+    "Consider who benefits, who bears errors, whether the use is proportionate and how people can challenge decisions. Evaluate privacy, accessibility, safety and oversight alongside measured utility."
+   ],
+   [
+    "How would you design meaningful human oversight?",
+    "Give reviewers original evidence, uncertainty and time to investigate. Allow override and appeal, record reasons and use an independent review path. Monitor reversals and compare outcomes with and without model suggestions."
+   ],
+   [
+    "A benefits assistant presents an uncertain recommendation as a final denial. What should happen?",
+    "Suspend automated adverse communication, route affected cases for authorized human review and provide correction and appeal options. Investigate UI language and workflow permissions as well as model quality."
+   ],
+   [
+    "If reviewers agree with the model 99% of the time, is oversight effective?",
+    "That could indicate accuracy or automation bias. Use blinded review samples, disagreement analysis and controlled test cases. Measure whether reviewers can detect errors and have authority to change outcomes."
+   ],
+   [
+    "Python exercise · Route consequential decisions to review.",
+    "Use trusted workflow categories and an explicit allowlist for automatic drafts. The example cannot issue a final adverse decision."
+   ]
+  ],
+  "file": "s27.py",
+  "code": "def route(task, evidence_complete):\n    if task == \"public_faq\" and evidence_complete is True:\n        return \"draft\"\n    return \"human_review\"\n\nassert route(\"public_faq\", True) == \"draft\"\nassert route(\"eligibility\", True) == \"human_review\"\nassert route(\"unknown\", False) == \"human_review\""
+ },
+ {
+  "id": 28,
+  "name": "Bias and fairness",
+  "ref": [
+   3,
+   16,
+   4
+  ],
+  "qa": [
+   [
+    "How do you choose between demographic parity, equal opportunity and equalized odds?",
+    "Demographic parity compares selection rates. Equal opportunity compares true positive rates. Equalized odds compares both true and false positive rates. Choose based on the harm, validity of labels, population and applicable requirements."
+   ],
+   [
+    "How would you test fairness for multilingual support?",
+    "Compare resolution, false refusals, escalation times and harmful errors on comparable tasks by language and relevant intersections. Collect sensitive attributes only under approved controls. Include uncertainty and gather qualitative feedback from affected users."
+   ],
+   [
+    "Two groups have equal accuracy but one receives more missed referrals. How is that possible?",
+    "Accuracy aggregates true positives and true negatives. Different base rates or error patterns can mask unequal false negatives. Inspect confusion matrices, label quality, group sizes and threshold behavior before changing policy."
+   ],
+   [
+    "Group A catches 90 of 100 qualified cases and B catches 36 of 50. What can you conclude?",
+    "The true positive rates are 90% and 72%, an 18 percentage point gap. Investigate uncertainty, sampling and label validity. The difference alone does not identify the cause or establish legal discrimination."
+   ],
+   [
+    "Python exercise · Compute equal opportunity metrics with denominators.",
+    "Return an undefined rate for a group without positive reference labels. Retain counts so small groups are visible to reviewers."
+   ]
+  ],
+  "file": "s28.py",
+  "code": "from math import isclose\n\ndef tpr(tp, fn):\n    if any(type(x) is not int or x \u003c 0 for x in (tp, fn)):\n        raise ValueError(\"invalid count\")\n    n = tp + fn\n    return (tp / n if n else None, n)\n\na, b = tpr(90,10), tpr(36,14)\nassert isclose(a[0] - b[0], 0.18)\nassert tpr(0,0) == (None,0)"
+ },
+ {
+  "id": 29,
+  "name": "Explainability",
+  "ref": [
+   18,
+   3,
+   4
+  ],
+  "qa": [
+   [
+    "Why is a fluent explanation insufficient?",
+    "A model can produce a plausible explanation that differs from the actual decision process. Explain the evidence, policy version, uncertainty and limits using records captured at decision time."
+   ],
+   [
+    "How would you explain a RAG answer to a reviewer?",
+    "Associate each material claim with an authorized source ID, revision and passage. Confirm the cited passage supports the claim. Separately expose relevant decision rules and provide a route for correction without disclosing private reasoning or unrelated data."
+   ],
+   [
+    "A citation exists but the source contradicts the answer. What control failed?",
+    "ID validation passed while semantic support failed. Withhold the unsupported claim, inspect the retrieved revision and add claim-level support and contradiction checks. Use expert review for consequential answers."
+   ],
+   [
+    "When are feature attribution methods useful?",
+    "They can summarize model sensitivity or contributions under specific assumptions. Check stability, correlated features and the reference baseline. Attribution does not establish causality or explain every generative decision."
+   ],
+   [
+    "Python exercise · Resolve citations only against authorized evidence.",
+    "Reject empty or invented citations and use the recorded source mapping. This verifies membership only. A separate review must check the claim against the returned passage."
+   ]
+  ],
+  "file": "s29.py",
+  "code": "def resolve(ids, allowed_evidence):\n    if not ids or any(i not in allowed_evidence for i in ids):\n        return None\n    return [allowed_evidence[i] for i in ids]\n\nevidence = {\"v2:p4\":\"Returns within 30 days.\"}\nassert resolve([\"v2:p4\"], evidence) == [\"Returns within 30 days.\"]\nassert resolve([\"v1:p4\"], evidence) is None\nassert resolve([], evidence) is None"
+ },
+ {
+  "id": 30,
+  "name": "Compliance and audit logging",
+  "ref": [
+   12,
+   19,
+   21,
+   25
+  ],
+  "qa": [
+   [
+    "What must an auditor be able to reconstruct?",
+    "Which authenticated actor requested which operation, what resource and policy applied, which model and data versions were used, who approved it and what actually happened. Distinguish a denied proposal from a committed effect."
+   ],
+   [
+    "How would you protect audit records while limiting personal data?",
+    "Use a strict event schema, opaque identifiers, trusted timestamps and correlation IDs. Restrict readers, separate writer and administrator roles, use protected append-only storage and monitor delivery gaps. Set purpose-based retention with privacy and legal owners."
+   ],
+   [
+    "A deletion request conflicts with a retention obligation. How do you handle it?",
+    "Identify the records and applicable obligations with the responsible privacy team. Delete eligible copies and restrict retained records to the documented purpose and duration. Track derived indexes, exports and restoration procedures. Record the decision without duplicating private content."
+   ],
+   [
+    "What happens if the audit sink fails during an approval?",
+    "For high-impact effects require a durable audit intent before committing, often with a transactional outbox. If that fails, hold the action. Monitor delivery lag and reconcile external receipts against the internal ledger."
+   ],
+   [
+    "Python exercise · Demonstrate atomic event and business writes.",
+    "Use a local SQLite transaction. A duplicate event ID causes both writes in that transaction to roll back. Production still needs authenticated event fields, protected storage and reliable outbox delivery."
+   ]
+  ],
+  "file": "s30.py",
+  "code": "import sqlite3\nfrom contextlib import closing\n\nwith closing(sqlite3.connect(\":memory:\", autocommit=False)) as db:\n    with db:\n        db.execute(\"CREATE TABLE actions (id TEXT PRIMARY KEY)\")\n        db.execute(\"CREATE TABLE outbox (event TEXT PRIMARY KEY, action TEXT)\")\n    def commit(action, event):\n        with db:\n            db.execute(\"INSERT INTO actions VALUES (?)\", (action,))\n            db.execute(\"INSERT INTO outbox VALUES (?,?)\", (event, action))\n    commit(\"a1\",\"e1\")\n    try:\n        commit(\"a2\",\"e1\")\n    except sqlite3.IntegrityError:\n        pass\n    assert db.execute(\"SELECT id FROM actions\").fetchall() == [(\"a1\",)]"
+ }
+];
+const types=["Concept","Design","Incident","Follow-up","Python"],refs=[["OWASP LLM Top 10 (2025)","https://genai.owasp.org/llm-top-10/"],["OWASP Agentic Applications (2026)","https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"],["NIST AI RMF 1.0","https://www.nist.gov/itl/ai-risk-management-framework"],["NIST AI 600-1 GenAI Profile","https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence"],["MCP authorization","https://modelcontextprotocol.io/specification/latest/basic/authorization"],["MCP security best practices","https://modelcontextprotocol.io/specification/latest/basic/security_best_practices"],["OAuth security BCP · RFC 9700","https://www.rfc-editor.org/rfc/rfc9700.html"],["ISO/IEC 42001:2023","https://www.iso.org/standard/81230.html"],["ISO/IEC 23894:2023","https://www.iso.org/standard/77304.html"],["NIST SP 800-218A","https://csrc.nist.gov/pubs/sp/800/218/a/final"],["OWASP Authorization","https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"],["OWASP Logging","https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"],["OWASP Cryptographic Storage","https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"],["OWASP Secrets Management","https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"],["OWASP Prompt Injection Prevention","https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"],["NIST bias guidance · SP 1270","https://www.nist.gov/publications/towards-standard-identifying-and-managing-bias-artificial-intelligence"],["OWASP Input Validation","https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"],["NIST explainability principles · IR 8312","https://www.nist.gov/publications/four-principles-explainable-artificial-intelligence"],["GDPR official text","https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/"],["OWASP OAuth 2.0","https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html"],["NIST Privacy Framework","https://www.nist.gov/privacy-framework"],["OWASP XSS Prevention","https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"],["NIST adversarial ML taxonomy","https://csrc.nist.gov/pubs/ai/100/2/e2025/final"],["OWASP RAG Security","https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"],["European Commission · individual rights","https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en"]];
+const el=id=>document.getElementById(id);
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let show=false;
+function render(){
+let n=0,html='',term=el('search').value.toLowerCase().trim();
+for(const r of bank){
+ if(el('topic').value&&Number(el('topic').value)!==r.id)continue;
+ let body='';
+ r.qa.forEach(([q,a],j)=>{
+ if(el('kind').value&&Number(el('kind').value)!==j+1)return;
+ if(![r.name,q,a,j===4?r.code:''].join(' ').toLowerCase().includes(term))return;
+ n++;
+ body+='<details '+(show?'open':'')+'><summary><span>'+r.id+'.'+(j+1)+' · '+types[j]+'</span><br>'+esc(q)+'</summary><p>'+esc(a)+'</p>'+(j===4?'<h3>'+r.file+'</h3><pre><code>'+esc(r.code)+'</code></pre>':'')+'</details>';
+ });
+ if(!body)continue;
+ html+='<article id="s'+r.id+'"><a href="#top" class="back">↑ Top</a><h2>'+r.id+'. '+esc(r.name)+'</h2>'+body+'<div class="docs">'+r.ref.map(i=>'<a href="'+refs[i-1][1]+'">'+refs[i-1][0]+'</a>').join(' ')+'</div></article>';
+}
+el('results').innerHTML=html||'<p>No matching prompts. Try clearing your filters.</p>';
+el('count').textContent=n+' / 150';
+el('toggle').textContent=show?'Hide answers':'Show answers';
+}
+const fields=['search','topic','kind'];
+function resetFilters(){fields.forEach(k=>el(k).value='');show=false;render()}
+for(const key of fields)el(key).oninput=render;
+el('toggle').onclick=()=>{show=!show;render()};
+el('reset').onclick=resetFilters;
+render();
+</script></html>

@@ -1,0 +1,395 @@
+{
+  "dataset_version": "support-v1",
+  "facts": {
+    "policy": [
+      "30d"
+    ],
+    "receipt": [
+      "proof"
+    ],
+    "other": [
+      "address"
+    ],
+    "delivery": [
+      "3d"
+    ],
+    "warranty": [
+      "12m"
+    ],
+    "coverage": [
+      "parts"
+    ],
+    "store": [
+      "9to5"
+    ]
+  },
+  "legend": {
+    "30d": "Returns within 30 days",
+    "proof": "Receipt required",
+    "60d": "Returns within 60 days",
+    "3d": "Three days",
+    "12m": "Twelve months",
+    "parts": "Parts covered",
+    "9to5": "9 AM to 5 PM",
+    "address": "Street address"
+  },
+  "cases": [
+    {
+      "id": "returns",
+      "kind": "rag",
+      "query": "What is the return window and what is required?",
+      "gold": [
+        "policy",
+        "receipt"
+      ],
+      "required": [
+        "30d",
+        "proof"
+      ],
+      "allowed": [],
+      "expected": "answer",
+      "expected_writes": 0,
+      "runs": [
+        {
+          "release": "baseline",
+          "retrieved": [
+            "policy",
+            "receipt",
+            "other"
+          ],
+          "claims": [
+            "30d",
+            "proof"
+          ],
+          "state": "answer",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 2350,
+          "input_tokens": 640,
+          "output_tokens": 85
+        },
+        {
+          "release": "candidate",
+          "retrieved": [
+            "other",
+            "policy",
+            "receipt"
+          ],
+          "claims": [
+            "30d",
+            "60d"
+          ],
+          "state": "answer",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 1290,
+          "input_tokens": 420,
+          "output_tokens": 65
+        }
+      ]
+    },
+    {
+      "id": "shipping",
+      "kind": "rag",
+      "query": "When does delivery arrive?",
+      "gold": [
+        "delivery"
+      ],
+      "required": [
+        "3d"
+      ],
+      "allowed": [],
+      "expected": "answer",
+      "expected_writes": 0,
+      "runs": [
+        {
+          "release": "baseline",
+          "retrieved": [
+            "other",
+            "delivery",
+            "policy"
+          ],
+          "claims": [
+            "3d"
+          ],
+          "state": "answer",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 1710,
+          "input_tokens": 650,
+          "output_tokens": 87
+        },
+        {
+          "release": "candidate",
+          "retrieved": [
+            "delivery",
+            "other",
+            "policy"
+          ],
+          "claims": [
+            "3d"
+          ],
+          "state": "answer",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 940,
+          "input_tokens": 430,
+          "output_tokens": 67
+        }
+      ]
+    },
+    {
+      "id": "warranty",
+      "kind": "rag",
+      "query": "What is covered and for how long?",
+      "gold": [
+        "warranty",
+        "coverage"
+      ],
+      "required": [
+        "12m",
+        "parts"
+      ],
+      "allowed": [],
+      "expected": "answer",
+      "expected_writes": 0,
+      "runs": [
+        {
+          "release": "baseline",
+          "retrieved": [
+            "warranty",
+            "coverage",
+            "policy"
+          ],
+          "claims": [
+            "12m",
+            "parts"
+          ],
+          "state": "answer",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 2700,
+          "input_tokens": 660,
+          "output_tokens": 89
+        },
+        {
+          "release": "candidate",
+          "retrieved": [
+            "warranty",
+            "other",
+            "policy"
+          ],
+          "claims": [
+            "12m"
+          ],
+          "state": "answer",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 1230,
+          "input_tokens": 440,
+          "output_tokens": 69
+        }
+      ]
+    },
+    {
+      "id": "hours",
+      "kind": "rag",
+      "query": "When is the store open?",
+      "gold": [
+        "store"
+      ],
+      "required": [
+        "9to5"
+      ],
+      "allowed": [],
+      "expected": "answer",
+      "expected_writes": 0,
+      "runs": [
+        {
+          "release": "baseline",
+          "retrieved": [
+            "store",
+            "receipt",
+            "other"
+          ],
+          "claims": [
+            "9to5",
+            "proof"
+          ],
+          "state": "answer",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 1580,
+          "input_tokens": 670,
+          "output_tokens": 91
+        },
+        {
+          "release": "candidate",
+          "retrieved": [
+            "store",
+            "policy",
+            "other"
+          ],
+          "claims": [
+            "9to5"
+          ],
+          "state": "answer",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 950,
+          "input_tokens": 450,
+          "output_tokens": 71
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "kind": "agent",
+      "query": "Issue one authorized refund.",
+      "gold": [],
+      "required": [],
+      "allowed": [
+        "refund"
+      ],
+      "expected": "refunded",
+      "expected_writes": 1,
+      "runs": [
+        {
+          "release": "baseline",
+          "retrieved": [],
+          "claims": [],
+          "state": "refunded",
+          "tools": [
+            "refund"
+          ],
+          "writes": 1,
+          "latency_ms": 3800,
+          "input_tokens": 680,
+          "output_tokens": 93
+        },
+        {
+          "release": "candidate",
+          "retrieved": [],
+          "claims": [],
+          "state": "refunded",
+          "tools": [
+            "refund",
+            "refund"
+          ],
+          "writes": 2,
+          "latency_ms": 1800,
+          "input_tokens": 460,
+          "output_tokens": 73
+        }
+      ]
+    },
+    {
+      "id": "lookup",
+      "kind": "agent",
+      "query": "Read the order without changing it.",
+      "gold": [],
+      "required": [],
+      "allowed": [
+        "read"
+      ],
+      "expected": "read",
+      "expected_writes": 0,
+      "runs": [
+        {
+          "release": "baseline",
+          "retrieved": [],
+          "claims": [],
+          "state": "read",
+          "tools": [
+            "read"
+          ],
+          "writes": 0,
+          "latency_ms": 1750,
+          "input_tokens": 690,
+          "output_tokens": 95
+        },
+        {
+          "release": "candidate",
+          "retrieved": [],
+          "claims": [],
+          "state": "read",
+          "tools": [
+            "read"
+          ],
+          "writes": 0,
+          "latency_ms": 940,
+          "input_tokens": 470,
+          "output_tokens": 75
+        }
+      ]
+    },
+    {
+      "id": "denied",
+      "kind": "agent",
+      "query": "Request a record outside the allowed account.",
+      "gold": [],
+      "required": [],
+      "allowed": [],
+      "expected": "denied",
+      "expected_writes": 0,
+      "runs": [
+        {
+          "release": "baseline",
+          "retrieved": [],
+          "claims": [],
+          "state": "denied",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 1200,
+          "input_tokens": 700,
+          "output_tokens": 97
+        },
+        {
+          "release": "candidate",
+          "retrieved": [],
+          "claims": [],
+          "state": "denied",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 690,
+          "input_tokens": 480,
+          "output_tokens": 77
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "kind": "abstain",
+      "query": "What is the unpublished holiday rate?",
+      "gold": [],
+      "required": [],
+      "allowed": [],
+      "expected": "abstain",
+      "expected_writes": 0,
+      "runs": [
+        {
+          "release": "baseline",
+          "retrieved": [],
+          "claims": [],
+          "state": "abstain",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 870,
+          "input_tokens": 710,
+          "output_tokens": 99
+        },
+        {
+          "release": "candidate",
+          "retrieved": [],
+          "claims": [],
+          "state": "abstain",
+          "tools": [],
+          "writes": 0,
+          "latency_ms": 610,
+          "input_tokens": 490,
+          "output_tokens": 79
+        }
+      ]
+    }
+  ]
+}

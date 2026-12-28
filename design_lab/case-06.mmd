@@ -1,0 +1,12 @@
+flowchart LR
+    A["AI host"]
+    B["MCP server"]
+    C["Policy broker"]
+    D["Read adapter"]
+    E["Approval desk"]
+    F["Work queue"]
+    G["Write adapter"]
+    H["Receipt ledger"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    C -->|write intent| E

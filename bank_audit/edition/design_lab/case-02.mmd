@@ -1,0 +1,12 @@
+flowchart LR
+    A["Employee portal"]
+    B["Access gateway"]
+    C["Hybrid retriever"]
+    D["Answer service"]
+    E["Source connector"]
+    F["Parser queue"]
+    G["Search index"]
+    H["Quality checks"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    G -->|evidence| C

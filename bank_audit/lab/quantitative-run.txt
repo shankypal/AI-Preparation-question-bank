@@ -1,0 +1,11 @@
+LogisticRegression frozen threshold 0.05 AP 0.701 Brier 0.056
+predicted vs observed [(0.002, 0.0), (0.013, 0.005), (0.051, 0.045), (0.343, 0.38)]
+cohort n 391 cost vs default 194 2012
+cohort n 409 cost vs default 422 3110
+HistGradientBoostingClassifier frozen threshold 0.02 AP 0.646 Brier 0.06
+predicted vs observed [(0.006, 0.0), (0.009, 0.0), (0.045, 0.055), (0.342, 0.375)]
+cohort n 391 cost vs default 270 2110
+cohort n 409 cost vs default 280 3318
+causal and padding invariance passed, unmasked control changed
+illustrative group advantages [[1.0, 1.0, -1.0, -1.0], [0.0, 0.0, 0.0, 0.0]]
+MaxSim [2.0, 1.0]

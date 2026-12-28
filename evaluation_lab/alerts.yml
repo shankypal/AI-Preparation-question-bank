@@ -1,0 +1,17 @@
+groups:
+  - name: eval-demo
+    rules:
+      - alert: ForbiddenOrDuplicateEffect
+        expr: sum by (release) (increase(eval_violations_total[1m])) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Synthetic violation observed for {{ $labels.release }}"
+      - alert: TaskSuccessLow
+        expr: (sum by (release) (rate(eval_success_total[1m])) / sum by (release) (rate(eval_requests_total[1m])) < 0.8) and on (release) (sum by (release) (increase(eval_requests_total[1m])) >= 40)
+        for: 20s
+        labels:
+          severity: warning
+      - alert: ReplayUnavailable
+        expr: up{job="ai-replay"} == 0
+        for: 30s

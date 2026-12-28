@@ -1,0 +1,12 @@
+flowchart LR
+    A["IDE extension"]
+    B["Request gateway"]
+    C["Context packer"]
+    D["Code model"]
+    E["Git events"]
+    F["Index queue"]
+    G["Symbol index"]
+    H["Freshness check"]
+    A --> B --> C --> D
+    E --> F --> G --> H
+    G -->|symbols| C

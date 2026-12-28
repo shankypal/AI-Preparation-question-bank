@@ -1,0 +1,128 @@
+[
+  {
+    "id": 1,
+    "name": "ChatGPT-like application",
+    "unit": "turns",
+    "daily": 2500000,
+    "peak": 120,
+    "mean": 12,
+    "sla": 99.95
+  },
+  {
+    "id": 2,
+    "name": "Enterprise RAG chatbot",
+    "unit": "queries",
+    "daily": 350000,
+    "peak": 25,
+    "mean": 5,
+    "sla": 99.9
+  },
+  {
+    "id": 3,
+    "name": "Multi-tenant RAG platform",
+    "unit": "searches",
+    "daily": 4000000,
+    "peak": 180,
+    "mean": 3,
+    "sla": 99.95
+  },
+  {
+    "id": 4,
+    "name": "AI customer support system",
+    "unit": "messages",
+    "daily": 900000,
+    "peak": 60,
+    "mean": 6,
+    "sla": 99.95
+  },
+  {
+    "id": 5,
+    "name": "Multi-agent research assistant",
+    "unit": "reports",
+    "daily": 6000,
+    "peak": 0.5,
+    "mean": 180,
+    "sla": 99.5
+  },
+  {
+    "id": 6,
+    "name": "MCP enterprise integration platform",
+    "unit": "tool calls",
+    "daily": 1500000,
+    "peak": 95,
+    "mean": 1.2,
+    "sla": 99.95
+  },
+  {
+    "id": 7,
+    "name": "AI document processing system",
+    "unit": "documents",
+    "daily": 90000,
+    "peak": 6,
+    "mean": 45,
+    "sla": 99.9
+  },
+  {
+    "id": 8,
+    "name": "Voice AI assistant",
+    "unit": "calls",
+    "daily": 180000,
+    "peak": 8,
+    "mean": 240,
+    "sla": 99.95
+  },
+  {
+    "id": 9,
+    "name": "AI coding assistant",
+    "unit": "completion requests",
+    "daily": 12000000,
+    "peak": 500,
+    "mean": 0.8,
+    "sla": 99.9
+  },
+  {
+    "id": 10,
+    "name": "AI recommendation engine",
+    "unit": "feed requests",
+    "daily": 30000000,
+    "peak": 1100,
+    "mean": 0.12,
+    "sla": 99.95
+  },
+  {
+    "id": 11,
+    "name": "AI workflow automation platform",
+    "unit": "workflow starts",
+    "daily": 500000,
+    "peak": 35,
+    "mean": 600,
+    "sla": 99.95
+  },
+  {
+    "id": 12,
+    "name": "LLM inference platform",
+    "unit": "generations",
+    "daily": 3600000,
+    "peak": 150,
+    "mean": 8,
+    "sla": 99.95
+  },
+  {
+    "id": 13,
+    "name": "Enterprise AI knowledge assistant",
+    "unit": "questions",
+    "daily": 700000,
+    "peak": 45,
+    "mean": 7,
+    "sla": 99.9
+  },
+  {
+    "id": 14,
+    "name": "AI-powered ticket management system",
+    "unit": "tickets",
+    "daily": 240000,
+    "peak": 30,
+    "mean": 4,
+    "sla": 99.95
+  }
+]

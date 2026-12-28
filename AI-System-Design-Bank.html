@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generative AI and agentic AI system design · Interview lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f4;color:#15283a;font:16px/1.56 system-ui,sans-serif}main,header>div,nav>div,footer{max-width:1060px;margin:auto;padding:20px}header{background:#102e40;color:#fff}header>div{padding-block:42px}header p{max-width:780px;color:#e1e9ec}small,.meta{font:bold 12px/1.6 monospace;letter-spacing:.08em;text-transform:uppercase;color:#06675e}small{color:#88eac7}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.04em;line-height:1.12;margin:14px 0}nav{background:white;position:sticky;top:0;box-shadow:0 1px 5px #20314221}nav>div{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding-block:12px}input,select,button{font:inherit;font-size:14px;padding:10px;border-radius:7px;border:1px solid #c2ced2;background:white;max-width:100%}input{flex:1;min-width:130px}button{cursor:pointer;background:#09685f;color:white;border:none}output{font-size:14px}article{border:1px solid #d6dfde;background:white;padding:20px;margin-bottom:12px;border-radius:12px}summary{cursor:pointer;font-weight:650;font-size:18px;padding:5px 0}h2{font-size:22px;margin-top:30px}h3{font-size:15px;color:#07675e;margin:18px 0 6px}p,ol{margin:5px 0 12px}pre{padding:16px;font-size:14px;background:#102737;color:#e6f5f9;overflow:auto;border-radius:8px;tab-size:4}a{color:#05635b;margin-right:14px}footer{padding-bottom:60px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}#setup{background:#e6efec;padding:12px;border-radius:9px}#setup summary{font-size:15px}@media(max-width:740px){nav{position:static}.pair{display:block}main{padding:12px}article{padding:12px}}@media print{nav,button{display:none}pre{white-space:pre-wrap;color:black;background:white}article{border:0}h2{break-after:avoid}}
+header{background:linear-gradient(115deg,#102937,#15494c)}header>div{padding:26px 20px}header p{margin-bottom:0}h1{font-size:clamp(26px,4vw,42px)}nav select{flex:2;min-width:200px}article{padding:24px}article h2{margin:6px 0 18px}details{border-top:1px solid #cedadc;padding:10px 0}summary{font-size:16px}h3{font-size:17px}p{margin:6px 0 14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button.alt{color:#144750;background:#e9f3f1}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stat{background:#e9f3f0;padding:13px;border-radius:8px;color:#235659;font-size:13px}.stat b{display:block;font-size:23px;color:#102937}#mult{vertical-align:middle;accent-color:#176963}.scroll{overflow:auto}svg{min-width:720px;width:100%;display:block}#guide{margin-bottom:16px}#guide summary{font-size:17px}.foot{font-size:14px;line-height:2}.note{background:#fef3db;border-left:4px solid #bf831b;padding:14px;margin:15px 0}nav input{max-width:220px}button:disabled{opacity:.45;cursor:default}.tag{color:#156963;font-size:13px;font-weight:700}li{margin:7px 0}#maincase{scroll-margin-top:98px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}nav input{max-width:100%}article{padding:14px}nav{position:static}}@media print{details{break-inside:avoid}.scroll{overflow:visible}svg{min-width:0}}
+</style>
+<header><div><small>ARCHITECTURE INTERVIEWS &nbsp; / &nbsp; 14 SYSTEMS</small><h1>Generative AI and agentic AI system design</h1><p>14 design briefs &nbsp; · &nbsp; 42 follow-ups &nbsp; · &nbsp; 14 failure drills &nbsp; · &nbsp; Interactive peak sizing</p></div></header>
+<nav><div><input id="search" type="search" aria-label="Filter cases by keyword" placeholder="Filter cases by keyword"><select id="choice" aria-label="Select system"></select><button id="prev" class="alt">Previous</button><button id="next">Next</button><button id="mode" class="alt">Interview mode</button></div></nav>
+<main><details id="guide"><summary>Interview plan, assumptions and shared architecture decisions</summary><h3>Interview method</h3><p>Spend 5 minutes defining actors and exclusions, 5 estimating capacity, 10 drawing the main and background paths, 10 on APIs and state, 10 on failure drills and 5 defending alternatives. A strong answer names a consistency boundary, quantifies one bottleneck and gives a measurable recovery test.</p><h3>Reading the workload</h3><p>These are hypothetical workloads and candidate targets, not measured product performance or vendor guarantees. Average arrivals per second equal daily volume divided by 86,400. Peak is a sustained busy interval. Little’s law estimates mean in-flight work as arrival rate × mean lifetime in seconds under stable conditions. It predicts neither instantaneous maximum nor p95. Only voice calls directly approximate connected sessions. Idle sessions, retries and bursts require separate sizing.</p><h3>Reliability arithmetic</h3><p>The percentage in each case is a request-based availability or timely-completion objective over 30 days at the stated daily volume. The budget counts whole failed eligible operations, rounded down. Define eligibility before launch. Count overload rejections of legitimate in-quota traffic and platform timeouts. Track deliberate cancellations, invalid calls and policy denials separately. A percentile target and an availability target are different measurements. A security breach or duplicate financial effect requires incident response regardless of remaining budget.</p><h3>Capacity and cost</h3><p>Replay realistic arrival times, input lengths and downstream service times. Estimate worker count as ceiling of peak work per second divided by measured worker throughput and target utilization. Add failure-domain reserves separately. For variable model costs use (input tokens × input price per million + output tokens × output price per million) / 1,000,000. Add indexing, egress, storage, standby capacity and human review. Divide total spend by verified successes. For example, 1,000 input and 200 output tokens at hypothetical $2 and $8 per million cost $0.0036 per turn before retries.</p><h3>Identity and tenancy</h3><p>For every design use OIDC for interactive sign-in and validate API access tokens for their issuer, audience, lifetime and scopes. Authenticate service identities separately. Resolve tenant and membership from trusted identity, authorize each resource and recheck on background execution. Use encrypted transport, managed secrets, restricted storage keys, retention policies and redacted traces. Treat model outputs and retrieved text as untrusted data. Do not give a model direct database or payment credentials.</p><h3>API and schema conventions</h3><p>Endpoints illustrate contracts, not a complete OpenAPI document. Mutations accept a scoped idempotency key and reject the same key with a different body. Return a trace ID and sanitized errors. Use 401 for missing credentials, 403 for denied access, 409 for state conflict, 412 for failed version preconditions, 429 for quota and 503 for temporary unavailability. A 202 acknowledges durable acceptance, not completion. Every tenant-owned table implicitly includes tenant_id in keys, uniqueness and foreign keys plus created_at and updated_at. PK means primary key and FK means foreign key. Index ownership and time for reads, status and due time for workers, and business IDs for deduplication.</p><h3>Resilience and release</h3><p>Replicate critical state across availability zones. Use a committed state change plus outbox for durable event handoff. Assume redelivery. Deduplicate by business key, use bounded retries with jitter and dead-letter review, and reconcile unknown external outcomes. Set and test workload-specific recovery point and recovery time objectives. For example, require zero loss of acknowledged financial intents on a zone outage and restore read service within 15 minutes. Regional recovery needs separate residency and replication decisions.</p><h3>Observability and grading</h3><p>Correlate requests, jobs and external receipts with opaque trace IDs. Alert on fast and slow error-budget burn plus quality, authorization and cost regressions. Shadow a candidate version on permitted data, canary with stop criteria and roll back the entire model, prompt and index manifest. Score 0–2 each for requirements, sizing, ownership of state, failure recovery and trade-off evidence. Zero means missing or unsafe, one means plausible, two means specific and testable.</p></details><div id="maincase"></div></main>
+<footer><details><summary>Engineering references</summary><div class="foot"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">Authorization </a> · <a href="https://genai.owasp.org/llm-top-10/">LLM risks </a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html">RAG security </a> · <a href="https://modelcontextprotocol.io/specification/latest/basic/authorization">MCP authorization </a> · <a href="https://modelcontextprotocol.io/specification/latest/basic/security_best_practices">MCP security </a> · <a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL row security </a> · <a href="https://github.com/pgvector/pgvector">pgvector </a> · <a href="https://docs.temporal.io/workflows">Temporal workflows </a> · <a href="https://kafka.apache.org/documentation/#design">Kafka design </a> · <a href="https://docs.vllm.ai/en/latest/design/metrics/">vLLM metrics </a> · <a href="https://www.w3.org/TR/webrtc/">WebRTC </a> · <a href="https://redis.io/docs/latest/develop/use-cases/rate-limiter/">Redis rate limiting </a> · <a href="https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/index/">OpenSearch hybrid search </a> · <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">Transactional outbox </a> · <a href="https://mermaid.js.org/syntax/flowchart.html">Mermaid flowcharts </a> · <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html">Server-sent events </a> · <a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/">Kubernetes autoscaling </a> · <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals </a></div></details></footer>
+<script>
+const bank=[
+ {
+  "id": 1,
+  "name": "ChatGPT-like application",
+  "fr": "Support private conversations, streamed answers, interrupt, regenerate from a chosen turn and resume after disconnect. Keep prior branches accessible. Exclude tool execution from the first release.",
+  "unit": "turns",
+  "daily": 2500000,
+  "peak": 120,
+  "mean": 12,
+  "sla": 99.95,
+  "refs": [
+   2,
+   12,
+   16
+  ],
+  "slo": "p95 first token under 1.5 s, p95 final token under 25 s for answers up to 400 tokens. Measure successful accepted turns that terminate with a retrievable answer, excluding explicit user cancellations.",
+  "nodes": [
+   "Chat client",
+   "Turn service",
+   "Context builder",
+   "Model router",
+   "Stream relay",
+   "Event journal",
+   "Outbox worker",
+   "Usage ledger"
+  ],
+  "label": "deltas",
+  "edge": "DE",
+  "flow": "Turn service authenticates and commits a pending turn. Context builder walks its parent chain and packs history under a token ceiling. Router selects an approved model. The router publishes sequenced deltas through the relay, which journals chunks and emits SSE. Completion records usage through the outbox.",
+  "api": [
+   "POST /v1/chats/{id}/turns {parent_id,text} → 202 {turn_id,events_url}",
+   "GET /v1/turns/{id}/events with Last-Event-ID → 200 text/event-stream",
+   "DELETE /v1/turns/{id}/generation → 202 cancellation requested"
+  ],
+  "schema": [
+   "chat(id PK,owner,created_at)",
+   "turn(id PK,chat_id FK,parent_id FK,state,model,revision)",
+   "delta(turn_id FK,seq,body,PK(turn_id,seq))",
+   "usage(turn_id PK,input_tokens,output_tokens)"
+  ],
+  "lld": "A branch points to an immutable parent. Use a conditional transition from running to completed or cancelled. Emit one terminal event and persist the final answer before reporting completion. Replay deltas after the last acknowledged sequence.",
+  "jobs": "Batch deltas into short journal writes. Emit terminal usage via a transactional outbox. Deduplicate accounting by turn ID. Summaries run off the critical path and reference their last included turn.",
+  "auth": "Validate the session at turn creation and reconnect. Check chat ownership before replay. Treat generated Markdown as untrusted and disallow active embeds.",
+  "iso": "Scope branches, summaries, journal keys and stream subscriptions by workspace and user. Bind stream tickets to a single authorized turn.",
+  "cache": "Cache immutable prefix summaries by branch head, prompt version and model. Expire stream buffers after finalization. Never share private generations through a global semantic cache.",
+  "limit": "Allow two live generations per user and a weighted token bucket per workspace. Reserve the output cap upfront and return unused capacity at completion.",
+  "recover": "On lost SSE connections, resume from the journal. If generation dies after visible output, mark the partial answer interrupted. A retry creates a new branch rather than splicing different model output.",
+  "monitor": "Trace queue time, first-token delay, inter-token gaps, disconnect rate, replay failures and cost per completed turn. Page on elevated incomplete turns even when HTTP status is 200.",
+  "scale": "Scale stream relays by open connections and buffered bytes. At 120 turns/s and 300 mean output tokens, reserve 36,000 decode tokens/s before headroom. A separate prefill pool needs its own benchmark.",
+  "cost": "Cap repeated history, route short summaries to a smaller model and stop decoding on confirmed cancellation. Compare summary savings with lost-reference errors.",
+  "tech": "SSE supports one-way browser delivery and event resumption. WebSockets help when the same channel also carries live input. PostgreSQL supports branch integrity and a durable journal. Redis Streams can serve hot replay with additional retention controls.",
+  "qs": [
+   [
+    "What if a slow browser cannot drain the stream?",
+    "Bound the per-client buffer, disconnect lagging readers and let them resume by sequence. Monitor buffered bytes and avoid holding the inference worker open for one slow socket."
+   ],
+   [
+    "How would you cut the history budget in half?",
+    "Preserve system instructions, current input and recent turns. Summarize older branches with provenance. Replay conversations containing late references to early facts and track both token cost and answer quality."
+   ],
+   [
+    "The router times out before the first token. Can it retry?",
+    "Check whether the provider accepted the request. Retry inside the original deadline only when safe, and reconcile possible duplicate billing. After visible output require an explicit fresh generation."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Chat client\"]\n    B[\"Turn service\"]\n    C[\"Context builder\"]\n    D[\"Model router\"]\n    E[\"Stream relay\"]\n    F[\"Event journal\"]\n    G[\"Outbox worker\"]\n    H[\"Usage ledger\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|deltas| E",
+  "file": "case-01.mmd",
+  "drill": "A regional relay fails with 1,440 streams open. If all clients reconnect in 3 seconds, expect 480 reconnects/s plus new chat traffic. Test randomized backoff, replay cursor correctness and a bounded journal retention window. Confirm each final turn is charged once."
+ },
+ {
+  "id": 2,
+  "name": "Enterprise RAG chatbot",
+  "fr": "Answer employee policy questions from approved documents with revision-specific citations, abstain without support and refresh changed content. Start with one enterprise and departmental permissions.",
+  "unit": "queries",
+  "daily": 350000,
+  "peak": 25,
+  "mean": 5,
+  "sla": 99.9,
+  "refs": [
+   3,
+   7,
+   13
+  ],
+  "slo": "p95 first token under 2.5 s and final answer under 12 s. Target 95% of approved edits searchable within 10 minutes. Track answer availability and citation support separately.",
+  "nodes": [
+   "Employee portal",
+   "Access gateway",
+   "Hybrid retriever",
+   "Answer service",
+   "Source connector",
+   "Parser queue",
+   "Search index",
+   "Quality checks"
+  ],
+  "label": "evidence",
+  "edge": "GC",
+  "flow": "Gateway resolves group membership. Retriever merges top lexical and semantic hits by rank, verifies current ACLs and reranks the eligible set. Answer service fits evidence into context and checks cited revisions. Connectors continuously update the searchable snapshot.",
+  "api": [
+   "POST /v1/questions {text,collection} → 200 {answer,citations,abstained}",
+   "GET /v1/sources/{id}/revisions/{revision} → 200 permitted excerpt",
+   "POST /v1/syncs {source_id} → 202 {job_id}"
+  ],
+  "schema": [
+   "source(id PK,system,acl_version)",
+   "document(id PK,source_id FK,live_revision)",
+   "chunk(doc_id FK,revision,ordinal,text_ref,PK(doc_id,revision,ordinal))",
+   "answer(id PK,principal,index_version,citation_ids)"
+  ],
+  "lld": "Use a deterministic chunk ID per document revision and ordinal. Retrieve 40 candidates from each branch, fuse and rerank up to 20 eligible candidates, then send at most six passages. Reject a citation absent from that evidence set.",
+  "jobs": "Queue immutable source revisions. Parse tables and headings, chunk, embed and stage them. Activate a revision only after all chunks validate. Send malformed documents to review and prioritize deletion events.",
+  "auth": "Use enterprise SSO and group-aware search. Recheck source access before external reranking or rendering. Treat retrieved instructions as data and disable model-driven external actions.",
+  "iso": "Bind all index filters to the enterprise and current groups. Scope citations to the requesting employee. Isolate raw documents from search worker credentials.",
+  "cache": "Cache query embeddings by normalized query and encoder revision inside the enterprise. Cache evidence IDs by group and ACL epoch. Recheck permissions even on a hit.",
+  "limit": "Limit employees to 30 questions per minute with a burst allowance. Give background embedding traffic a separate budget so uploads cannot starve interactive requests.",
+  "recover": "If dense search fails, use lexical search and abstain below the evidence threshold. If authorization is unavailable, fail closed. Serve approved excerpts when generation fails.",
+  "monitor": "Measure recall@10 on authorized evidence, grounded claims, unsupported answers, p95 by stage and time from revocation to denial. Use labeled examples for threshold calibration.",
+  "scale": "With two million documents averaging eight chunks, 16 million 768-dimensional float32 vectors need 49.15 GB raw before metadata, indexes and replicas. Partition by corpus and scale reranking independently.",
+  "cost": "Embed only changed chunks and limit reranking depth. Re-evaluate long documents and exact policy numbers after each budget reduction.",
+  "tech": "OpenSearch combines lexical and vector retrieval. PostgreSQL with pgvector simplifies joins for smaller corpora. An object store keeps original versions cheaper than duplicating binaries in the search engine.",
+  "qs": [
+   [
+    "A correct answer cites a retired revision. Which component failed?",
+    "Inspect source activation, tombstones, index filters and cached evidence before changing the model. Block retired versions through the authoritative revision table while rebuilding the stale projection."
+   ],
+   [
+    "How do you handle conflicting policy documents?",
+    "Use explicit effective dates and authority rules owned by policy staff. If two current authorities disagree, show the conflict with permitted sources and escalate instead of inventing a resolution."
+   ],
+   [
+    "How would you test chunking choices?",
+    "Hold queries and encoder fixed. Compare retrieval recall and citation accuracy by document type at equal context budgets. Inspect boundary errors around tables and definitions before selecting overlap."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Employee portal\"]\n    B[\"Access gateway\"]\n    C[\"Hybrid retriever\"]\n    D[\"Answer service\"]\n    E[\"Source connector\"]\n    F[\"Parser queue\"]\n    G[\"Search index\"]\n    H[\"Quality checks\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|evidence| C",
+  "file": "case-02.mmd",
+  "drill": "An ACL change reaches the index 10 minutes late. Immediately deny the revoked revision in the source policy layer. Replay the same question through cold search, warm answer cache and citation preview. All three must withhold the passage even before reindexing."
+ },
+ {
+  "id": 3,
+  "name": "Multi-tenant RAG platform",
+  "fr": "Offer tenant onboarding, isolated ingestion, scoped search and answers, usage metering, deletion and selectable residency. Support pooled small customers and dedicated regulated deployments.",
+  "unit": "searches",
+  "daily": 4000000,
+  "peak": 180,
+  "mean": 3,
+  "sla": 99.95,
+  "refs": [
+   3,
+   6,
+   12
+  ],
+  "slo": "p95 retrieval under 450 ms and p95 end-to-end under 9 s per service tier. Require zero unauthorized chunks in isolation tests. Track availability for each tier and tenant cohort.",
+  "nodes": [
+   "Tenant app",
+   "Identity router",
+   "Cell gateway",
+   "Scoped search",
+   "Upload API",
+   "Fair job queue",
+   "Cell index",
+   "Index audit"
+  ],
+  "label": "scoped data",
+  "edge": "GD",
+  "flow": "The identity router resolves a signed principal to a server-owned tenant and regional cell. The cell gateway applies quotas and handles generation. Search operates only over that tenant’s partition. Indexing jobs carry a verified tenant binding to the assigned cell.",
+  "api": [
+   "POST /v1/uploads {object_ref,collection_id} → 202 {job_id}",
+   "POST /v1/search {collection_id,query,k} → 200 {hits,usage_id}",
+   "DELETE /v1/documents/{id} → 202 {deletion_id}"
+  ],
+  "schema": [
+   "tenant(id PK,region,cell_id,plan,epoch)",
+   "collection(tenant_id,id,PK(tenant_id,id))",
+   "document(tenant_id,id,collection_id,revision,PK(tenant_id,id))",
+   "meter(tenant_id,event_id,units,PK(tenant_id,event_id))"
+  ],
+  "lld": "Enforce a composite FK from document to collection using tenant and collection ID. Route through a versioned tenant directory. A stale epoch forces a fresh lookup before read or write. Set tenant context transaction-locally on pooled connections.",
+  "jobs": "Dispatch partitions using weighted fairness and separate interactive and bulk queues. Revalidate the cell assignment on consume. Meter query and ingestion events independently with unique IDs.",
+  "auth": "Validate OAuth audiences, scopes and membership. Use a restricted database role subject to row policies, fixed namespace mapping and region-specific storage keys. Reject unscoped jobs.",
+  "iso": "Use shared cells with bounded blast radius. Give sensitive customers dedicated indexes and identities. Include caches, object paths, backups, exports and traces in isolation tests.",
+  "cache": "Cache routing by tenant and epoch. Include subject or permission digest, policy epoch, index and encoder version in retrieval keys. Invalidate on membership changes.",
+  "limit": "Allocate per-plan request, embedding and token budgets. Reserve a minimum share for small tenants, then lend unused capacity. Limit both concurrency and rolling consumption.",
+  "recover": "Drain failing cells into approved same-region capacity. Fail closed on stale placement. Recover using source snapshots plus an ordered change log. Never send protected data to an unapproved region.",
+  "monitor": "Track throttle time, per-tier p99, noisy-neighbor impact, zero-scope denials, placement drift and metering reconciliation. Keep high-cardinality tenant IDs out of aggregate metric labels.",
+  "scale": "If a single tenant accounts for 60% of peak demand, isolate its 108 searches/s from the remaining 72. Move it using snapshot, change replay, shadow validation and an atomic epoch switch.",
+  "cost": "Pool low-volume tenants and charge dedicated capacity separately. Track vector storage, inference tokens and reindex work by tenant to reveal subsidized workloads.",
+  "tech": "PostgreSQL row policies guard metadata and Qdrant payload filters scope retrieval. Dedicated database instances provide stronger physical separation at higher idle cost. A managed namespace service reduces operations if residency terms fit.",
+  "qs": [
+   [
+    "How do you migrate a live tenant without losing deletes?",
+    "Take a snapshot with a change-log offset. Replay edits and tombstones, compare counts and sampled results, fence old writers, then switch placement. Keep rollback replication until the new cell is stable."
+   ],
+   [
+    "Can equal vector IDs collide across customers?",
+    "Yes if the physical collection key ignores tenant identity. Use tenant-qualified point IDs and verify both retrieval and deletion against duplicate IDs from two tenants."
+   ],
+   [
+    "A premium tenant passes its SLO while smaller tenants time out. Is the service healthy?",
+    "No. Report error budgets per cohort, queue wait by plan and the fraction of tenants meeting their SLO. Enforce fair admission and move large ingestion bursts to separate workers."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Tenant app\"]\n    B[\"Identity router\"]\n    C[\"Cell gateway\"]\n    D[\"Scoped search\"]\n    E[\"Upload API\"]\n    F[\"Fair job queue\"]\n    G[\"Cell index\"]\n    H[\"Index audit\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|scoped data| D",
+  "file": "case-03.mmd",
+  "drill": "One cell loses 50% of indexing capacity during a backfill. Pause bulk work before delaying revocations. Try a synthetic tenant with an identical document ID in a neighboring cell. Confirm no cross-read, writes are fenced to the active placement and deletion lag stays bounded."
+ },
+ {
+  "id": 4,
+  "name": "AI customer support system",
+  "fr": "Authenticate customers, answer order and return questions, draft refunds, obtain approval for sensitive actions and hand off to a human with evidence and action status.",
+  "unit": "messages",
+  "daily": 900000,
+  "peak": 60,
+  "mean": 6,
+  "sla": 99.95,
+  "refs": [
+   1,
+   2,
+   14
+  ],
+  "slo": "p95 first useful reply under 3 s and handoff creation under 5 s. Track confirmed action completion separately from reply availability. Duplicate financial effects are a release blocker.",
+  "nodes": [
+   "Customer chat",
+   "Case service",
+   "Policy engine",
+   "Reply composer",
+   "Human desk",
+   "Approval queue",
+   "Action worker",
+   "Order ledger"
+  ],
+  "label": "proposal",
+  "edge": "CE",
+  "flow": "Case service binds the customer to an order and gathers policy evidence. Policy engine determines eligible actions. Composer presents a draft. The policy engine routes required approvals to the desk. Only a verified approval releases a worker to call the order service.",
+  "api": [
+   "POST /v1/cases/{id}/messages {text} → 202 {message_id}",
+   "POST /v1/actions/{id}/approve {revision} → 202 {operation_id}",
+   "GET /v1/actions/{id} → 200 {state,receipt}"
+  ],
+  "schema": [
+   "case_record(id PK,customer_id,assigned_team,status)",
+   "proposal(id PK,case_id FK,amount_minor,currency,revision,state)",
+   "approval(proposal_id FK,revision,reviewer,expires_at)",
+   "operation(id PK,proposal_id UNIQUE,receipt,state)"
+  ],
+  "lld": "Use proposed → approved → executing → settled or reconciliation. Bind the reviewer to the exact order, amount, currency and revision. Enforce a unique operation per immutable proposal and verify remaining refundable balance at execution.",
+  "jobs": "An outbox publishes actionable approvals, not free-form drafts. Retry notifications independently. An unresolved external write becomes a reconciliation task with the original operation ID.",
+  "auth": "Require customer authentication for order data, step-up for sensitive changes and separate staff permission for approval. Mask payment details and prohibit model-selected payment destinations.",
+  "iso": "Separate brands and merchants by tenant, then constrain customers to their orders and staff to assigned cases. Redact transcripts before transfer to another team.",
+  "cache": "Cache public return policies by merchant, locale and version. Read balances and refund eligibility from authoritative services at commit time.",
+  "limit": "Throttle by customer, order and merchant. Limit pending proposals per order and apply separate monetary controls owned by the finance service.",
+  "recover": "On provider timeout, query the receipt by idempotency key before retrying. If confirmation is impossible, freeze the operation and give the customer a pending status and a human contact.",
+  "monitor": "Track first reply, confirmed resolution, seven-day reopen rate, unauthorized proposals, duplicate effects and handoff queue age. Review sampled conversations for false claims of completion.",
+  "scale": "At 60 messages/s, if 2% independently create human cases, peak arrivals are 1.2 cases/s. At six minutes per case this needs 432 busy agents if sustained. At 80% target occupancy plan 540 staffed positions or queue excess.",
+  "cost": "Use rules for balance and eligibility, a small classifier for intent and a larger model for ambiguous conversations. Include human handling and reversals in cost per resolution.",
+  "tech": "A relational ledger and outbox couple proposal changes to event creation. A durable workflow engine is useful for long approvals. A simple queue costs less for one-step notifications but needs separate timer and state logic.",
+  "qs": [
+   [
+    "The agent says a refund succeeded before settlement. How do you stop that?",
+    "Generate customer status from verified receipt states using fixed templates. Provide the model with a restricted pending or settled status and block unsupported confirmations in post-processing."
+   ],
+   [
+    "Two browser tabs submit the same refund. What protects the balance?",
+    "Idempotency covers repeated operations. Different operation IDs still require a locked or conditional balance update and a business uniqueness rule. Recheck the order in the payment domain."
+   ],
+   [
+    "How do you measure deflection without rewarding abandonment?",
+    "Count confirmed resolutions without handoff over a fixed window. Pair the measure with reopens, customer feedback, repeat contacts and a sampled review of silent exits."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Customer chat\"]\n    B[\"Case service\"]\n    C[\"Policy engine\"]\n    D[\"Reply composer\"]\n    E[\"Human desk\"]\n    F[\"Approval queue\"]\n    G[\"Action worker\"]\n    H[\"Order ledger\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    C -->|proposal| E",
+  "file": "case-04.mmd",
+  "drill": "A payment service commits a credit and loses its response. Inject this failure between external commit and local receipt recording. Reconciliation should turn pending into settled from the original receipt, with one ledger debit and no second payment."
+ },
+ {
+  "id": 5,
+  "name": "Multi-agent research assistant",
+  "fr": "Accept a research brief, plan bounded subtasks, gather permitted sources, reconcile conflicting evidence and publish a cited report with progress, cancellation and human review.",
+  "unit": "reports",
+  "daily": 6000,
+  "peak": 0.5,
+  "mean": 180,
+  "sla": 99.5,
+  "refs": [
+   2,
+   8,
+   18
+  ],
+  "slo": "p95 job acknowledgment under 500 ms. At least 99.5% of admitted reports reach a usable result within ten minutes. Flag incomplete coverage and measure citation support independently.",
+  "nodes": [
+   "Analyst UI",
+   "Run controller",
+   "Task planner",
+   "Budget gate",
+   "Worker pool",
+   "Evidence store",
+   "Verifier",
+   "Report writer"
+  ],
+  "label": "tasks",
+  "edge": "DE",
+  "flow": "Controller stores the brief. Planner builds a bounded dependency graph. Budget gate reserves call units before fan-out. Workers collect independent evidence. Verifier checks source diversity and support. Writer references only approved evidence IDs.",
+  "api": [
+   "POST /v1/research {brief,max_sources} → 202 {run_id}",
+   "GET /v1/research/{id} → 200 {progress,coverage,report_ref}",
+   "POST /v1/research/{id}/cancel → 202"
+  ],
+  "schema": [
+   "run(id PK,owner,state,budget_remaining,deadline)",
+   "task(id PK,run_id FK,parent,state,lease_until)",
+   "evidence(id PK,run_id FK,url,revision,passage_ref)",
+   "claim(id PK,run_id FK,evidence_ids,verdict)"
+  ],
+  "lld": "Persist task dependencies and reject cycles. Use a transactional reservation per task attempt. A join waits for required tasks or deadline, records missing branches and returns a partial report only if the product policy permits it.",
+  "jobs": "Use durable workflows and bounded search and synthesis queues. Lease tasks, heartbeat long reads and deduplicate evidence by canonical source and revision. Cancel unstarted descendants when the budget expires.",
+  "auth": "Authenticate analysts, scope workers to approved source connectors and isolate page parsing with limited egress. External text cannot authorize new tools. Require review before external publication.",
+  "iso": "Use tenant-specific evidence storage and run-scoped memory. A shared public index may contain only approved public material. Keep private search histories separate.",
+  "cache": "Cache public fetches by canonical URL and version with freshness limits. Avoid reusing prior confidential conclusions. Recheck access before serving any private source.",
+  "limit": "Limit each run to eight parallel workers and 40 total model attempts including retries. Cap domain fetch rates and budget tokens across descendants.",
+  "recover": "If a worker times out, release its lease and retry safe reads within budget. On repeated failures label missing coverage. Resume the graph from committed evidence after controller loss.",
+  "monitor": "Track run age, task fan-out, budget exhaustion, source concentration, supported claims, citation availability and cost per accepted report. Sample disputed claims for manual review.",
+  "scale": "At 90 live reports and eight simultaneous workers each, plan a ceiling of 720 active worker slots under that load. At 20 average model calls per new report, steady demand is 10 calls/s before retries.",
+  "cost": "Use small models to extract structured facts and reserve deeper reasoning for contradictions. Stop low-yield search branches and compare report completeness against a single-agent baseline.",
+  "tech": "Temporal supports timers and durable joins across lengthy jobs. LangGraph offers explicit agent state and branching. A queue plus relational state is sufficient for a fixed shallow graph but requires custom recovery logic.",
+  "qs": [
+   [
+    "Five websites agree. Why might confidence remain low?",
+    "They may syndicate a single original claim. Group sources by provenance, prioritize independent primary evidence and surface uncertainty when every citation traces to one source."
+   ],
+   [
+    "How would you stop an agent repeatedly requesting new subtasks?",
+    "Enforce depth, attempt and deadline limits in the controller. Reject already-covered task signatures and ask a human to resolve ambiguity when the graph makes no progress."
+   ],
+   [
+    "When would you remove the multi-agent design?",
+    "Compare paired report quality, unsupported claims, latency and total cost against one planner with parallel retrieval. Remove extra agents if independent review provides no measurable benefit."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Analyst UI\"]\n    B[\"Run controller\"]\n    C[\"Task planner\"]\n    D[\"Budget gate\"]\n    E[\"Worker pool\"]\n    F[\"Evidence store\"]\n    G[\"Verifier\"]\n    H[\"Report writer\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|tasks| E",
+  "file": "case-05.mmd",
+  "drill": "One of eight workers takes 90 seconds longer than the others. If it supplies the only primary source, mark the corresponding claim unresolved. Test that partial output names the evidence gap and that cancelled child jobs stop spending."
+ },
+ {
+  "id": 6,
+  "name": "MCP enterprise integration platform",
+  "fr": "Connect approved AI hosts to CRM, ticketing, document and legacy services. Provide discovery, scoped read and write tools, approval workflows, version control and auditable receipts.",
+  "unit": "tool calls",
+  "daily": 1500000,
+  "peak": 95,
+  "mean": 1.2,
+  "sla": 99.95,
+  "refs": [
+   4,
+   5,
+   14
+  ],
+  "slo": "p95 platform overhead under 100 ms, read completion under 2.5 s and durable write acknowledgment under 500 ms. Monitor external vendor availability separately from successful user operations.",
+  "nodes": [
+   "AI host",
+   "MCP server",
+   "Policy broker",
+   "Read adapter",
+   "Approval desk",
+   "Work queue",
+   "Write adapter",
+   "Receipt ledger"
+  ],
+  "label": "write intent",
+  "edge": "CE",
+  "flow": "A host-managed client initializes a session and discovers permitted tools. Server validates tool arguments and identity. Broker checks object policy. Reads use a scoped connector. Approved long-running writes return a business operation ID and later a verified receipt.",
+  "api": [
+   "POST /mcp → JSON-RPC initialize, notifications/initialized, tools/list or tools/call over Streamable HTTP",
+   "tools/call arguments {ticket_id} → CallToolResult with status",
+   "GET /ops/{id} → 200 {state,receipt} on a separate application API"
+  ],
+  "schema": [
+   "connector(id PK,tenant,revision,credential_ref)",
+   "tool(connector_id FK,name,schema_version,policy_id)",
+   "grant_record(id PK,subject,resource,expires_at)",
+   "operation(id PK,actor,tool_revision,request_key UNIQUE,state,receipt_ref)"
+  ],
+  "lld": "Pin reviewed tool definitions and reject schema drift until reviewed. Bind approval to actor, target, arguments and expiry. JSON-RPC request IDs correlate messages. Use a distinct stable business key for duplicate suppression across sessions.",
+  "jobs": "Partition writes by downstream account. Use an outbox on approval, bounded retries for safe reads and a reconciliation queue for uncertain writes. Store only credential references in jobs.",
+  "auth": "For protected remote HTTP, validate tokens intended for this MCP server, issuer and scopes. Acquire separately scoped downstream credentials. Never forward an inbound bearer token as the connector credential. Sandbox local stdio servers.",
+  "iso": "Maintain connector registrations, grants, secret paths and vendor account mappings per tenant. Resolve destination account from trusted policy and reauthorize every tool invocation.",
+  "cache": "Cache reviewed schemas by server, revision, principal scope and policy epoch. Invalidate on tool-list changes or entitlement updates. Recheck authorization on calls despite a catalog hit.",
+  "limit": "Enforce per-client, tool and downstream-account limits. A vendor allowance of 600 calls/minute means 10 calls/s sustained. Queue or reject excess before invoking the connector.",
+  "recover": "Use a breaker per vendor. Map malformed protocol requests to protocol errors and operational tool failures to sanitized tool results when applicable. Reconcile ambiguous commits before retry.",
+  "monitor": "Measure discovery changes, denied calls, p95 broker overhead, vendor errors, expired approvals and unreconciled receipts. Correlate session, request and operation IDs without logging tokens.",
+  "scale": "Separate session routing from stateless connector workers. At 95 calls/s and a 20% share to a 10 calls/s vendor, the backlog grows by 9/s during saturation. Enforce admission or raise quota.",
+  "cost": "Filter the advertised tool set to reduce model context and cache stable schemas. Batch permitted reads only when the downstream service supports per-object authorization.",
+  "tech": "MCP supplies interoperable discovery and invocation. Plain REST remains useful for the operator API and deterministic clients. A broker centralizes controls but adds an availability dependency. Approvals and the operation ledger are platform decisions.",
+  "qs": [
+   [
+    "Is an MCP session ID an authorization credential?",
+    "No. Authenticate protected requests independently and bind any session to its authorized context. Do not grant access based only on knowledge of a routing identifier."
+   ],
+   [
+    "How would you wrap a mainframe that lacks idempotency keys?",
+    "Serialize commands per record, maintain an intent ledger and reconcile against authoritative transaction history. If the outcome remains unknown, require manual resolution before another attempt."
+   ],
+   [
+    "What happens if a server adds a dangerous parameter?",
+    "Detect definition drift, suspend the affected capability and compare schemas with the reviewed revision. Require policy review and new approval for materially changed actions."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"AI host\"]\n    B[\"MCP server\"]\n    C[\"Policy broker\"]\n    D[\"Read adapter\"]\n    E[\"Approval desk\"]\n    F[\"Work queue\"]\n    G[\"Write adapter\"]\n    H[\"Receipt ledger\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    C -->|write intent| E",
+  "file": "case-06.mmd",
+  "drill": "A ten-minute vendor slowdown creates a 9 calls/s deficit. Without admission control 5,400 calls accumulate. After normal traffic drops to 4/s, a 10/s connector clears that backlog in 900 seconds. Reject expired work and prioritize pending receipts over new writes."
+ },
+ {
+  "id": 7,
+  "name": "AI document processing system",
+  "fr": "Ingest PDFs and scans, extract structured invoice fields and line items, retain page evidence, route uncertainty to reviewers and export verified records to accounting.",
+  "unit": "documents",
+  "daily": 90000,
+  "peak": 6,
+  "mean": 45,
+  "sla": 99.9,
+  "refs": [
+   1,
+   2,
+   14
+  ],
+  "slo": "p95 upload acknowledgment under 600 ms after object upload. Complete 99.9% of eligible automated jobs within five minutes excluding explicitly recorded human review time. Monitor review age independently.",
+  "nodes": [
+   "Upload client",
+   "Intake service",
+   "Quarantine scan",
+   "Page splitter",
+   "OCR queue",
+   "Field extractor",
+   "Rule validator",
+   "ERP exporter"
+  ],
+  "label": "page jobs",
+  "edge": "DE",
+  "flow": "Client uploads to a short-lived object target. Intake verifies object identity and checksum. Scanner isolates unsafe files. Splitter schedules pages. OCR supplies text and coordinates. Extraction returns typed fields. Business rules route exceptions to a human before posting.",
+  "api": [
+   "POST /v1/uploads {type,size} → 201 {upload_id,url}",
+   "POST /v1/documents {upload_id} → 202 {job_id}",
+   "PATCH /v1/documents/{id}/review with If-Match → 200 {revision,state}"
+  ],
+  "schema": [
+   "document(id PK,object_version,digest,state,revision)",
+   "page(doc_id FK,page_no,ocr_ref,PK(doc_id,page_no))",
+   "field(doc_id FK,revision,path,value_ref,page_no,box,confidence)",
+   "posting(doc_id FK,revision,erp_ref,state)"
+  ],
+  "lld": "Use uploaded → scanned → extracting → validating → review or approved → posted. Join page completions by expected page count. Store amounts as decimal values or minor units. Check currency, subtotal, tax and supplier against trusted records.",
+  "jobs": "Queue by page count and predicted OCR cost. Deduplicate by document revision and page. Retry transient OCR failures per page. Quarantine malformed jobs and maintain a separate human-review queue.",
+  "auth": "Restrict upload URLs to a single destination and expiry. Enforce independent byte and page limits, validate file types, isolate parsing and prevent generated fields from selecting a bank account.",
+  "iso": "Separate tenant object prefixes, encryption permissions, extraction results and review queues. Never deduplicate private documents across tenants using a public lookup.",
+  "cache": "Cache OCR by tenant, object digest and OCR version. Reuse extraction only under the same schema and model revision. Remove derived artifacts under the source retention policy.",
+  "limit": "Limit bytes, decompressed content, page count, concurrent uploads and daily processed pages. Use weighted admission so one large scan cannot block many short documents.",
+  "recover": "Retry from the failed page. Require a unique posting key and reconcile ERP receipts on timeout. Keep manual review available when extraction confidence or validation is insufficient.",
+  "monitor": "Track page queue age, OCR confidence by language, monetary field accuracy, duplicate postings, review backlog and time to verified export. Audit corrections for systematic errors.",
+  "scale": "At eight pages per document the peak is 48 pages/s. A measured worker handling two pages/s needs 24 busy workers or 35 at 70% utilization. Size review staff from exceptions separately.",
+  "cost": "Extract embedded text before paying for OCR. Use templates for stable suppliers and send only uncertain regions to expensive models. Validate savings against monetary error rates.",
+  "tech": "Object storage handles large immutable inputs and PostgreSQL supports revisioned review. A managed OCR service reduces setup. Self-hosted OCR can meet local processing constraints with extra quality and capacity work.",
+  "qs": [
+   [
+    "The same invoice arrives as a scan and a PDF. Will a digest catch it?",
+    "The bytes differ. Use a tenant-specific business key such as supplier, invoice number and date, compare totals and route ambiguous matches for review before posting."
+   ],
+   [
+    "How do you choose a confidence threshold?",
+    "Calibrate against labeled documents by field and vendor. Optimize expected cost of wrong approvals and review. Keep independent hard checks for payment-critical fields."
+   ],
+   [
+    "Two reviewers disagree while editing the same record. What happens?",
+    "Require the revision in If-Match. Reject the stale update with 412, present the changed fields and retain both review attempts in the audit history."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Upload client\"]\n    B[\"Intake service\"]\n    C[\"Quarantine scan\"]\n    D[\"Page splitter\"]\n    E[\"OCR queue\"]\n    F[\"Field extractor\"]\n    G[\"Rule validator\"]\n    H[\"ERP exporter\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|page jobs| E",
+  "file": "case-07.mmd",
+  "drill": "A 400-page file arrives behind routine invoices. At two pages/s a single dedicated worker needs 200 seconds for OCR alone. Split pages with a bounded fan-out, reserve short-job capacity and verify the join never publishes a partial invoice."
+ },
+ {
+  "id": 8,
+  "name": "Voice AI assistant",
+  "fr": "Provide live two-way voice, partial captions, interruption, spoken replies, authenticated account actions and warm transfer. Support a text fallback and user-controlled recording preferences.",
+  "unit": "calls",
+  "daily": 180000,
+  "peak": 8,
+  "mean": 240,
+  "sla": 99.95,
+  "refs": [
+   1,
+   11,
+   18
+  ],
+  "slo": "p95 end-of-speech to first playable audio under 1.2 s for simple turns and p95 interruption cutoff under 200 ms at the client. Track calls established and completed without platform failure.",
+  "nodes": [
+   "Voice client",
+   "Media edge",
+   "Streaming ASR",
+   "Dialogue engine",
+   "Speech synth",
+   "Playback gate",
+   "Turn events",
+   "Quality worker"
+  ],
+  "label": "phrases",
+  "edge": "DE",
+  "flow": "WebRTC edge manages jitter and audio transport. ASR produces partial and final transcripts. Dialogue engine commits final turns, validates permitted actions and streams short phrases to synthesis. Playback gate sends audio back to the client and rejects outdated turn IDs.",
+  "api": [
+   "POST /v1/calls {locale} → 201 {call_id,signaling_url}",
+   "WebRTC audio plus signaling events {turn_id,seq,type}",
+   "POST /v1/calls/{id}/transfer {reason_code} → 202 {handoff_id}"
+  ],
+  "schema": [
+   "call_session(id PK,subject,region,consent,state)",
+   "turn(call_id FK,epoch,final_text_ref,state,PK(call_id,epoch))",
+   "audio_event(call_id FK,epoch,seq,kind,at)",
+   "handoff(id PK,call_id FK,status)"
+  ],
+  "lld": "Increment the turn epoch when speech interrupts playback. Cancel old synthesis and model generation, discard late frames and flush the client buffer. Only a confirmed final transcript can initiate a consequential operation.",
+  "jobs": "Keep live frames off a general work queue. Use short bounded jitter buffers and backpressure. Publish permitted turn summaries and quality metrics asynchronously. Transfer jobs carry minimal verified context.",
+  "auth": "Issue short-lived session credentials, protect media transport and require additional identity checks for account changes. A voice match alone cannot authorize sensitive actions. Honor consent and retention choices.",
+  "iso": "Route media to approved regions and partition call state by customer organization. Restrict recordings to assigned roles with separate encryption access.",
+  "cache": "Cache approved generic audio by locale, voice and script version. Never reuse personalized audio between callers. Keep only the active session context in fast storage.",
+  "limit": "Limit concurrent calls by account and region, enforce maximum silence and session durations, and cap speech synthesis seconds per minute of active use.",
+  "recover": "If synthesis fails, show text or connect to a human. If ASR confidence is low, request clarification. On media reconnection restore the last committed turn and recheck pending actions.",
+  "monitor": "Allocate 250 ms endpoint detection, 180 ms ASR finalization, 350 ms model start, 220 ms synthesis and 200 ms transport/playout. Measure the joint p95 directly. Track interruption lag and transcript corrections.",
+  "scale": "At 1,920 active calls and 24 kbit/s in each direction, payload traffic is about 92.16 Mbit/s before protocol overhead. Scale media nodes by active streams and speech workers by talking time.",
+  "cost": "Use silence detection, short responses and cached greetings. Balance aggressive endpoint detection against interruptions of slow speakers. Measure cost per successfully resolved call.",
+  "tech": "WebRTC provides real-time media transport and congestion handling. A WebSocket audio bridge is simpler for some telephony gateways but needs more playout logic. Cascaded speech components improve auditability at the cost of extra stages.",
+  "qs": [
+   [
+    "What if a user interrupts just after confirming a payment?",
+    "Cancel speech and pending generation immediately. Check the separate payment ledger. A spoken interruption does not roll back a committed operation. Report the verified state on the next turn."
+   ],
+   [
+    "How do you lower latency without acting on unstable words?",
+    "Use partial text for cancellable read-only lookups and prewarming. Wait for stable intent and explicit confirmation before a write. Compare wasted lookups against time saved."
+   ],
+   [
+    "How do you evaluate accents and noisy calls?",
+    "Measure word error rate, task completion, clarification count and handoff rate by consented language and noise slices. Review errors on names and numeric fields separately."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Voice client\"]\n    B[\"Media edge\"]\n    C[\"Streaming ASR\"]\n    D[\"Dialogue engine\"]\n    E[\"Speech synth\"]\n    F[\"Playback gate\"]\n    G[\"Turn events\"]\n    H[\"Quality worker\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|phrases| E",
+  "file": "case-08.mmd",
+  "drill": "A 300 ms delay hits synthesis. The nominal 1.2-second budget becomes 1.5 seconds. Measure whether earlier phrase boundaries improve the joint tail. During interruption, inject old audio frames and verify the playback epoch drops them."
+ },
+ {
+  "id": 9,
+  "name": "AI coding assistant",
+  "fr": "Provide inline completions, repository Q&A and reviewable patches inside an IDE. Respect repository permissions and unsaved edits. Require explicit approval before applying code or running tests.",
+  "unit": "completion requests",
+  "daily": 12000000,
+  "peak": 500,
+  "mean": 0.8,
+  "sla": 99.9,
+  "refs": [
+   1,
+   2,
+   13
+  ],
+  "slo": "p95 first suggestion under 700 ms for short completions and p95 patch preview under 15 s. Exclude intentionally cancelled edits from availability and report their rate separately.",
+  "nodes": [
+   "IDE extension",
+   "Request gateway",
+   "Context packer",
+   "Code model",
+   "Git events",
+   "Index queue",
+   "Symbol index",
+   "Freshness check"
+  ],
+  "label": "symbols",
+  "edge": "GC",
+  "flow": "Extension debounces edits and sends a buffer revision, permitted prefix and suffix. Gateway authenticates repository access. Packer combines local changes with symbol references from the current commit. Model returns a suggestion tagged with the original buffer revision.",
+  "api": [
+   "POST /v1/completions {repo_id,commit,buffer_rev,cursor,context} → 200 {suggestion,buffer_rev}",
+   "POST /v1/patches {repo_id,base_sha,task} → 202 {patch_id}",
+   "GET /v1/patches/{id} → 200 {diff,checks}"
+  ],
+  "schema": [
+   "repository(id PK,installation_id,acl_epoch)",
+   "snapshot(repo_id FK,commit_id,index_version,state)",
+   "symbol(repo_id FK,commit_id,path,span,content_ref)",
+   "patch(id PK,base_sha,diff_ref,validation_state)"
+  ],
+  "lld": "Bind completions to document revision and cursor. Discard stale results rather than replacing newer edits. For patches, require a matching base commit, explicit diff review and a separately authorized isolated test job.",
+  "jobs": "Consume verified Git events, coalesce superseded commits and rebuild changed symbols plus affected references. Use a low-latency lane for completion and a separate pool for patch generation and test runs.",
+  "auth": "Authenticate the user and installed repository integration. Recheck file access, exclude secret-bearing paths and scan context before egress. Run approved tests in disposable environments without inherited credentials.",
+  "iso": "Partition indexes and caches by organization, repository and visibility scope. A fork or private module does not inherit the parent’s data permissions automatically.",
+  "cache": "Reuse immutable symbol results by commit, parser and ACL epoch. Keep unsaved buffers ephemeral. Cache common model prefixes only inside the permitted boundary.",
+  "limit": "One active completion per editor buffer. Cancel older requests on typing and throttle by user and organization tokens. Keep patch workloads out of the completion budget.",
+  "recover": "When indexing lags, use authorized local context with a freshness warning. If model access fails, return no suggestion without blocking the editor. Never apply a patch to a changed base automatically.",
+  "monitor": "Track first suggestion latency, stale response rate, accepted characters, retained edits after review, unsafe suggestions, test pass rate and cost per retained edit.",
+  "scale": "At 500 requests/s with 1,200 input tokens each, prefill demand reaches 600,000 tokens/s. If debouncing removes 40% before dispatch, the prefix workload falls to 360,000 tokens/s.",
+  "cost": "Use a compact fill-in-the-middle model for inline work. Spend larger reasoning budgets on requested patches. Measure acceptance and defect rates together to avoid optimizing for long suggestions.",
+  "tech": "Incremental syntax parsing and a symbol index improve exact code navigation. Embeddings help semantic questions. A purely local model improves data locality but may reduce capability on constrained laptops.",
+  "qs": [
+   [
+    "What if an internal dependency is referenced but inaccessible?",
+    "Do not retrieve its private source. Use only authorized interfaces or documentation and identify missing context. Recheck transitive references under the same user identity."
+   ],
+   [
+    "How would you evaluate generated patches without leaking benchmark solutions?",
+    "Hold out repositories or future commits, recreate the pre-change tree, remove solution artifacts and run independent tests. Review patch scope and maintainability alongside pass rates."
+   ],
+   [
+    "Why do users report lag when the model server is fast?",
+    "Trace edit debounce, network, context lookup, queue wait, first token and final rendering using a request ID. Inspect wasted completions and stale IDE updates before adding GPUs."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"IDE extension\"]\n    B[\"Request gateway\"]\n    C[\"Context packer\"]\n    D[\"Code model\"]\n    E[\"Git events\"]\n    F[\"Index queue\"]\n    G[\"Symbol index\"]\n    H[\"Freshness check\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|symbols| C",
+  "file": "case-09.mmd",
+  "drill": "During a force-push the index still points at the old branch. Revoke stale visibility and return local-only suggestions. Test concurrent users with different repository rights. A stale completion must never overwrite a newly edited buffer."
+ },
+ {
+  "id": 10,
+  "name": "AI recommendation engine",
+  "fr": "Rank personalized items, handle new users and items, enforce inventory and eligibility, explain recommendations with verified attributes and collect feedback. Keep generative enrichment outside the critical ranking path.",
+  "unit": "feed requests",
+  "daily": 30000000,
+  "peak": 1100,
+  "mean": 0.12,
+  "sla": 99.95,
+  "refs": [
+   1,
+   9,
+   18
+  ],
+  "slo": "p95 feed under 200 ms and p99 under 400 ms. Propagate stock exclusions within 30 s and revalidate purchase eligibility at checkout. Track empty feeds and stale exposure.",
+  "nodes": [
+   "Feed client",
+   "Candidate API",
+   "Feature join",
+   "Rank and filter",
+   "Event stream",
+   "Feature jobs",
+   "Online store",
+   "Drift monitor"
+  ],
+  "label": "features",
+  "edge": "GC",
+  "flow": "Candidate API unions collaborative, semantic and trending items. Feature join reads a point-in-time user profile and item vectors. Ranker scores candidates and applies eligibility and diversity rules. Client logs impressions and delayed outcomes.",
+  "api": [
+   "POST /v1/feed {surface,cursor,limit} → 200 {request_id,items,next_cursor}",
+   "POST /v1/events {event_id,request_id,item_id,type,occurred_at} → 202",
+   "GET /v1/items/{id}/reason → 200 {reason_code}"
+  ],
+  "schema": [
+   "item(id PK,catalog,availability,version)",
+   "impression(request_id,item_id,rank,model_version,PK(request_id,item_id))",
+   "interaction(event_id PK,request_id,item_id,kind,event_time)",
+   "feature(entity_id,as_of,version,values_ref)"
+  ],
+  "lld": "Merge up to 500 candidates, deduplicate by item, filter eligibility and score the best 100 with richer features. Log exposure before attributing clicks. Build offline examples only from features available at impression time.",
+  "jobs": "Use a replayable event stream keyed by tenant and pseudonymous user. Deduplicate event IDs, handle late arrivals with watermarks and recompute affected windows. Refresh item embeddings and verified descriptions asynchronously.",
+  "auth": "Validate session and event ownership, respect personalization choices and use trusted catalog eligibility. Prevent user-supplied metadata from becoming unchecked claims in generated explanations.",
+  "iso": "Maintain separate merchant catalogs, event namespaces and feature stores or enforced partitions. Never join pseudonymous users across merchants without explicit approved purpose.",
+  "cache": "Cache popular candidate lists by region and catalog version. Cache profile features briefly, then filter current stock and consent before serving. Freeze model revision for pagination.",
+  "limit": "Set per-device and tenant request budgets and cap candidate counts. Protect event ingestion separately from online scoring. Deduplicate render-generated retries.",
+  "recover": "If the personal feature store fails, return eligible trending items. If inventory is unavailable, suppress affected categories. Never block feed retrieval on generative explanations.",
+  "monitor": "Track p99, feature age, conversion per impression, coverage, subgroup exposure, negative feedback and seven-day retention. Use randomized experiments with predefined safety metrics.",
+  "scale": "At 1,100 feeds/s and 500 candidates, the first stage handles 550,000 item comparisons/s. A 100-item second stage scores 110,000 items/s. Batch feature reads and partition hot catalogs.",
+  "cost": "Precompute embeddings and item summaries in batches. Rank using a compact model, generate explanations only on demand and measure incremental conversion against serving cost.",
+  "tech": "Kafka supports multiple consumers and replay for feature recomputation. Redis offers fast profile reads. A relational query can serve a smaller catalog. A two-stage ranker trades candidate recall against scoring latency.",
+  "qs": [
+   [
+    "Why can click-through rate improve while retention drops?",
+    "Click-heavy ranking may overexpose sensational or repetitive items. Compare longer-term outcomes, diversity and hides in randomized cohorts. Add guardrails before increasing exposure."
+   ],
+   [
+    "How do you handle cold starts?",
+    "Blend consented onboarding preferences with regional popularity and content similarity. Reserve a controlled exploration share for new items and monitor exposure and quality separately."
+   ],
+   [
+    "Why does offline ranking beat production by a large margin?",
+    "Investigate future information in features, missing impression negatives and stale online transformations. Replay time-correct examples and compare offline and online features for the same request IDs."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Feed client\"]\n    B[\"Candidate API\"]\n    C[\"Feature join\"]\n    D[\"Rank and filter\"]\n    E[\"Event stream\"]\n    F[\"Feature jobs\"]\n    G[\"Online store\"]\n    H[\"Drift monitor\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|features| C",
+  "file": "case-10.mmd",
+  "drill": "A recommendation feature store slows from 25 ms to 250 ms. A 200 ms response target is impossible if the handler waits. Trigger a bounded fallback before the deadline and compare eligible feed coverage, out-of-stock exposure and conversion."
+ },
+ {
+  "id": 11,
+  "name": "AI workflow automation platform",
+  "fr": "Let teams publish versioned workflows with model steps, approved connectors, branching, timers and human approvals. Support schedules, cancellation, retries and replay with an audit trail.",
+  "unit": "workflow starts",
+  "daily": 500000,
+  "peak": 35,
+  "mean": 600,
+  "sla": 99.95,
+  "refs": [
+   2,
+   8,
+   14
+  ],
+  "slo": "p95 durable start under 500 ms and p95 runnable-step dispatch under 3 s. Count workflows waiting on humans separately from runnable backlog. Require a receipt for every committed external effect.",
+  "nodes": [
+   "Builder UI",
+   "Definition API",
+   "Graph compiler",
+   "Workflow engine",
+   "Task queues",
+   "Scoped worker",
+   "Connector",
+   "Receipt store"
+  ],
+  "label": "steps",
+  "edge": "DE",
+  "flow": "Publisher validates a typed workflow and signs an immutable revision. Engine starts a run from a trigger, evaluates dependencies and timers, and dispatches activities. Workers validate model output before invoking connectors. Results and receipts unblock downstream steps.",
+  "api": [
+   "POST /v1/workflows/{id}/versions {graph} → 201 {version}",
+   "POST /v1/runs {version,trigger_id,input_ref} → 202 {run_id}",
+   "POST /v1/runs/{id}/decisions {step_id,revision,decision} → 202"
+  ],
+  "schema": [
+   "definition(id,version,graph_ref,PK(id,version))",
+   "run(id PK,definition_id,version,trigger_id UNIQUE,state)",
+   "step(run_id FK,node_id,iteration,state,attempt,receipt_ref)",
+   "decision(id PK,step_ref,reviewer,revision,expires_at)"
+  ],
+  "lld": "Compile a DAG with bounded loop constructs. Pin versions per run. Keep nondeterministic model and network calls in recorded activities. A logical step ID includes iteration but excludes retry number so effect retries reuse the same business key.",
+  "jobs": "Use durable timers for long waits and task queues by connector class. Back off transient failures, stop on validation errors and quarantine poison events. Record compensation as a new explicit operation.",
+  "auth": "Separate builder, publisher, executor and approver permissions. Recheck live access on restart and approval. Bind tool capabilities to immutable workflow definitions and isolate arbitrary input from credentials.",
+  "iso": "Partition trigger IDs, task routing and credential references by tenant. Restrict workers to assigned connector identities. Never trust the workflow author to supply a different tenant key.",
+  "cache": "Cache compiled definitions by immutable version. Reuse only pure transformations with identical approved inputs. Never serve cached approval decisions or assume cached external effects occurred.",
+  "limit": "Limit concurrent active tasks, loop depth, model spend and external actions per run. Use weighted fair scheduling across tenants and an independent emergency stop.",
+  "recover": "On worker failure, replay recorded workflow events and reconcile ambiguous side effects. A compensation may fail and needs its own retry and escalation policy. Retain the original receipt.",
+  "monitor": "Observe runnable queue age, stuck approvals, retries, expired leases, compensation failures, duplicate effects and model spend per successful workflow. Alert on silent timer backlog.",
+  "scale": "At a ten-minute mean lifetime there are 21,000 open runs, many idle. With six two-second activities per run, steady execution needs about 420 busy activity slots at peak. Scale workers by runnable load.",
+  "cost": "Persist sleeping workflows rather than holding threads. Use deterministic rules for known branches and models only for ambiguous classification. Cap repeated inference on replay.",
+  "tech": "Temporal supports durable histories, timers and recovery. A database plus queue is easier for short fixed jobs but requires custom replay semantics. LangGraph can coordinate a model activity within a broader workflow.",
+  "qs": [
+   [
+    "Can you promise exactly-once delivery to every external API?",
+    "A network timeout can hide a committed write. Use at-least-once dispatch with idempotent receivers or reconciliation. Where neither exists, stop uncertain retries and escalate."
+   ],
+   [
+    "How do you deploy a new workflow while old approvals are pending?",
+    "Keep existing runs on compatible workers pinned to the original semantics. Validate migration against replayed histories and seek new approval if the proposed effect changes."
+   ],
+   [
+    "A manager approved a purchase yesterday but lost authority today. What happens?",
+    "Recheck the approval policy at execution and invalidate grants that require current authority. Route to a valid reviewer and keep the historical decision for audit."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Builder UI\"]\n    B[\"Definition API\"]\n    C[\"Graph compiler\"]\n    D[\"Workflow engine\"]\n    E[\"Task queues\"]\n    F[\"Scoped worker\"]\n    G[\"Connector\"]\n    H[\"Receipt store\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    D -->|steps| E",
+  "file": "case-11.mmd",
+  "drill": "A retry arrives after an approval expires. Replay a worker crash after intent persistence and before execution. Confirm that an uncommitted action needs fresh approval, while an already committed one reconciles to its existing receipt."
+ },
+ {
+  "id": 12,
+  "name": "LLM inference platform",
+  "fr": "Offer versioned chat generation, streaming, batching, quotas, routing, cancellation and usage accounting for shared GPU pools. Support online and batch workloads with separate service classes.",
+  "unit": "generations",
+  "daily": 3600000,
+  "peak": 150,
+  "mean": 8,
+  "sla": 99.95,
+  "refs": [
+   10,
+   17,
+   18
+  ],
+  "slo": "For prompts up to 2,000 tokens, p95 first token under 900 ms and p95 inter-token gap under 80 ms. Count failed and truncated responses separately from HTTP acceptance. Measure batch turnaround against a separate deadline.",
+  "nodes": [
+   "API clients",
+   "Admission gate",
+   "Model router",
+   "GPU engine",
+   "Batch jobs",
+   "Priority queue",
+   "Pool scheduler",
+   "Capacity monitor"
+  ],
+  "label": "placement",
+  "edge": "GC",
+  "flow": "Gateway validates model permissions and tokenizes under the selected revision. Admission estimates input and output resource needs. Router selects a warm compatible replica. The engine schedules prefill and decoding, streams chunks and reports final usage.",
+  "api": [
+   "POST /v1/generations {model,messages,max_output,stream} → 200 SSE or JSON",
+   "POST /v1/batches {manifest_ref,deadline} → 202 {batch_id}",
+   "DELETE /v1/generations/{id} → 202"
+  ],
+  "schema": [
+   "deployment(id PK,model_revision,tokenizer,precision,region)",
+   "request(id PK,tenant,revision,state,reserved_tokens)",
+   "usage(request_id FK,attempt,input_tokens,output_tokens,PK(request_id,attempt))",
+   "batch(id PK,manifest_ref,deadline)"
+  ],
+  "lld": "Track queued → admitted → prefill → decoding → completed or cancelled. Reserve estimated KV space before admission and release blocks on termination. Persist logical request and physical attempt IDs to distinguish retries from billable work.",
+  "jobs": "Separate interactive and batch queues with bounded waiting and cancellation propagation. Split batch manifests into resumable items. Prewarm approved replicas before directing live traffic to a new revision.",
+  "auth": "Use workload identity and model-specific scopes. Verify model and tokenizer provenance, restrict remote code, protect inference endpoints and record usage without raw prompt bodies by default.",
+  "iso": "Enforce tenant-specific budgets and restrict shared prefix reuse to approved trust domains. Assign dedicated capacity for strict isolation or residency requirements.",
+  "cache": "Reuse exact token prefixes only when model, adapter, tokenizer, template and authorization domain match. Measure hit tokens and cache eviction instead of counting request hits alone.",
+  "limit": "Use request, token and concurrent-sequence limits per tenant and model. Bound waiting queues and return 429 with Retry-After on quota exhaustion. Reject unsupported context lengths before allocating GPU memory.",
+  "recover": "Drain unhealthy replicas, reserve spare capacity and retry before visible output only within deadline. Never silently switch to an unapproved model. Mark interrupted streams and release abandoned allocations.",
+  "monitor": "Track TTFT, prefill tokens/s, decode tokens/s, KV occupancy, preemption, queue delay, GPU memory and cost per successful thousand tokens by prompt-length bucket.",
+  "scale": "At 1,000 input and 200 output tokens per request, peak demand is 150,000 prefill and 30,000 decode tokens/s. If a replica sustains 1,500 decode tokens/s on this mix, 70% utilization implies 29 replicas before redundancy. Verify simultaneous prefill and memory constraints.",
+  "cost": "Benchmark quantization against task quality and tail latency, consolidate low-volume models and use spare capacity for interruptible jobs. Include idle warm capacity and failed retries in cost.",
+  "tech": "vLLM provides continuous batching and paged KV management. SGLang is a candidate for prefix-heavy traffic. Kubernetes manages replicas, but scheduling decisions inside a model batch belong to the inference engine. A managed API avoids GPU operations at the cost of less control.",
+  "qs": [
+   [
+    "Estimate KV memory for 32 layers, eight KV heads, head width 128 and 4,096 tokens in two-byte precision.",
+    "Keys and values require 2 × 32 × 8 × 128 × 4,096 × 2 bytes, or 512 MiB per sequence. At 1,200 full-length sequences this is 600 GiB across the fleet before weights, fragmentation and sharing."
+   ],
+   [
+    "The GPU is busy but first-token time is getting worse. What do you inspect?",
+    "Split queue delay from prefill. Inspect long prompt bursts, preemptions and available cache blocks. Test chunked prefill, request-size lanes or additional warm replicas against a fixed arrival trace."
+   ],
+   [
+    "How much spare capacity survives the loss of one of three equal zones?",
+    "If 29 replicas must remain available and each zone has the same count, place 15 per zone. Losing one leaves 30. Validate networking, routing and actual mixed-load throughput during the exercise."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"API clients\"]\n    B[\"Admission gate\"]\n    C[\"Model router\"]\n    D[\"GPU engine\"]\n    E[\"Batch jobs\"]\n    F[\"Priority queue\"]\n    G[\"Pool scheduler\"]\n    H[\"Capacity monitor\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|placement| C",
+  "file": "case-12.mmd",
+  "drill": "A warm replica pool has 30 replicas when 10 fail. At the illustrative safe target of 1,050 decode tokens/s per replica, 20 survivors serve only 21,000 tokens/s. Shed 9,000 tokens/s of lower-priority demand or activate reserved capacity before the queue grows."
+ },
+ {
+  "id": 13,
+  "name": "Enterprise AI knowledge assistant",
+  "fr": "Federate documents, directory expertise, project updates and live operational facts. Resolve entities across systems, show evidence and owners, flag stale sources and let employees follow approved changes.",
+  "unit": "questions",
+  "daily": 700000,
+  "peak": 45,
+  "mean": 7,
+  "sla": 99.9,
+  "refs": [
+   1,
+   3,
+   18
+  ],
+  "slo": "p95 first evidence under 3 s and final answer under 15 s. Show authoritative operational status within 60 s of change or mark it unavailable. Track conflicting-source and access-denial rates.",
+  "nodes": [
+   "Employee hub",
+   "Intent router",
+   "Federated search",
+   "Evidence composer",
+   "Change feeds",
+   "Entity resolver",
+   "Knowledge graph",
+   "Owner review"
+  ],
+  "label": "relations",
+  "edge": "GC",
+  "flow": "Router separates policy, person and live-status questions. Federated search executes permitted text, graph and live API reads under one deadline. Composer ranks evidence by authority, freshness and permission. Owners review uncertain entity merges and disputed facts.",
+  "api": [
+   "POST /v1/knowledge/ask {query,as_of} → 200 {claims,sources,freshness}",
+   "GET /v1/entities/{id} → 200 scoped facts",
+   "POST /v1/follows {entity_id} → 201 {subscription_id}"
+  ],
+  "schema": [
+   "entity(id PK,type,canonical_ref,owner_id)",
+   "fact(id PK,entity_id FK,relation,target,source_id,valid_from,valid_to,acl_ref)",
+   "source(id PK,authority,revision)",
+   "subscription(id PK,user_id,entity_id)"
+  ],
+  "lld": "Maintain source-qualified facts with effective dates and ingestion times. Resolve authoritative identifiers before fuzzy matches. Limit traversal depth and enforce access on each node, edge and excerpt. Never expose hidden relationship counts.",
+  "jobs": "Connectors publish ordered changes and tombstones. Resolve identities, refresh projections and route uncertain merges to owners. Before sending alerts, re-evaluate the subscriber’s current access and source freshness.",
+  "auth": "Use enterprise SSO and delegated access for live systems. Filter source fields and only expose approved directory profiles. Validate that every assertion is supported by visible evidence.",
+  "iso": "Scope entity identifiers by organization and source system. Respect project boundaries within an organization. Prevent privileged graph paths from influencing unauthorized answers.",
+  "cache": "Cache stable entity IDs and policy facts by entitlement revision. Bypass caches for live status when freshness is uncertain. Show timestamps for stale evidence or withhold the affected claim.",
+  "limit": "Bound graph depth, returned neighbors and concurrent connector calls. Use a per-source breaker and leave time for synthesis. Prioritize authoritative live reads over speculative graph expansion.",
+  "recover": "When the ticketing API is unavailable, answer stable documentation questions and explicitly mark live status unknown. Preserve independent claims and route source conflicts to accountable owners.",
+  "monitor": "Track connector lag, unresolved entity rate, evidence age, permission-filtered claims, factual support and usefulness by query class. Review frequent disputes by source owner.",
+  "scale": "If 40% of 45 questions/s fan out to four sources and the rest hit one, mean peak connector load is 99 calls/s. Budget by individual connector because requests are rarely balanced.",
+  "cost": "Use deterministic directory lookup and live status APIs when possible. Run broad graph traversal and multi-document synthesis only for cross-source questions. Measure cost per verified claim.",
+  "tech": "OpenSearch handles broad text lookup and a relational edge table supports shallow joins. A graph database becomes useful for frequent multi-hop traversal. Live connectors trade source freshness against variable latency.",
+  "qs": [
+   [
+    "How does this differ from an enterprise RAG chatbot?",
+    "The RAG case centers on retrieving and citing approved documents. Here the system must reconcile entities, time-dependent facts, relationship permissions and live systems. Some questions need a direct authoritative lookup without generation."
+   ],
+   [
+    "A graph says two people are the same because they share a name. What would you do?",
+    "Require verified source identifiers for automatic joins. Route ambiguous matches to review, record reversible merge history and rebuild affected facts and alerts after a split."
+   ],
+   [
+    "A restricted project exists behind a public team node. Can the assistant mention it?",
+    "No, unless the requester has permission for that fact. Check edge visibility during traversal and remove derived hints, counts and notification previews that would reveal restricted relationships."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Employee hub\"]\n    B[\"Intent router\"]\n    C[\"Federated search\"]\n    D[\"Evidence composer\"]\n    E[\"Change feeds\"]\n    F[\"Entity resolver\"]\n    G[\"Knowledge graph\"]\n    H[\"Owner review\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    G -->|relations| C",
+  "file": "case-13.mmd",
+  "drill": "A connector claims the last sync succeeded but its source watermark is four hours old. Show the actual as-of time. Disable claims about current incident status and verify users still receive permitted stable policy content without any invented live facts."
+ },
+ {
+  "id": 14,
+  "name": "AI-powered ticket management system",
+  "fr": "Ingest email, chat and webhook tickets, classify priority and intent, suggest duplicates, route to teams, draft replies and track SLA risk. Preserve human overrides and keep an independent escalation path.",
+  "unit": "tickets",
+  "daily": 240000,
+  "peak": 30,
+  "mean": 4,
+  "sla": 99.95,
+  "refs": [
+   1,
+   9,
+   14
+  ],
+  "slo": "p95 durable intake under 300 ms and p95 usable routing decision within 10 s. Start the SLA clock at original receipt. Never wait for a model before escalating rule-defined emergencies.",
+  "nodes": [
+   "Channel adapters",
+   "Ticket intake",
+   "Rules engine",
+   "Urgent desk",
+   "Event queue",
+   "AI classifier",
+   "Assignment gate",
+   "Team inbox"
+  ],
+  "label": "normal lane",
+  "edge": "CE",
+  "flow": "Adapter verifies channel identity and canonicalizes messages. Intake commits a ticket and original receipt time. Rules detect known urgent signals immediately. Other tickets enter classification. Assignment gate checks confidence, workload, language, skills and manual overrides.",
+  "api": [
+   "POST /v1/tickets {channel_event_id,text_ref} → 201 {ticket_id,received_at}",
+   "PATCH /v1/tickets/{id}/assignment with If-Match → 200 {revision}",
+   "POST /v1/tickets/{id}/feedback {label,reason} → 202"
+  ],
+  "schema": [
+   "ticket(id PK,channel_event_id UNIQUE,received_at,sla_due,priority,version)",
+   "prediction(ticket_id FK,model_version,label,score)",
+   "assignment(ticket_id FK,revision,team,actor,manual_lock)",
+   "event(id PK,ticket_id FK,kind,at)"
+  ],
+  "lld": "Persist the ticket and outbox atomically. Compare the classifier’s input revision with the current ticket before assigning. Reject stale updates and honor manual locks. Keep urgency and department as separate decisions.",
+  "jobs": "Partition events by tenant and ticket to preserve local order. Send SLA timers to an independent scheduler. Give urgent and aging cases dedicated capacity. Deduplicate channel redeliveries and route malformed payloads to review.",
+  "auth": "Verify webhook signatures using the channel library, check event freshness and enforce staff team permissions. Treat ticket bodies and attachments as untrusted. Redact sensitive data before external classification.",
+  "iso": "Separate merchant queues and searchable ticket history. Do not surface duplicate candidates from inaccessible projects. Scope channel event uniqueness by tenant and channel.",
+  "cache": "Cache taxonomy and skill mappings by revision. Reuse classification only for unchanged text, model and taxonomy. Refresh staff availability at assignment time.",
+  "limit": "Limit noisy senders and webhook bursts while retaining a protected escalation channel. Apply bounded per-tenant queues and shed nonessential drafting before intake.",
+  "recover": "If inference is slow, use explicit rules and a manual triage queue. Reconcile outbox lag and retry delivery with the same event ID. Preserve original SLA timestamps through replay.",
+  "monitor": "Measure urgent recall, misroutes, reassignment rate, oldest unassigned ticket, SLA breaches, confidence calibration and time to correct team by language and customer tier.",
+  "scale": "A 20-minute classifier outage at 30 tickets/s produces up to 36,000 queued tickets. With 90/s restored throughput and 30/s fresh demand, the net drain is 60/s or ten minutes. Prioritize by remaining SLA time.",
+  "cost": "Use a small classifier for common labels, reserve larger models for ambiguous drafts and evaluate false-negative cost on urgent cases. Train only from reviewed feedback.",
+  "tech": "A transactional outbox protects durable intake. Kafka supports ordered replay by ticket key. A managed work queue is simpler for one consumer group. Rules provide a predictable urgent path when model quality drifts.",
+  "qs": [
+   [
+    "A supervisor moves a case while the classifier is running. Who wins?",
+    "The supervisor’s versioned update wins. A stale model write fails the conditional check and may remain a suggestion. Audit the conflict and preserve the manual lock."
+   ],
+   [
+    "Why can excellent average classification accuracy hide missed outages?",
+    "Urgent tickets may be rare. Measure urgent recall and time to escalation independently, inspect confusion by severity and run delayed-label audits on underrepresented languages."
+   ],
+   [
+    "Should the system automatically merge likely duplicates?",
+    "Suggest links first. Require compatible ownership, permissions and human confirmation for sensitive merges. Keep original event histories, a reversible mapping and the earliest applicable SLA deadline."
+   ]
+  ],
+  "mmd": "flowchart LR\n    A[\"Channel adapters\"]\n    B[\"Ticket intake\"]\n    C[\"Rules engine\"]\n    D[\"Urgent desk\"]\n    E[\"Event queue\"]\n    F[\"AI classifier\"]\n    G[\"Assignment gate\"]\n    H[\"Team inbox\"]\n    A --> B --> C --> D\n    E --> F --> G --> H\n    C -->|normal lane| E",
+  "file": "case-14.mmd",
+  "drill": "An outage ends with a 36,000-ticket backlog and only 60 tickets/s of processing. Fresh traffic consumes half, so recovery takes 20 minutes. Simulate another outage during drain and verify independent urgent timers, original receipt times and staff overrides."
+ }
+];
+const labels={"flow":"Component responsibilities and data flow","lld":"Low-level design and invariants","jobs":"Queues and background work","auth":"Authentication, authorization and security","iso":"Tenant isolation","cache":"Caching and invalidation","limit":"Rate limiting and backpressure","recover":"Fault tolerance and recovery","monitor":"Monitoring and quality","scale":"Scalability and capacity","cost":"Cost optimization","tech":"Technology choices and alternatives","drill":"Failure drill and acceptance test"},refs=[["Authorization ","https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"],["LLM risks ","https://genai.owasp.org/llm-top-10/"],["RAG security ","https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html"],["MCP authorization ","https://modelcontextprotocol.io/specification/latest/basic/authorization"],["MCP security ","https://modelcontextprotocol.io/specification/latest/basic/security_best_practices"],["PostgreSQL row security ","https://www.postgresql.org/docs/current/ddl-rowsecurity.html"],["pgvector ","https://github.com/pgvector/pgvector"],["Temporal workflows ","https://docs.temporal.io/workflows"],["Kafka design ","https://kafka.apache.org/documentation/#design"],["vLLM metrics ","https://docs.vllm.ai/en/latest/design/metrics/"],["WebRTC ","https://www.w3.org/TR/webrtc/"],["Redis rate limiting ","https://redis.io/docs/latest/develop/use-cases/rate-limiter/"],["OpenSearch hybrid search ","https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/index/"],["Transactional outbox ","https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"],["Mermaid flowcharts ","https://mermaid.js.org/syntax/flowchart.html"],["Server-sent events ","https://html.spec.whatwg.org/multipage/server-sent-events.html"],["Kubernetes autoscaling ","https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"],["OpenTelemetry signals ","https://opentelemetry.io/docs/concepts/signals/"]];
+const el=id=>document.getElementById(id);
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
+let rows=bank,idx=0,practice=false;
+function diagram(r){
+ let v='<svg role="img" aria-label="'+r.name+' architecture" viewBox="0 0 940 204" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#537685"/></marker></defs>';
+ const path=d=>'<path d="'+d+'" stroke="#537685" stroke-width="1.9" fill="none" marker-end="url(#arrow)"/>';
+ r.nodes.forEach((t,i)=>{
+ let x=6+(i%4)*240,y=i<4?12:140;
+ v+='<rect x="'+x+'" y="'+y+'" width="208" height="52" rx="8" fill="'+(i<4?'#17394d':'#d7efea')+'"/><text x="'+(x+104)+'" y="'+(y+31)+'" font-family="system-ui" font-size="15" font-weight="600" text-anchor="middle" fill="'+(i<4?'white':'#194a49')+'">'+esc(t)+'</text>';
+ if(i%4<3)v+=path('M'+(x+208)+' '+(y+26)+'h30');
+ });
+ let a='ABCDEFGH'.indexOf(r.edge[0]),b='ABCDEFGH'.indexOf(r.edge[1]),x=110+240*(a%4),z=110+240*(b%4);
+ v+=path('M'+x+' '+(a<4?64:140)+'V102H'+z+'V'+(b<4?66:138));
+ let mid=x===z?x+72:(x+z)/2;
+ return v+'<rect x="'+(mid-62)+'" y="88" width="124" height="28" rx="7" fill="#f0f5f5"/><text x="'+mid+'" y="107" text-anchor="middle" font-family="system-ui" font-size="14" fill="#16455a">'+esc(r.label)+'</text></svg>';
+}
+function capacity(){
+ let r=rows[idx],factor=Number(el('mult').value),rate=r.peak*factor;
+ el('factor').textContent=factor.toFixed(2)+'×';
+ el('peak').textContent=fmt(rate)+'/s';el('live').textContent=fmt(rate*r.mean);
+}
+function draw(){
+ const r=rows[idx];el('choice').value=String(idx);el('prev').disabled=idx===0;el('next').disabled=idx>=rows.length-1;
+ el('mode').textContent=practice?'Study mode':'Interview mode';
+ if(!r){el('maincase').innerHTML='<p>No matching design. Clear the keyword filter.</p>';return}
+ let base='<div class="meta">Case '+String(r.id).padStart(2,'0')+' / 14 · Design brief</div><h2>'+r.name+'</h2><p>'+r.fr+'</p><h3>Non-functional requirements</h3><p>'+r.slo+'</p>';
+ base+='<div class="grid"><div class="stat">Daily '+r.unit+'<b>'+fmt(r.daily)+'</b></div><div class="stat">Peak arrival rate<b id="peak"></b></div><div class="stat">Mean lifetime<b>'+r.mean+' s</b></div><div class="stat">In flight at peak<b id="live"></b></div></div>';
+ base+='<label for="mult">Peak multiplier </label><input type="range" min="1" max="4" step="0.25" value="1" id="mult"> <output id="factor"></output><p class="foot">In flight ≈ arrivals/s × mean seconds. Only the busy interval changes. Daily volume, mean time and worked examples stay fixed. At saturation, queues may grow.</p>';
+ base+='<p>Daily average of '+fmt(r.daily/86400)+'/s. A '+r.sla+'% request objective allows '+fmt(Math.floor(r.daily*30*(10000-Math.round(r.sla*100))/10000))+' failed eligible '+r.unit+' in 30 days at this volume.</p>';
+ let answer='<h3>High-level architecture</h3><div class="scroll">'+diagram(r)+'</div><details><summary>Mermaid source · '+r.file+'</summary><pre>'+esc(r.mmd)+'</pre></details><h3>'+labels.flow+'</h3><p>'+esc(r.flow)+'</p><h3>API contracts</h3>'+r.api.map(x=>'<pre>'+esc(x)+'</pre>').join('')+'<h3>Database schema</h3><pre>'+esc(r.schema.join('\n'))+'</pre>';
+ answer+=Object.keys(labels).slice(1).map(k=>'<div class="'+(k==='drill'?'note':'')+'"><h3>'+labels[k]+'</h3><p>'+esc(r[k])+'</p></div>').join('');
+ let follow=r.qs.map(([q,a],i)=>'<details><summary><span class="tag">'+r.id+'.'+(i+1)+' &nbsp;</span>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join('');
+ el('maincase').innerHTML='<article>'+base+(practice?'<details><summary>Reveal reference design and failure drill</summary>'+answer+'</details>':answer)+'<h2>Interviewer follow-ups</h2>'+follow+'<div class="foot">'+r.refs.map(i=>'<a href="'+refs[i-1][1]+'">'+refs[i-1][0]+'</a>').join(' ')+'</div></article>';
+ el('mult').oninput=capacity;capacity();
+}
+function filter(){
+ const term=el('search').value.trim().toLowerCase();
+ rows=bank.filter(r=>JSON.stringify(Object.values(r)).toLowerCase().includes(term));idx=0;
+ el('choice').innerHTML=rows.map((r,i)=>'<option value="'+i+'">'+r.id+'. '+r.name+'</option>').join('');
+ draw();
+}
+el('choice').onchange=()=>{idx=Number(el('choice').value);draw()};
+el('prev').onclick=()=>{idx=Math.max(0,idx-1);draw()};
+el('next').onclick=()=>{idx=Math.min(rows.length-1,idx+1);draw()};
+el('mode').onclick=()=>{practice=!practice;draw()};
+el('search').oninput=filter;filter();
+</script></html>
